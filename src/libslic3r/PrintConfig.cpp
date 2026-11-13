@@ -141,9 +141,10 @@ static const t_config_enum_values s_keys_map_PrintHostType {
     { "repetier",       htRepetier },
     {"klipper",         htKlipper},
     {"mpmdv2",          htMPMDv2},
-    { "mks",            htMKS },
+    {"mks",             htMKS },
     {"monoprice",       htMiniDeltaLCD },
     { "bambu",          htBambu },
+    {"snapmaker",       htSnapmaker },
 };
 CONFIG_OPTION_ENUM_DEFINE_STATIC_MAPS(PrintHostType)
 
@@ -4474,6 +4475,7 @@ void PrintConfigDef::init_fff_params()
         { "mks",            "MKS" },
         { "monoprice",      "Monoprice lcd" },
         { "bambu",          "Bambu (LAN)" },
+        { "snapmaker",      "Snapmaker U1 (Moonraker)" },
     });
     def->mode = comAdvancedE | comPrusa;
     def->cli = ConfigOptionDef::nocli;

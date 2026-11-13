@@ -112,6 +112,7 @@ enum PrintHostType {
     htMKS,
     htMiniDeltaLCD,
     htBambu,
+    htSnapmaker,
 };
 
 enum AuthorizationType {

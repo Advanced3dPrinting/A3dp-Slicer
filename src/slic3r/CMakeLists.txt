@@ -354,6 +354,8 @@ set(SLIC3R_GUI_SOURCES
     Utils/Moonraker.hpp
     Utils/Bambu.cpp
     Utils/Bambu.hpp
+    Utils/Snapmaker.cpp
+    Utils/Snapmaker.hpp
     Utils/OctoPrint.cpp
     Utils/OctoPrint.hpp
     Utils/Klipper.cpp
