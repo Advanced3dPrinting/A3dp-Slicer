@@ -5565,6 +5565,20 @@ void PrintConfigDef::init_fff_params()
     def->is_vector_extruder = true;
     def->set_default_value(new ConfigOptionBools{false});
 
+    def = this->add("optimize_layer_change_z", coBool);
+    def->label = L("Optimize layer-change Z motion");
+    def->tooltip = L("Reduce redundant Z hops and Z reversals at layer changes. "
+                    "When the first travel of a new layer can be proven not to cross material printed at the new "
+                    "layer height, the already established safe lift is kept across the travel instead of lifting "
+                    "again, and the layer advance itself provides the clearance when the layer height is at least "
+                    "the lift height (no separate hop, lower and advance)."
+                    "\nWhenever the clearance cannot be proven (unknown or mixed layer heights, supports or objects "
+                    "already printed above the previous layer, wipe tower, tool changes, custom layer G-code), the "
+                    "conventional Z-hop is emitted."
+                    "\nNever changes the Z coordinate of an extrusion move; retraction stays independent and balanced.");
+    def->mode = comAdvancedE | comPrusa;
+    def->set_default_value(new ConfigOptionBool(false));
+
     def = this->add("retract_length_toolchange", coFloats);
     def->label = L("Length");
     def->full_label = L("Retraction Length (Toolchange)");

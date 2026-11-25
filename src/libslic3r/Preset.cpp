@@ -726,6 +726,7 @@ static std::vector<std::string> s_Preset_print_options {
         "support_material_xy_spacing",
         "top_solid_infill_speed",
         "travel_speed", "travel_speed_z",
+        "optimize_layer_change_z",
         "max_print_speed",
         "autospeed_min_thin_flow",
         "max_volumetric_speed",

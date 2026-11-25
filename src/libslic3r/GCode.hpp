@@ -539,6 +539,21 @@ private:
     std::optional<double>               m_new_z_target = {};
     double                              m_next_lift_min{0};
 
+    // Phase 5 (intelligent Z motion): layer-change Z optimization state.
+    // Armed by change_layer() after the layer advance has been folded into the lift bookkeeping,
+    // consumed by the first retracted travel of the new layer (retract_and_wipe) or cleared when
+    // the first extrusion's travel has been emitted / on toolchange. When all fail-closed gates
+    // pass, the first travel keeps the already established safe Z (the layer advance was folded
+    // into the lift state by travel_to_z, or the advance itself covers the lift height) instead
+    // of re-adding the layer advance on top of the lift; unlift() still descends to print_z.
+    bool                                m_layer_z_opt_pending = false;
+    double                              m_layer_z_opt_prev_z = 0.;    // print_z of the layer below (nominal Z before the layer change)
+    double                              m_layer_z_opt_dz = 0.;        // Z advance of this layer change
+    double                              m_layer_z_opt_group_top = 0.; // highest print_z of material already printed in this layer group
+    bool                                m_layer_z_opt_has_wipe_tower = false;
+    // fail-closed evaluation of the layer-change Z optimization for the current first travel
+    bool            layer_change_z_opt_allowed() const;
+
     double                              m_current_perimeter_extrusion_width = 0.4;
     std::optional<unsigned>             m_layer_change_extruder_id;
     // bool                                m_already_unretracted{false};

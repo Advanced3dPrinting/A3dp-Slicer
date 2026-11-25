@@ -664,6 +664,9 @@ group:Travel Speed
 	line:Z
 		setting:label$_:travel_speed_z
 	end_line
+	line:Optimize Layer-Change Z
+		setting:label$_:optimize_layer_change_z
+	end_line
 
 group:First Layer Speed Modifiers
 	line:First Layer Min Speed

@@ -3490,6 +3490,7 @@ LayerResult GCodeGenerator::process_layer(
     // update caches
     const double previous_layer_z{m_layer != nullptr ? m_layer->print_z : 0};
     assert(std::abs(previous_layer_z - (m_layer != nullptr ? m_last_layer_z : 0)) < 0.00000001);
+    m_layer_z_opt_prev_z = previous_layer_z;
     m_last_layer_z = print_z;
     m_max_layer_z = std::max(m_max_layer_z, m_last_layer_z);
     m_last_height = height;
@@ -3558,6 +3559,19 @@ LayerResult GCodeGenerator::process_layer(
         //extra lift on layer change if multiple objects
         if(single_object_instance_idx == size_t(-1) && (support_layer != nullptr || layers.size() > 1))
             set_extra_lift(m_last_layer_z, layer.id(), print.config(), m_writer, first_extruder_id);
+        // Phase 5 (intelligent Z motion): snapshot the layer group's already-printed tops for the
+        // layer-change Z optimization. The printed top of each entry is its lower layer; if any of
+        // them is above the previous layer's print_z, the clearance of a reduced layer-change lift
+        // cannot be proven and the optimization fails closed (see layer_change_z_opt_allowed()).
+        m_layer_z_opt_group_top = 0.;
+        for (const ObjectLayerToPrint &l : layers) {
+            const Layer *tops[2] = { l.object_layer, l.support_layer };
+            for (const Layer *top : tops) {
+                if (top != nullptr && top->lower_layer != nullptr)
+                    m_layer_z_opt_group_top = std::max(m_layer_z_opt_group_top, top->lower_layer->print_z);
+            }
+        }
+        m_layer_z_opt_has_wipe_tower = print.has_wipe_tower();
         gcode += this->change_layer(print_z);  // this will increase m_layer_index
         //forget wipe from previous layer
         //gcode += "; m_wipe.reset_path(); after change_layer\n";
@@ -4341,6 +4355,10 @@ std::string GCodeGenerator::change_layer(double print_z) {
     if (layer_count() > 0)
         // Increment a progress bar indicator.
         gcode += m_writer.update_progress(++ m_layer_index, layer_count());
+    // Phase 5 (intelligent Z motion): the layer-change Z optimization window is (re)armed below,
+    // in the non-ramping branch only; reset it here so a ramping layer can never inherit a stale
+    // window from the previous layer.
+    m_layer_z_opt_pending = false;
     // travel_ramping_lift only if not m_spiral_vase_layer and over the lift_min
     if (!BOOL_EXTRUDER_CONFIG(travel_ramping_lift) || m_spiral_vase_layer > 0 || m_config.lift_min.value > print_z) {
         if (BOOL_EXTRUDER_CONFIG(retract_layer_change) && m_writer.will_move_z(print_z))
@@ -4348,6 +4366,15 @@ std::string GCodeGenerator::change_layer(double print_z) {
         gcode += m_writer.travel_to_z(print_z, std::string("move to next layer (") + std::to_string(m_layer_index) + ", "+  to_string_nozero(print_z, 5) + ")");
         assert(!m_new_z_target);
         m_new_z_target.reset();
+        // Phase 5 (intelligent Z motion): arm the layer-change Z optimization for the first
+        // retracted travel of this layer. Only a strict upward layer advance on a layer above
+        // the first one is eligible; the fail-closed gates are evaluated later, at the moment
+        // of the travel (layer_change_z_opt_allowed()).
+        if (m_layer_index > 0 && print_z > m_layer_z_opt_prev_z + EPSILON) {
+            m_layer_z_opt_pending = true;
+            m_layer_z_opt_dz = print_z - m_layer_z_opt_prev_z;
+        } else
+            m_layer_z_opt_dz = 0.;
     } else {
         assert(BOOL_EXTRUDER_CONFIG(travel_ramping_lift));
         gcode += std::string(";move to next layer (") + std::to_string(m_layer_index) + ", "+  to_string_nozero(print_z, 5)+") delayed by travel_ramping_lift.\n";
@@ -7641,6 +7668,11 @@ std::string GCodeGenerator::_before_extrude(const ExtrusionPath &path, const std
     }
 
     gcode += this->_travel_before_extrude(path, description_in, speed_mm_s);
+    // Phase 5 (intelligent Z motion): the layer-change Z optimization window covers only the
+    // first travel of the layer, which has just been emitted by _travel_before_extrude() (its
+    // retract_and_wipe() consumed the window if it lifted). Any later travel of this extrusion
+    // or of the following ones uses the conventional Z-hop.
+    m_layer_z_opt_pending = false;
 
     //if needed, write the gcode_label_objects_end then gcode_label_objects_start
     //should be already done by travel_to, but just in case
@@ -8730,12 +8762,63 @@ bool GCodeGenerator::can_cross_perimeter(const Polyline& travel, bool offset)
     return true;
 }
 
+// Phase 5 (intelligent Z motion): fail-closed evaluation of the layer-change Z optimization,
+// evaluated at the first retracted travel after a layer change. Returns true only when the
+// clearance of the reduced/kept lift over every obstacle the travel may cross is provably at
+// least the configured lift height; any unknown state falls back to the conventional Z-hop.
+bool GCodeGenerator::layer_change_z_opt_allowed() const
+{
+    if (! m_config.optimize_layer_change_z.value)
+        return false;
+    if (m_layer_z_opt_has_wipe_tower)
+        // Wipe tower extrusions happen between the layer change and the object extrusions at the
+        // new print_z; a reduced lift cannot be proven there.
+        return false;
+    if (m_spiral_vase_layer > 0)
+        // Spiral vase rewrites the Z of extrusion moves themselves.
+        return false;
+    if (BOOL_EXTRUDER_CONFIG(travel_ramping_lift))
+        // Ramping lift defers the layer change into the travel itself (m_new_z_target).
+        return false;
+    if (m_config.avoid_crossing_curled_overhangs.value)
+        // Curled material may stick out above the proven layer tops.
+        return false;
+    if (! m_config.layer_gcode.value.empty() || ! m_config.between_objects_gcode.value.empty())
+        // Custom G-code may move Z between the layer change and the first travel.
+        return false;
+    if (m_config.ooze_prevention.value || m_config.single_extruder_multi_material.value)
+        // Ooze-prevention / MMU travels around the layer change need the full conventional clearance.
+        return false;
+    if (m_layer_z_opt_dz <= EPSILON)
+        // Not a strict upward layer advance.
+        return false;
+    if (m_writer.get_extra_lift() > EPSILON)
+        // A pending one-time extra lift must still be applied; keeping the established Z would
+        // silently drop it.
+        return false;
+    // The established physical Z must already provide the configured hop clearance above the
+    // previous layer's material. It does when the layer advance was folded into the lift state
+    // (travel_to_z) or when the advance itself covers the lift height; otherwise fail closed.
+    if (m_writer.get_position().z() - m_layer_z_opt_prev_z < m_writer.will_lift(this->m_layer_index) - EPSILON)
+        return false;
+    // Proven clearance: no material of this layer group was already printed above the previous
+    // layer's print_z, i.e. every object and support of the group advanced from the same height.
+    // Anything above that height (mixed layer heights, taller objects) fails closed.
+    if (m_layer_z_opt_group_top > m_layer_z_opt_prev_z + EPSILON)
+        return false;
+    return true;
+}
+
 std::string GCodeGenerator::retract_and_wipe(bool toolchange, bool inhibit_lift)
 {
     std::string gcode;
 
     if (m_writer.tool() == nullptr)
         return gcode;
+
+    // Phase 5 (intelligent Z motion): a toolchange travel must always use the conventional lift.
+    if (toolchange)
+        m_layer_z_opt_pending = false;
 
     // We need to reset e before any extrusion or wipe to allow the reset to happen at the real 
     // begining of an object gcode
@@ -8775,6 +8858,25 @@ std::string GCodeGenerator::retract_and_wipe(bool toolchange, bool inhibit_lift)
                 // travel_ramping_lift: store the lift into extra_lift, it will be used in next write_travel.
                 // note: will_lift already take into account current extra_lift.
                 m_writer.set_extra_lift(m_writer.will_lift(this->m_layer_index));
+            } else if (!toolchange && m_layer_z_opt_pending) {
+                // Phase 5 (intelligent Z motion): this is the first retracted travel of the layer.
+                // The layer advance has already been folded into the lift bookkeeping by
+                // change_layer()'s travel_to_z(print_z): the nominal Z advanced without a move,
+                // so the current physical Z already carries the previous layer's configured lift
+                // clearance (or the advance itself covers it when the lift fits inside). Keep that
+                // established safe Z across the travel instead of re-adding the layer advance on
+                // top of it (the conventional lift() here stacks new_print_z + lift over a position
+                // that is already lifted, producing the redundant up-up Z dance). unlift() still
+                // descends to the new print_z exactly as before. Fails closed to the conventional
+                // Z-hop whenever the clearance cannot be proven (layer_change_z_opt_allowed()).
+                m_layer_z_opt_pending = false;
+                if (layer_change_z_opt_allowed()) {
+                    this->m_next_lift_min = 0;
+                    // no gcode: the established safe Z is kept across the travel
+                } else {
+                    gcode += m_writer.lift(this->m_layer_index);
+                    this->m_next_lift_min = 0;
+                }
             } else {
                 gcode += m_writer.lift(this->m_layer_index);
                 this->m_next_lift_min = 0;
@@ -8845,6 +8947,9 @@ std::string GCodeGenerator::set_extruder(uint16_t extruder_id, double print_z, b
         return "";
 
     std::string gcode;
+
+    // Phase 5 (intelligent Z motion): a toolchange travel must always use the conventional lift.
+    m_layer_z_opt_pending = false;
 
     // end the object session if needed
     ensure_end_object_change_labels(gcode);
