@@ -37,6 +37,7 @@
 #include "GCode/WipeTower.hpp"
 #include "GCode/WipeTowerIntegration.hpp"
 #include "GCode/Travels.hpp"
+#include "GCode/MotionTime.hpp"
 #include "Point.hpp"
 #include "Polygon.hpp"
 #include "PrintConfig.hpp"
@@ -7860,6 +7861,208 @@ void GCodeGenerator::ensure_end_object_change_labels(std::string& gcode) {
 
 // This method accepts &point in print coordinates.
 // note: currently, role is only used to check against support by needs_retraction
+// Phase 6 (intelligent Z motion): motion-aware travel selection.
+//
+// Fixed time penalty (seconds) added per Z direction reversal to a travel candidate's score when
+// the `minimize_z_reversals` preference is enabled. This is a preference tie-breaker, not a
+// duplicate machine limit: it biases the choice toward candidates with less Z up/down motion,
+// it can never make an ineligible candidate eligible.
+static constexpr double Z_REVERSAL_PENALTY_S = 1.0;
+
+// Estimated motion time (seconds) of one existing safe travel candidate: the XY path plus the
+// retraction/wipe, the Z lift/unlift (or, with travel_ramping_lift, the folded elevation
+// profile), priced with the axis-component machine velocity/acceleration/junction limits to the
+// extent defensibly modeled. Pure with respect to the generator state - it only reads it - so
+// scoring candidates never changes what is emitted. Returns nullopt when the candidate cannot be
+// modeled confidently; the caller then keeps the conventional (detour) choice. The estimated
+// time is a *decision score* only: collision clearance stays a hard eligibility constraint
+// provided by the existing machinery (needs_retraction + lift, or the ACP detour), never a
+// weighted term.
+std::optional<double> GCodeGenerator::estimate_travel_candidate_time(const Polyline &xy_path, ExtrusionRole role)
+{
+    namespace MTime = GCode::MotionTime;
+    using MTime::MotionLimits;
+
+    if (!this->last_pos_defined() || xy_path.size() < 2 || m_writer.tool() == nullptr || !m_writer.tool_is_extruder())
+        return std::nullopt;
+    const Tool *tool = m_writer.tool();
+
+    const bool usage_limits_active = m_config.machine_limits_usage != MachineLimitsUsage::Ignore;
+    const MotionLimits lim         = MTime::make_motion_limits(m_config, usage_limits_active);
+
+    // Feedrate of the straight Z moves (lift / unlift). In Limits mode the generated F is
+    // clamped to the machine Z limit (P2); in every mode the firmware applies that limit
+    // physically, so score with the effective speed: min(machine Z limit, travel_speed_z),
+    // falling back to the requested speeds when no machine limit is known.
+    double v_z = lim.vmax_z > 0. ? lim.vmax_z : std::numeric_limits<double>::max();
+    if (m_config.travel_speed_z.value > 0.)
+        v_z = std::min(v_z, m_config.travel_speed_z.value);
+    if (v_z == std::numeric_limits<double>::max())
+        v_z = lim.travel_speed > 0. ? lim.travel_speed : 0.;
+    if (v_z <= 0.)
+        return std::nullopt;
+
+    // Retraction decision, computed exactly as the emitter computes it for this candidate.
+    bool needs_retraction = this->needs_retraction(xy_path, role);
+    if (m_config.only_retract_when_crossing_perimeters && this->last_pos_defined() &&
+        !(m_config.enforce_retract_first_layer && m_layer_index == 0))
+        needs_retraction = needs_retraction && this->can_cross_perimeter(xy_path, true);
+
+    const bool ramping_active = BOOL_EXTRUDER_CONFIG(travel_ramping_lift) && m_spiral_vase_layer <= 0;
+
+    double time        = 0.;
+    double flat_z      = m_writer.get_position().z();      // absolute Z of the XY travel (flat case)
+    double folded_lift = 0.;                                // >0: lift folded into the travel elevation
+    double unlift_dz   = 0.;                                // descent after the travel (unlift)
+    std::vector<double> z_deltas;                           // for the reversal count
+
+    // Lift height the writer will use for this candidate (includes any pending extra lift).
+    const double lift_target = m_writer.will_lift(m_layer_index);
+    const double cur_lifted  = m_writer.get_position().z() - m_writer.get_unlifted_position().z();
+
+    if (needs_retraction) {
+        // E retraction / unretraction time (firmware retraction: not modeled, priced 0).
+        if (!m_config.use_firmware_retraction) {
+            const PrintRegionConfig *region_config = m_writer.print_region_config();
+            double retract_length = region_config && region_config->print_retract_length.is_enabled()
+                ? region_config->print_retract_length.value : tool->retract_length();
+            retract_length = tool->retract_to_go(retract_length);
+            if (retract_length > 0. && tool->retract_speed() > 0.)
+                time += retract_length / tool->retract_speed();
+            const double deretract_length = retract_length + tool->retract_restart_extra();
+            if (deretract_length > 0. && tool->deretract_speed() > 0.)
+                time += deretract_length / tool->deretract_speed();
+        }
+        // Wipe: XY length derived from the E distance and the wipe E/XY ratio, capped by the
+        // accumulated wipe path (same relation as Wipe::wipe(); the wipe lift is not modeled).
+        if (BOOL_EXTRUDER_CONFIG(wipe) && m_wipe.has_path()) {
+            const double wipe_speed = GCode::Wipe::calc_wipe_speed(m_writer).first;
+            const PrintRegionConfig *region_config_w = m_writer.print_region_config();
+            const double retract_length = tool->retract_to_go(
+                region_config_w && region_config_w->print_retract_length.is_enabled()
+                    ? region_config_w->print_retract_length.value : tool->retract_length());
+            const double xy_to_e = 0.95 * std::floor(tool->retract_speed() + 0.5) / wipe_speed;
+            if (wipe_speed > 0. && xy_to_e > 0.) {
+                double wipe_xy = std::min(retract_length / xy_to_e,
+                    unscaled(Geometry::ArcWelder::path_length<coordf_t>(m_wipe.path())));
+                if (wipe_xy > 0.)
+                    time += wipe_xy / wipe_speed;
+            }
+        }
+
+        // Lift bookkeeping, mirroring travel_to() + retract_and_wipe() + write_travel_to().
+        const bool no_lift_on_retract = m_writer.get_extra_lift() == 0 &&
+            xy_path.length() <= scale_(EXTRUDER_CONFIG_WITH_DEFAULT(retract_lift_before_travel, 0.)) && xy_path.size() > 1;
+        bool need_lift = (BOOL_EXTRUDER_CONFIG(retract_lift_first_layer) && m_layer_index == 0 &&
+                (!m_config.print_retract_lift.is_enabled() || m_config.print_retract_lift.value > 0))
+            || m_writer.get_extra_lift() > 0;
+        if (!need_lift && (!m_config.print_retract_lift.is_enabled() || m_config.print_retract_lift.value > 0)) {
+            bool last_fill_extusion_role_top_infill = (m_last_extrusion_role == GCodeExtrusionRole::TopSolidInfill || m_last_extrusion_role == GCodeExtrusionRole::Ironing);
+            if (m_last_extrusion_role == GCodeExtrusionRole::GapFill)
+                last_fill_extusion_role_top_infill = (m_last_not_gapfill_extrusion_role == GCodeExtrusionRole::TopSolidInfill || m_last_not_gapfill_extrusion_role == GCodeExtrusionRole::Ironing);
+            if (EXTRUDER_CONFIG_WITH_DEFAULT(retract_lift_top, "") == "Not on top")
+                need_lift = !last_fill_extusion_role_top_infill;
+            else if (EXTRUDER_CONFIG_WITH_DEFAULT(retract_lift_top, "") == "Only on top")
+                need_lift = last_fill_extusion_role_top_infill;
+            else
+                need_lift = true;
+        }
+        if (need_lift && !no_lift_on_retract) {
+            if (ramping_active) {
+                // retract_and_wipe folds the lift into extra_lift, write_travel_to folds it
+                // (plus the layer advance) into the travel elevation.
+                double z_change = lift_target;
+                if (m_new_z_target)
+                    z_change += m_layer->print_z - m_writer.get_unlifted_position().z();
+                if (m_next_lift_min > m_writer.get_position().z()) {
+                    // write_travel_to enforces lift_min with a separate straight Z move.
+                    const double strait = m_next_lift_min - m_writer.get_position().z();
+                    z_change -= strait;
+                    z_deltas.push_back(strait);
+                    time += strait / v_z;
+                }
+                if (z_change > EPSILON) {
+                    folded_lift = z_change;
+                    z_deltas.push_back(z_change);
+                    unlift_dz   = lift_target;
+                    z_deltas.push_back(-unlift_dz);
+                    time += unlift_dz / v_z;
+                } else if (m_writer.get_extra_lift() == 0 && lift_target - cur_lifted > EPSILON) {
+                    // No foldable lift but the writer state still ends lifted: unlift cost only.
+                    unlift_dz = lift_target;
+                    z_deltas.push_back(-unlift_dz);
+                    time += unlift_dz / v_z;
+                }
+            } else {
+                const double dz_up = lift_target - cur_lifted;
+                if (dz_up > EPSILON) {
+                    z_deltas.push_back(dz_up);
+                    time += dz_up / v_z;
+                    flat_z = m_writer.get_position().z() + dz_up;
+                }
+                if (lift_target > EPSILON) {
+                    unlift_dz = lift_target;
+                    z_deltas.push_back(-unlift_dz);
+                    time += unlift_dz / v_z;
+                }
+            }
+        } else if (cur_lifted > EPSILON) {
+            // Already lifted from a previous candidate; unlift still happens after the travel.
+            unlift_dz = cur_lifted;
+            z_deltas.push_back(-unlift_dz);
+            time += unlift_dz / v_z;
+        }
+    } else {
+        if (m_writer.get_extra_lift() > 0) {
+            // travel_to(): "retraction not needed" branch lifts with a straight move (both modes).
+            if (m_new_z_target && ramping_active)
+                // write_travel_to would fold the layer advance into the elevation after the
+                // straight lift; interaction not modeled confidently.
+                return std::nullopt;
+            const double dz_up = lift_target - cur_lifted;
+            if (dz_up > EPSILON) {
+                z_deltas.push_back(dz_up);
+                time += dz_up / v_z;
+                flat_z = m_writer.get_position().z() + dz_up;
+            }
+            if (lift_target > EPSILON) {
+                unlift_dz = lift_target;
+                z_deltas.push_back(-unlift_dz);
+                time += unlift_dz / v_z;
+            }
+        } else if (cur_lifted > EPSILON) {
+            unlift_dz = cur_lifted;
+            z_deltas.push_back(-unlift_dz);
+            time += unlift_dz / v_z;
+        }
+    }
+
+    // XY(Z) travel time.
+    std::vector<Vec3d> pts;
+    pts.reserve(xy_path.size());
+    if (folded_lift > EPSILON) {
+        // Price the exact elevation profile the writer will emit.
+        Polyline elevated{xy_path};
+        const std::vector<coord_t> z_relative = this->get_travel_elevation(elevated, folded_lift);
+        if (z_relative.size() != elevated.size())
+            return std::nullopt;
+        for (size_t i = 0; i < elevated.size(); ++i)
+            pts.emplace_back(unscaled(elevated.points[i].x()), unscaled(elevated.points[i].y()),
+                m_layer->print_z + unscaled(z_relative[i]));
+    } else {
+        for (const Point &p : xy_path.points)
+            pts.emplace_back(unscaled(p.x()), unscaled(p.y()), flat_z);
+    }
+    time += MTime::polyline_time_mm(pts, lim, lim.travel_speed);
+
+    // Configurable preference: fewer Z-axis reversals (a fixed penalty per reversal, not a
+    // duplicate limit). Applied on top of the motion time when the option is enabled.
+    if (m_config.minimize_z_reversals)
+        time += MTime::z_reversals(z_deltas) * Z_REVERSAL_PENALTY_S;
+
+    return time;
+}
+
 Polyline GCodeGenerator::travel_to(std::string &gcode, const Point &point, ExtrusionRole role)
 {
         /*  Define the travel move as a line between current position and the taget point.
@@ -7893,6 +8096,32 @@ Polyline GCodeGenerator::travel_to(std::string &gcode, const Point &point, Extru
             assert(travel.size() > 1);
             for (size_t i = 1; i < travel.size(); i++)
                 assert(!travel.points[i - 1].coincides_with_epsilon(travel.points[i]));
+        }
+    }
+
+    // Phase 6 (intelligent Z motion): motion-aware travel selection.
+    // Two existing safe candidates are on the table here: the direct travel (cleared by its own
+    // retraction + lift, exactly as it would be emitted without a detour) and the
+    // avoid-crossing-perimeters detour (cleared by the routing itself). When motion-aware
+    // selection is enabled, keep the candidate with the lower estimated motion time; on any
+    // uncertainty or tie, keep the conventional choice (the detour). Clearance stays a hard
+    // eligibility constraint: each candidate is scored WITH the safety motion it needs, the
+    // score can never waive it.
+    bool travel_is_detour = false;
+    if (may_need_avoid_crossing && can_avoid_cross_peri && m_config.motion_aware_travel
+        && m_spiral_vase_layer <= 0 && !m_layer_z_opt_pending
+        && this->last_pos_defined() && m_writer.tool() != nullptr && m_writer.tool_is_extruder()) {
+        const Polyline direct_travel(this->last_pos(), point);
+        travel_is_detour = !(travel.size() == direct_travel.size()
+            && travel.points.front() == direct_travel.points.front()
+            && travel.points.back() == direct_travel.points.back());
+        if (travel_is_detour) {
+            const std::optional<double> direct_time = this->estimate_travel_candidate_time(direct_travel, role);
+            const std::optional<double> detour_time = this->estimate_travel_candidate_time(travel, role);
+            if (direct_time && detour_time && *direct_time < *detour_time - EPSILON) {
+                travel = direct_travel;
+                travel_is_detour = false;
+            }
         }
     }
 
@@ -7956,7 +8185,10 @@ Polyline GCodeGenerator::travel_to(std::string &gcode, const Point &point, Extru
 
         // When "Wipe while retracting" is enabled, then extruder moves to another position, and travel from this position can cross perimeters.
         bool updated_first_pos = false;
-        if (can_avoid_cross_peri && last_post_before_retract != this->last_pos()) {
+        // Phase 6: with motion-aware selection, a chosen direct travel is not re-routed through
+        // the detour planner after the wipe moved the start point (the detour is only re-planned
+        // when the detour candidate is the one that was selected).
+        if (can_avoid_cross_peri && (!m_config.motion_aware_travel || travel_is_detour) && last_post_before_retract != this->last_pos()) {
             // FIXME Lukas H.: Try to predict if this second calling of avoid crossing perimeters will be needed or not. It could save computations.
 
             // Is the distance is short enough to just shortcut it?

@@ -1248,6 +1248,8 @@ PRINT_CONFIG_CLASS_DEFINE(
     ((ConfigOptionFloat,               travel_speed))
     ((ConfigOptionFloat,               travel_speed_z))
     ((ConfigOptionBool,                optimize_layer_change_z))
+    ((ConfigOptionBool,                motion_aware_travel))
+    ((ConfigOptionBool,                minimize_z_reversals))
     ((ConfigOptionBool,                use_firmware_retraction))
     ((ConfigOptionBool,                use_relative_e_distances))
     ((ConfigOptionBool,                use_volumetric_e))

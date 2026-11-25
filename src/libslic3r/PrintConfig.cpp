@@ -5579,6 +5579,30 @@ void PrintConfigDef::init_fff_params()
     def->mode = comAdvancedE | comPrusa;
     def->set_default_value(new ConfigOptionBool(false));
 
+    def = this->add("motion_aware_travel", coBool);
+    def->label = L("Motion-aware travel optimization");
+    def->tooltip = L("When travel candidates are available, pick between them by estimated motion time "
+                    "instead of XY distance: the direct travel with its retraction and Z-hop is compared "
+                    "against the avoid-crossing-perimeters detour, priced with the axis velocity, "
+                    "acceleration and junction limits (Z-hops on a slow Z axis are expensive; a slightly "
+                    "longer XY detour can be faster and mechanically gentler)."
+                    "\nCollision clearance stays a hard requirement: each candidate is scored with the "
+                    "safety motion it needs, and the maximum detour length setting still bounds the "
+                    "detour. When the time cannot be estimated confidently, the conventional travel is "
+                    "kept. Reprints may change travel paths slightly when enabled.");
+    def->mode = comAdvancedE | comPrusa;
+    def->set_default_value(new ConfigOptionBool(false));
+
+    def = this->add("minimize_z_reversals", coBool);
+    def->label = L("Minimize Z-axis reversals");
+    def->tooltip = L("Add a fixed time penalty for every Z direction reversal when scoring travel "
+                    "candidates (requires Motion-aware travel optimization). This is a preference, not "
+                    "a limit: it biases travel selection toward paths with less up-down Z motion, "
+                    "which reduces mechanical disturbance on heavy gantries, without ever overriding "
+                    "collision safety.");
+    def->mode = comAdvancedE | comPrusa;
+    def->set_default_value(new ConfigOptionBool(false));
+
     def = this->add("retract_length_toolchange", coFloats);
     def->label = L("Length");
     def->full_label = L("Retraction Length (Toolchange)");

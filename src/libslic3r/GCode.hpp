@@ -554,6 +554,14 @@ private:
     // fail-closed evaluation of the layer-change Z optimization for the current first travel
     bool            layer_change_z_opt_allowed() const;
 
+    // Phase 6 (intelligent Z motion): motion-aware travel selection.
+    // Estimates the motion time (seconds) of one existing safe travel candidate - the XY path
+    // plus the retraction/wipe, Z lift/unlift (or the ramping-elevation profile) and the
+    // machine-limited feedrates/accelerations/junctions, to the extent defensibly modeled.
+    // Pure with respect to generator state (only reads it); returns nullopt when the candidate
+    // cannot be modeled confidently, which makes the caller fall back to the conventional choice.
+    std::optional<double> estimate_travel_candidate_time(const Polyline &xy_path, ExtrusionRole role);
+
     double                              m_current_perimeter_extrusion_width = 0.4;
     std::optional<unsigned>             m_layer_change_extruder_id;
     // bool                                m_already_unretracted{false};

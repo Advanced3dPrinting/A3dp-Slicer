@@ -212,6 +212,8 @@ set(SLIC3R_SOURCES
     GCode/AvoidCrossingPerimeters.hpp
     GCode/Travels.cpp
     GCode/Travels.hpp
+    GCode/MotionTime.cpp
+    GCode/MotionTime.hpp
     GCode.cpp
     GCode.hpp
     GCodeReader.cpp
