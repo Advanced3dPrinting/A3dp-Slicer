@@ -651,7 +651,12 @@ void GCodeProcessor::apply_config(const PrintConfig& config)
         m_result.filament_colors = config.filament_colour.get_values();
 
 
-    if (config.machine_limits_usage.value < MachineLimitsUsage::Limits) {
+    // Load the machine limits for every usage mode but Ignore: in Limits mode (enforcement) the
+    // emitted feedrates are clamped at generation time, so the estimates must account for the
+    // same limits (Phase 1 audit §4.4: in Limits mode the estimates previously ran unclamped and
+    // hid the real Z-clamped hop time). This aligns this gate with the config import path below
+    // (which already uses != Ignore).
+    if (config.machine_limits_usage.value != MachineLimitsUsage::Ignore) {
         m_time_processor.machine_limits = reinterpret_cast<const MachineEnvelopeConfig&>(config);
         if (m_flavor == gcfMarlinLegacy || m_flavor == gcfKlipper) {
             // Legacy Marlin and Klipper don't have separate travel acceleration, they use the 'extruding' value instead.
@@ -947,7 +952,7 @@ void GCodeProcessor::apply_config(const DynamicPrintConfig& config)
         if (machine_max_jerk_y != nullptr)
             m_time_processor.machine_limits.machine_max_jerk_y.set(machine_max_jerk_y->get_values());
 
-        const ConfigOptionFloats* machine_max_jerk_z = config.option<ConfigOptionFloats>("machine_max_jerkz");
+        const ConfigOptionFloats* machine_max_jerk_z = config.option<ConfigOptionFloats>("machine_max_jerk_z");
         if (machine_max_jerk_z != nullptr)
             m_time_processor.machine_limits.machine_max_jerk_z.set(machine_max_jerk_z->get_values());
 
