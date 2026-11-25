@@ -7910,6 +7910,11 @@ std::optional<double> GCodeGenerator::estimate_travel_candidate_time(const Polyl
 
     const bool ramping_active = BOOL_EXTRUDER_CONFIG(travel_ramping_lift) && m_spiral_vase_layer <= 0;
 
+    if (ramping_active && m_new_z_target && !needs_retraction)
+        // A non-retracted first travel of a new layer with ramping folds the layer advance into
+        // the elevation without a straight lift; that profile is not priced confidently.
+        return std::nullopt;
+
     double time        = 0.;
     double flat_z      = m_writer.get_position().z();      // absolute Z of the XY travel (flat case)
     double folded_lift = 0.;                                // >0: lift folded into the travel elevation
@@ -8015,10 +8020,7 @@ std::optional<double> GCodeGenerator::estimate_travel_candidate_time(const Polyl
     } else {
         if (m_writer.get_extra_lift() > 0) {
             // travel_to(): "retraction not needed" branch lifts with a straight move (both modes).
-            if (m_new_z_target && ramping_active)
-                // write_travel_to would fold the layer advance into the elevation after the
-                // straight lift; interaction not modeled confidently.
-                return std::nullopt;
+            // (extra_lift > 0 forces needs_retraction, so this is defensive only.)
             const double dz_up = lift_target - cur_lifted;
             if (dz_up > EPSILON) {
                 z_deltas.push_back(dz_up);
