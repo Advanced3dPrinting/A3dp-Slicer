@@ -5286,7 +5286,7 @@ void GCodeViewer::render_legend(float& legend_height)
         ImGui::Spacing();
         imgui.title(_u8L("Z motion") + ":");
         if (ImGui::BeginTable("ZMotion", 2)) {
-            auto zm_row = [&imgui](const std::string& label, const std::string& value) {
+            auto zm_row = [&](const std::string& label, const std::string& value) {
                 add_strings_row_to_table(label + ":", ImGuiWrapper::get_COL_LIGHT(), value, ImGuiWrapper::to_ImVec4(ColorRGBA::WHITE()));
             };
             char buf[128];
@@ -5316,7 +5316,7 @@ void GCodeViewer::render_legend(float& legend_height)
                 if (zm.ramping_enabled)
                     zm_row(_u8L("Ramps replaced by hop"), std::to_string(zm.planned_ramps_replaced_by_conventional));
             } else
-                zm_row(_u8L("Planned metrics"), _u8L("n/a (Z-motion features disabled)"));
+                zm_row(_u8L("Planned metrics"), _u8L("n/a (no zmotion footer in file)"));
             ImGui::EndTable();
         }
     }
