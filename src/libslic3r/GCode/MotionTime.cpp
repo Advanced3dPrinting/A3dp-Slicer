@@ -103,24 +103,32 @@ double polyline_time_mm(const std::vector<Vec3d> &pts, const MotionLimits &lim, 
     const size_t seg_count = pts.size() - 1;
     std::vector<Vec3d> deltas(seg_count);
     std::vector<double> seg_len(seg_count);
-    std::vector<double> jerk_seg(seg_count, INV_INF);
+    std::vector<Vec3d> unit(seg_count);
+    double total = 0.;
     for (size_t i = 0; i < seg_count; ++i) {
         deltas[i]  = pts[i + 1] - pts[i];
         seg_len[i] = deltas[i].norm();
         if (seg_len[i] < EPSILON)
             continue;
-        double j = INV_INF;
-        j = std::min(j, axis_component_cap(lim.jerk_x, seg_len[i], deltas[i].x()));
-        j = std::min(j, axis_component_cap(lim.jerk_y, seg_len[i], deltas[i].y()));
-        j = std::min(j, axis_component_cap(lim.jerk_z, seg_len[i], deltas[i].z()));
-        jerk_seg[i] = j;
+        unit[i] = deltas[i] / seg_len[i];
     }
-    double total = 0.;
+    // Junction velocity between consecutive segments: the per-axis jerk bounds the velocity
+    // CHANGE at the corner, |dv_axis| = v * |u2_axis - u1_axis| <= jerk_axis, so
+    // v_junction = min over axes of jerk_axis / |u2_axis - u1_axis|. Near-collinear segments
+    // are therefore not penalized (direction change ~0), sharp corners are.
+    auto junction_velocity = [&](size_t i, size_t j) {
+        double v = INV_INF;
+        const Vec3d du = unit[j] - unit[i];
+        if (lim.jerk_x > 0. && std::abs(du.x()) > 1e-6) v = std::min(v, lim.jerk_x / std::abs(du.x()));
+        if (lim.jerk_y > 0. && std::abs(du.y()) > 1e-6) v = std::min(v, lim.jerk_y / std::abs(du.y()));
+        if (lim.jerk_z > 0. && std::abs(du.z()) > 1e-6) v = std::min(v, lim.jerk_z / std::abs(du.z()));
+        return v;
+    };
     for (size_t i = 0; i < seg_count; ++i) {
         if (seg_len[i] < EPSILON)
             continue;
-        const double v_in  = (i == 0) ? 0. : std::min(jerk_seg[i - 1], jerk_seg[i]);
-        const double v_out = (i + 1 == seg_count) ? 0. : std::min(jerk_seg[i], jerk_seg[i + 1]);
+        const double v_in  = (i == 0) ? 0. : junction_velocity(i - 1, i);
+        const double v_out = (i + 1 == seg_count) ? 0. : junction_velocity(i, i + 1);
         total += move_time_mm(deltas[i].x(), deltas[i].y(), deltas[i].z(), v_in, v_out, lim, requested_speed);
     }
     return total;
