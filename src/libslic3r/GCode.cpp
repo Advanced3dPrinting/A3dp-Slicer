@@ -9383,8 +9383,10 @@ std::string GCodeGenerator::retract_and_wipe(bool toolchange, bool inhibit_lift,
                 } else {
                     gcode += m_writer.lift(this->m_layer_index);
                     this->m_next_lift_min = 0;
-                    // Phase 8: the layer transition failed the safety gates - conventional hop.
-                    ++m_zm_layer_changes_fallback;
+                    // Phase 8: only a decision of the enabled feature counts as a fallback; with
+                    // the feature off this branch is the plain conventional layer change.
+                    if (m_config.optimize_layer_change_z.value)
+                        ++m_zm_layer_changes_fallback;
                 }
             } else {
                 // Phase 3: a decided adaptive hop replaces the conventional lift height; a
