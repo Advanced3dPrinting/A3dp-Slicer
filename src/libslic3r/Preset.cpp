@@ -728,6 +728,7 @@ static std::vector<std::string> s_Preset_print_options {
         "travel_speed", "travel_speed_z",
         "optimize_layer_change_z",
         "motion_aware_travel", "minimize_z_reversals",
+        "adaptive_z_hop", "adaptive_z_hop_min", "adaptive_z_hop_max", "motion_aware_ramping",
         "max_print_speed",
         "autospeed_min_thin_flow",
         "max_volumetric_speed",

@@ -32,6 +32,19 @@ namespace Slic3r::GCode {
 struct ObjectLayerToPrint;
 using ObjectsLayerToPrint = std::vector<ObjectLayerToPrint>;
 
+// Phase 3 (intelligent Z motion): an obstacle line for adaptive Z-hop clearance, carrying the
+// absolute Z of the top of the material the line belongs to. Only material that can rise strictly
+// above the current nozzle tip plane is tracked here (taller objects / supports of the layer
+// group, estimated curled overhangs); material whose top is at or below the tip plane is covered
+// by the fixed clearance margin (see GCodeGenerator::adaptive_clearance_lift()).
+class AdaptiveObstacleLinef : public Linef
+{
+public:
+    AdaptiveObstacleLinef() = delete;
+    AdaptiveObstacleLinef(const Vec2d &a, const Vec2d &b, double top_z) : Linef(a, b), top_z(top_z) {}
+    const double top_z;
+};
+
 class ObjectOrExtrusionLinef : public Linef
 {
 public:
@@ -67,6 +80,16 @@ public:
     void init_layer(const Layer &layer, const ObjectsLayerToPrint &objects_to_print);
     bool is_init() const { return !m_current_layer_distancer.get_lines().empty(); }
 
+    // Phase 3 (intelligent Z motion): build the adaptive-clearance structures for the current
+    // layer group. `current_print_z` is the nozzle tip plane of the layer being emitted; only
+    // material that can rise strictly above it is tracked, so for the common single-object
+    // print both distancers stay empty and the per-travel query costs nothing.
+    void init_adaptive_layer(double current_print_z, const ObjectsLayerToPrint &objects_to_print);
+    bool adaptive_ready() const { return m_adaptive_ready; }
+
+    const AABBTreeLines::LinesDistancer<AdaptiveObstacleLinef> &adaptive_obstacle_distancer() const { return m_adaptive_obstacle_distancer; }
+    const AABBTreeLines::LinesDistancer<Linef>                 &adaptive_overhang_distancer() const { return m_adaptive_overhang_distancer; }
+
     void mark_extruded(const ExtrusionEntity *extrusion_entity, size_t object_layer_idx, size_t instance_idx);
 
     bool is_extruded(const ObjectOrExtrusionLinef &line) const;
@@ -87,6 +110,11 @@ private:
 
     AABBTreeLines::LinesDistancer<ObjectOrExtrusionLinef>                    m_current_layer_distancer;
     std::unordered_set<ExtrudedExtrusionEntity, ExtrudedExtrusionEntityHash> m_extruded_extrusion;
+
+    // Phase 3 (intelligent Z motion): adaptive clearance structures.
+    AABBTreeLines::LinesDistancer<AdaptiveObstacleLinef>                     m_adaptive_obstacle_distancer;
+    AABBTreeLines::LinesDistancer<Linef>                                     m_adaptive_overhang_distancer;
+    bool                                                                     m_adaptive_ready = false;
 #ifdef _DEBUG
 public:
     std::unordered_set<ExtrudedExtrusionEntity, ExtrudedExtrusionEntityHash> m_registered_extrusion;

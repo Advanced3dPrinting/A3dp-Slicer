@@ -1216,6 +1216,21 @@ std::string GCodeWriter::lift(int layer_id)
     return "";
 }
 
+// Phase 3 (intelligent Z motion): lift to an explicit height (adaptive Z-hop). Same bookkeeping
+// as lift(), but the target height is decided by the caller (already bounds-checked there);
+// consumes the one-time extra lift. Emits nothing when the nozzle is already at or above the
+// target - the higher established lift is kept (never less clearance than decided).
+std::string GCodeWriter::lift_to(double target_lift)
+{
+    this->m_extra_lift = 0;
+    if (std::abs(m_lifted) < target_lift - EPSILON && target_lift > 0) {
+        std::string str = this->get_travel_to_z_gcode(m_pos.z() + target_lift - m_lifted, "lift Z");
+        m_lifted = target_lift;
+        return str;
+    }
+    return "";
+}
+
 std::string GCodeWriter::unlift()
 {
     std::string gcode;

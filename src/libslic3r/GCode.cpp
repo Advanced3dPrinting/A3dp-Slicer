@@ -3589,6 +3589,10 @@ LayerResult GCodeGenerator::process_layer(
     }
     if (this->line_distancer_is_required(layer_tools.extruders) && this->m_layer != nullptr && this->m_layer->lower_layer != nullptr)
         m_travel_obstacle_tracker.init_layer(layer, layers);
+    // Phase 3 (intelligent Z motion): adaptive-clearance structures for this layer group (only
+    // when the option is enabled; the tracker's own distancers are separate machinery).
+    if (m_config.adaptive_z_hop.value && this->m_layer != nullptr)
+        m_travel_obstacle_tracker.init_adaptive_layer(layer.print_z, layers);
 
     m_object_layer_over_raft = false;
     if (!first_layer && ! print.config().layer_gcode.value.empty()) {
@@ -7869,6 +7873,11 @@ void GCodeGenerator::ensure_end_object_change_labels(std::string& gcode) {
 // it can never make an ineligible candidate eligible.
 static constexpr double Z_REVERSAL_PENALTY_S = 1.0;
 
+// Phase 4 (intelligent Z motion): minimum estimated-time advantage (seconds) the conventional
+// straight hop must have over the ramped elevation before motion-aware ramping replaces the
+// configured ramp with the conventional lift for a travel.
+static constexpr double RAMP_VS_CONVENTIONAL_EPSILON_S = 0.1;
+
 // Estimated motion time (seconds) of one existing safe travel candidate: the XY path plus the
 // retraction/wipe, the Z lift/unlift (or, with travel_ramping_lift, the folded elevation
 // profile), priced with the axis-component machine velocity/acceleration/junction limits to the
@@ -7922,7 +7931,13 @@ std::optional<double> GCodeGenerator::estimate_travel_candidate_time(const Polyl
     std::vector<double> z_deltas;                           // for the reversal count
 
     // Lift height the writer will use for this candidate (includes any pending extra lift).
-    const double lift_target = m_writer.will_lift(m_layer_index);
+    // Phase 3: when the adaptive Z-hop will replace the conventional lift for this candidate,
+    // price the adaptive hop instead (fail-closed decisions keep the conventional value).
+    double lift_target = m_writer.will_lift(m_layer_index);
+    if (m_config.adaptive_z_hop.value) {
+        if (const std::optional<double> adaptive_hop = this->adaptive_clearance_lift(xy_path))
+            lift_target = *adaptive_hop;
+    }
     const double cur_lifted  = m_writer.get_position().z() - m_writer.get_unlifted_position().z();
 
     if (needs_retraction) {
@@ -8135,6 +8150,14 @@ Polyline GCodeGenerator::travel_to(std::string &gcode, const Point &point, Extru
         !(m_config.enforce_retract_first_layer && m_layer_index == 0))
         needs_retraction = needs_retraction && this->can_cross_perimeter(travel, true);
 
+    // Phase 3 (intelligent Z motion): adaptive Z-hop clearance. Decided on the final travel path
+    // here; retract_and_wipe() applies it only when its own lift decision fires, and the decision
+    // is re-verified (top-up only) after the post-wipe re-route below. Any uncertainty keeps the
+    // conventional lift (nullopt).
+    std::optional<double> adaptive_lift;
+    if (needs_retraction)
+        adaptive_lift = this->adaptive_clearance_lift(travel);
+
     // Re-allow avoid_crossing_perimeters for the next travel moves
     m_avoid_crossing_perimeters.reset_once_modifiers();
 
@@ -8185,7 +8208,7 @@ Polyline GCodeGenerator::travel_to(std::string &gcode, const Point &point, Extru
         Point last_post_before_retract = this->last_pos_defined() ? this->last_pos() : Point{0, 0};
 
         bool no_lift_on_retract = m_writer.get_extra_lift() == 0 && travel.length() <= scale_(EXTRUDER_CONFIG_WITH_DEFAULT(retract_lift_before_travel, 0)) && travel.size() > 1;
-        gcode += this->retract_and_wipe(false, no_lift_on_retract /*, comment*/);
+        gcode += this->retract_and_wipe(false, no_lift_on_retract, adaptive_lift);
 
         // When "Wipe while retracting" is enabled, then extruder moves to another position, and travel from this position can cross perimeters.
         bool updated_first_pos = false;
@@ -8216,6 +8239,16 @@ Polyline GCodeGenerator::travel_to(std::string &gcode, const Point &point, Extru
         }
         if (this->last_pos_defined() && !updated_first_pos) {
             travel.points.front() = this->last_pos();
+        }
+        // Phase 3: re-verify the adaptive hop on the final travel path (the wipe may have moved
+        // the start and the re-detour may have re-routed the travel). Only top up: the lift
+        // already emitted cannot be taken back, and more clearance is always safe.
+        if (m_adaptive_lift_applied) {
+            const std::optional<double> adaptive_lift_final = this->adaptive_clearance_lift(travel);
+            if (adaptive_lift_final && *adaptive_lift_final > *m_adaptive_lift_applied + EPSILON) {
+                gcode += m_writer.lift_to(*adaptive_lift_final);
+                m_adaptive_lift_applied = adaptive_lift_final;
+            }
         }
     } else {
         // retraction not needed
@@ -8370,8 +8403,53 @@ void GCodeGenerator::write_travel_to(std::string &gcode, Polyline& travel, std::
         }
         // create the ramping
         if (z_diff_layer_and_lift > EPSILON && !no_ramping) {
-            z_relative_travel = get_travel_elevation(travel, z_diff_layer_and_lift);
-            assert(z_relative_travel.size() == travel.size());
+            // Phase 4 (intelligent Z motion): when motion-aware ramping is enabled, compare the
+            // ramped elevation against the conventional straight lift + flat travel by estimated
+            // motion time (unlift is common to both and excluded). Clearance is equivalent: the
+            // ramp reaches full lift before the first obstacle either way. The conventional
+            // candidate only wins when it is meaningfully faster; any pricing uncertainty keeps
+            // the configured ramping behavior.
+            bool conventional_chosen = false;
+            if (m_config.motion_aware_ramping.value && travel.size() > 1 && m_layer != nullptr) {
+                namespace MTime = GCode::MotionTime;
+                const bool usage_limits_active = m_config.machine_limits_usage != MachineLimitsUsage::Ignore;
+                const MTime::MotionLimits lim  = MTime::make_motion_limits(m_config, usage_limits_active);
+                double v_z = lim.vmax_z > 0. ? lim.vmax_z : std::numeric_limits<double>::max();
+                if (m_config.travel_speed_z.value > 0.)
+                    v_z = std::min(v_z, m_config.travel_speed_z.value);
+                if (v_z > 0. && v_z != std::numeric_limits<double>::max() && lim.travel_speed > 0.) {
+                    // Price the exact elevation profile the writer would emit (on a copy, so the
+                    // real travel is only mutated when the ramp is actually chosen).
+                    Polyline elevated{travel};
+                    const std::vector<coord_t> zr = this->get_travel_elevation(elevated, z_diff_layer_and_lift);
+                    if (zr.size() == elevated.size()) {
+                        std::vector<Vec3d> pts_ramped, pts_flat;
+                        pts_ramped.reserve(elevated.size());
+                        pts_flat.reserve(elevated.size());
+                        for (size_t i = 0; i < elevated.size(); ++i) {
+                            pts_ramped.emplace_back(unscaled(elevated.points[i].x()), unscaled(elevated.points[i].y()),
+                                m_layer->print_z + unscaled(zr[i]));
+                            pts_flat.emplace_back(unscaled(elevated.points[i].x()), unscaled(elevated.points[i].y()),
+                                m_layer->print_z + z_diff_layer_and_lift);
+                        }
+                        const double ramped_time = MTime::polyline_time_mm(pts_ramped, lim, lim.travel_speed);
+                        const double flat_time   = MTime::polyline_time_mm(pts_flat, lim, lim.travel_speed);
+                        const double conv_time   = z_diff_layer_and_lift / v_z + flat_time;
+                        if (conv_time < ramped_time - RAMP_VS_CONVENTIONAL_EPSILON_S) {
+                            const double lift_ref = m_new_z_target ? *m_new_z_target : m_layer->print_z;
+                            gcode += m_writer.get_travel_to_z_gcode(
+                                m_writer.get_position().z() + z_diff_layer_and_lift,
+                                "lift Z (conventional, faster than ramp)");
+                            m_writer.set_lift(m_writer.get_position().z() - lift_ref);
+                            conventional_chosen = true;
+                        }
+                    }
+                }
+            }
+            if (!conventional_chosen) {
+                z_relative_travel = get_travel_elevation(travel, z_diff_layer_and_lift);
+                assert(z_relative_travel.size() == travel.size());
+            }
         }
     } else {
         // lift(...) has already been called
@@ -9046,12 +9124,142 @@ bool GCodeGenerator::layer_change_z_opt_allowed() const
     return true;
 }
 
-std::string GCodeGenerator::retract_and_wipe(bool toolchange, bool inhibit_lift)
+// Phase 3 (intelligent Z motion): adaptive Z-hop clearance.
+//
+// The hop must clear every material the swept nozzle can hit while crossing the travel path.
+// Modeling, deliberately conservative:
+//  - Deposited material whose top coincides with the nozzle tip plane (every bead is deposited
+//    with its top at the tip plane, and the nozzle always leaves from a just-deposited bead) is
+//    covered by a fixed clearance margin of one layer height (or half the nozzle diameter,
+//    whichever is larger). A complete skip of the hop therefore cannot be proven for retracted
+//    travels: the required clearance is always at least the margin.
+//  - Material that can rise strictly above the tip plane is queried geometrically from the
+//    per-layer adaptive structures (TravelObstacleTracker::init_adaptive_layer): slices and
+//    estimated curled lines of the layer group whose top exceeds the tip plane (taller objects
+//    and their supports, estimated curl). The required hop grows by (top - tip plane) for those.
+//  - Unsupported (overhang) edges of the current and lower layers are a curl risk whose height
+//    is not modeled: any travel whose swept band comes near them fails closed.
+//  - Every state that cannot be confidently modeled fails closed to the conventional lift; when
+//    the proven requirement exceeds the configured maximum, the conventional lift is kept too
+//    and is deliberately NOT classified as proven-safe.
+std::optional<double> GCodeGenerator::adaptive_clearance_lift(const Polyline &travel)
+{
+    if (!m_config.adaptive_z_hop.value || m_layer == nullptr || !this->last_pos_defined()
+        || travel.size() < 2 || m_writer.tool() == nullptr || !m_writer.tool_is_extruder())
+        return std::nullopt;
+    if (m_layer_z_opt_has_wipe_tower || m_spiral_vase_layer > 0)
+        // Wipe tower extrusions and spiral vase rewrite the Z handling themselves.
+        return std::nullopt;
+    if (m_layer_z_opt_pending)
+        // The layer-change Z optimization owns the first retracted travel of the layer.
+        return std::nullopt;
+    if (dynamic_cast<const SupportLayer *>(m_layer) != nullptr)
+        // Support material and its interfaces are not clearance-modeled on support layers.
+        return std::nullopt;
+    if (m_config.complete_objects.value)
+        // Sequential printing: material of the already finished objects is not tracked here.
+        return std::nullopt;
+    if (m_config.ooze_prevention.value || m_config.single_extruder_multi_material.value)
+        // Ooze-prevention / MMU travels need the full conventional clearance.
+        return std::nullopt;
+    if (m_config.avoid_crossing_curled_overhangs.value)
+        // Curled-overhang avoidance routes the travels itself; do not mix the two models.
+        return std::nullopt;
+    if (!m_config.layer_gcode.value.empty() || !m_config.between_objects_gcode.value.empty())
+        // Custom G-code may move Z between travels.
+        return std::nullopt;
+    if (m_config.lift_min.value > 0)
+        // lift_min enforcement assumes the conventional lift machinery.
+        return std::nullopt;
+    if (m_config.print_retract_lift.is_enabled())
+        // Height-range override replaces the lift height by explicit user intent.
+        return std::nullopt;
+    if (m_writer.get_extra_lift() > EPSILON)
+        // A pending one-time extra lift must be honored unchanged.
+        return std::nullopt;
+    if (!m_travel_obstacle_tracker.adaptive_ready())
+        return std::nullopt;
+    if (m_writer.will_lift(this->m_layer_index) <= EPSILON)
+        // The conventional machinery lifts nothing here; adaptive must not add a hop.
+        return std::nullopt;
+
+    const double print_z  = m_layer->print_z;
+    const double nozzle_r = 0.5 * EXTRUDER_CONFIG_WITH_DEFAULT(nozzle_diameter, 0.4);
+    // Fixed clearance margin over deposited material: one full layer height (or half the nozzle,
+    // whichever is larger) above the nominal bead top, covering bead-top variance under the
+    // nozzle and the ooze/wipe trail left at the retract point.
+    const double margin    = std::max(m_layer->height, nozzle_r);
+    // Sweep band: nozzle radius plus an allowance for the widening nozzle cone above the tip
+    // plane and for obstacle-proximity sampling.
+    const double band      = nozzle_r + 0.5;
+
+    const auto &above     = m_travel_obstacle_tracker.adaptive_obstacle_distancer();
+    const auto &overhang  = m_travel_obstacle_tracker.adaptive_overhang_distancer();
+
+    double max_top       = print_z;
+    bool   near_overhang = false;
+    if (!above.get_lines().empty() || !overhang.get_lines().empty()) {
+        // Conservative corridor sampling: with sample spacing s and query radius band + s/2, any
+        // obstacle line within `band` of the path is found (triangle inequality). Over-catches
+        // only err on the safe side (bigger hop / conventional fallback).
+        const double spacing = 1.0;
+        Vec2d prev = unscaled(travel.points.front());
+        for (size_t i = 1; i < travel.points.size() && !near_overhang; ++i) {
+            const Vec2d next    = unscaled(travel.points[i]);
+            const double seg_len = (next - prev).norm();
+            if (seg_len < EPSILON)
+                continue;
+            const int    steps  = std::max(1, int(std::ceil(seg_len / spacing)));
+            const double radius = band + 0.5 * seg_len / steps;
+            for (int s = 0; s <= steps; ++s) {
+                const Vec2d p = prev + (next - prev) * (double(s) / steps);
+                if (!above.get_lines().empty()) {
+                    for (size_t idx : above.all_lines_in_radius(p, radius)) {
+                        const GCode::AdaptiveObstacleLinef &line = above.get_line(idx);
+                        max_top = std::max(max_top, line.top_z);
+                    }
+                }
+                if (!near_overhang && !overhang.get_lines().empty()
+                    && !overhang.all_lines_in_radius(p, radius).empty())
+                    near_overhang = true;
+                if (near_overhang)
+                    break;
+            }
+            prev = next;
+        }
+    }
+    if (near_overhang)
+        // Curl height at unsupported edges is not modeled; the conventional hop is kept.
+        return std::nullopt;
+
+    const double required = margin + std::max(0., max_top - print_z);
+
+    const double lo = m_config.adaptive_z_hop_min.value;
+    const double hi = m_config.adaptive_z_hop_max.value;
+    if (lo < 0. || hi < 0. || lo > hi + EPSILON)
+        return std::nullopt;
+    if (required > hi + EPSILON)
+        // The geometry needs more clearance than the configured maximum allows: the hop cannot
+        // be proven within the configured bounds, so the conventional lift is kept (this travel
+        // is deliberately NOT classified as proven-safe).
+        return std::nullopt;
+    const double hop = std::max(required, lo);
+    const double conv = m_writer.will_lift(this->m_layer_index);
+    if (std::abs(hop - conv) < EPSILON)
+        // Identical to the conventional decision; emit the conventional path unchanged.
+        return std::nullopt;
+    return hop;
+}
+
+std::string GCodeGenerator::retract_and_wipe(bool toolchange, bool inhibit_lift, std::optional<double> adaptive_lift)
 {
     std::string gcode;
 
     if (m_writer.tool() == nullptr)
         return gcode;
+
+    // Phase 3: no adaptive hop has been applied by this call (yet).
+    m_adaptive_lift_applied.reset();
 
     // Phase 5 (intelligent Z motion): a toolchange travel must always use the conventional lift.
     if (toolchange)
@@ -9094,7 +9302,14 @@ std::string GCodeGenerator::retract_and_wipe(bool toolchange, bool inhibit_lift)
             if (BOOL_EXTRUDER_CONFIG(travel_ramping_lift) && m_spiral_vase_layer <= 0) {
                 // travel_ramping_lift: store the lift into extra_lift, it will be used in next write_travel.
                 // note: will_lift already take into account current extra_lift.
-                m_writer.set_extra_lift(m_writer.will_lift(this->m_layer_index));
+                // Phase 3: a decided adaptive hop replaces the conventional lift height as the
+                // ramping elevation target; a fail-closed decision keeps the conventional value.
+                if (adaptive_lift) {
+                    m_writer.set_extra_lift(*adaptive_lift);
+                    m_adaptive_lift_applied = *adaptive_lift;
+                } else {
+                    m_writer.set_extra_lift(m_writer.will_lift(this->m_layer_index));
+                }
             } else if (!toolchange && m_layer_z_opt_pending) {
                 // Phase 5 (intelligent Z motion): this is the first retracted travel of the layer.
                 // The layer advance has already been folded into the lift bookkeeping by
@@ -9115,7 +9330,14 @@ std::string GCodeGenerator::retract_and_wipe(bool toolchange, bool inhibit_lift)
                     this->m_next_lift_min = 0;
                 }
             } else {
-                gcode += m_writer.lift(this->m_layer_index);
+                // Phase 3: a decided adaptive hop replaces the conventional lift height; a
+                // fail-closed decision keeps the conventional lift() call.
+                if (adaptive_lift) {
+                    gcode += m_writer.lift_to(*adaptive_lift);
+                    m_adaptive_lift_applied = *adaptive_lift;
+                } else {
+                    gcode += m_writer.lift(this->m_layer_index);
+                }
                 this->m_next_lift_min = 0;
             }
         }

@@ -101,6 +101,10 @@ public:
     void        set_lift(double new_lift) { this->m_lifted = new_lift; } // for ramping lift
     double      will_lift(int layer_id) const;
     std::string lift(int layer_id);
+    // Phase 3 (intelligent Z motion): lift to an explicit height (adaptive Z-hop). Same
+    // bookkeeping as lift(), but the target height is decided by the caller; consumes the
+    // one-time extra lift. Emits nothing when the nozzle is already at or above the target.
+    std::string lift_to(double target_lift);
     std::string unlift();
     // extrude a bit of filament without moving, then deduce it from the next extrusion.
     std::string pre_extrude(const double dE, const std::string_view comment = {});

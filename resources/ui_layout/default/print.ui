@@ -671,6 +671,14 @@ group:Travel Speed
 		setting:label$_:motion_aware_travel
 		setting:label$_:minimize_z_reversals
 	end_line
+	line:Adaptive Z-Hop
+		setting:label$_:adaptive_z_hop
+		setting:label$_:motion_aware_ramping
+	end_line
+	line:Adaptive Z-Hop Height
+		setting:label$_:adaptive_z_hop_min
+		setting:label$_:adaptive_z_hop_max
+	end_line
 
 group:First Layer Speed Modifiers
 	line:First Layer Min Speed
