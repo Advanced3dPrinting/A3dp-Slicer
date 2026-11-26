@@ -5301,7 +5301,7 @@ void GCodeViewer::render_legend(float& legend_height)
                 ::sprintf(buf, "%.1f mm/s^2", zm.max_estimated_z_component_acceleration);
                 zm_row(_u8L("Max est. Z acceleration"), buf);
             } else
-                zm_row(_u8L("Max est. Z acceleration"), _u8L("n/a (machine limits ignored)"));
+                zm_row(_u8L("Max est. Z acceleration"), _u8L("n/a (not estimable from this file)"));
             if (zm.planned_metrics_present) {
                 if (zm.adaptive_enabled) {
                     ::sprintf(buf, "%d reduced, %d enlarged, %d conventional", zm.planned_adaptive_hops_reduced, zm.planned_adaptive_hops_enlarged, zm.planned_adaptive_fallbacks);
