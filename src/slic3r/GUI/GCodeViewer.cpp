@@ -5277,6 +5277,50 @@ void GCodeViewer::render_legend(float& legend_height)
         }
     }
 
+    // Intelligent Z motion (Phase 8): Z-travel diagnostics. "Parsed" metrics are computed from
+    // the generated G-code itself (times are estimates from the time-processor model);
+    // "planned" metrics are the slicer-side decision counts emitted into the G-code footer and
+    // are only present when a Z-motion feature was enabled at generation time.
+    if (show_estimated_time) {
+        const auto& zm = m_print_statistics.zmotion;
+        ImGui::Spacing();
+        imgui.title(_u8L("Z motion") + ":");
+        if (ImGui::BeginTable("ZMotion", 2)) {
+            auto zm_row = [&imgui](const std::string& label, const std::string& value) {
+                add_strings_row_to_table(label + ":", ImGuiWrapper::get_COL_LIGHT(), value, ImGuiWrapper::to_ImVec4(ColorRGBA::WHITE()));
+            };
+            char buf[128];
+            zm_row(_u8L("Z-hops"), std::to_string(zm.z_hop_cycles));
+            zm_row(_u8L("Z reversals"), std::to_string(zm.z_reversals));
+            ::sprintf(buf, "%.2f mm (of %.2f mm total Z travel)", zm.temporary_z_travel, zm.total_z_travel);
+            zm_row(_u8L("Temporary Z travel"), buf);
+            zm_row(_u8L("Est. Z-hop time"), short_time_ui(get_time_dhms(zm.est_z_travel_time)));
+            ::sprintf(buf, "%.1f mm/s", zm.max_requested_z_component_velocity);
+            zm_row(_u8L("Max requested Z velocity"), std::string(buf) + " (" + _u8L("requested, before firmware limiting") + ")");
+            if (zm.z_acceleration_estimated) {
+                ::sprintf(buf, "%.1f mm/s^2", zm.max_estimated_z_component_acceleration);
+                zm_row(_u8L("Max est. Z acceleration"), buf);
+            } else
+                zm_row(_u8L("Max est. Z acceleration"), _u8L("n/a (machine limits ignored)"));
+            if (zm.planned_metrics_present) {
+                if (zm.adaptive_enabled) {
+                    ::sprintf(buf, "%d reduced, %d enlarged, %d conventional", zm.planned_adaptive_hops_reduced, zm.planned_adaptive_hops_enlarged, zm.planned_adaptive_fallbacks);
+                    zm_row(_u8L("Adaptive hops"), buf);
+                    if (zm.planned_est_time_saved_adaptive > 0.0f) {
+                        ::sprintf(buf, "%s (%s)", short_time_ui(get_time_dhms(zm.planned_est_time_saved_adaptive)).c_str(), _u8L("model estimate, vertical hops").c_str());
+                        zm_row(_u8L("Est. time saved (adaptive)"), buf);
+                    }
+                }
+                if (zm.layer_change_opt_enabled)
+                    zm_row(_u8L("Optimized layer changes"), std::to_string(zm.planned_layer_changes_optimized) + " (" + std::to_string(zm.planned_layer_changes_fallbacks) + " " + _u8L("fallback") + ")");
+                if (zm.ramping_enabled)
+                    zm_row(_u8L("Ramps replaced by hop"), std::to_string(zm.planned_ramps_replaced_by_conventional));
+            } else
+                zm_row(_u8L("Planned metrics"), _u8L("n/a (Z-motion features disabled)"));
+            ImGui::EndTable();
+        }
+    }
+
     // toolbar section
     auto toggle_button = [this, &imgui, icon_size](Preview::OptionType type, const std::string& name,
         std::function<void(ImGuiWindow& window, const ImVec2& pos, float size)> draw_callback) {

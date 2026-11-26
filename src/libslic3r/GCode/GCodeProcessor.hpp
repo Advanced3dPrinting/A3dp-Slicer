@@ -82,6 +82,44 @@ namespace Slic3r {
         std::map<GCodeExtrusionRole, std::pair<double, double>> used_filaments_per_role;
         std::map<size_t, double>                                cost_per_extruder;
 
+        // Intelligent Z motion (Phase 8): diagnostics for Z-hop / Z-travel behavior.
+        // Two provenances are kept strictly separate:
+        //  - "parsed" metrics are computed by GCodeProcessor from the generated G-code itself
+        //    (counts and distances parsed from the moves, velocities as requested in the G-code)
+        //    plus times taken from the time-processor motion model ("estimated").
+        //  - "planned" metrics are counts decided by the slicer during generation and emitted
+        //    into the G-code as a '; zmotion:' footer comment; they are only present when the
+        //    corresponding opt-in feature was enabled when the G-code was generated.
+        struct ZMotionStatistics
+        {
+            // parsed from the G-code
+            int   z_hop_cycles{ 0 };                  // travels that lift above the plane and return before the next extrusion (hop cycles, ramped hops included)
+            int   z_reversals{ 0 };                   // Z direction sign changes between consecutive Z-bearing moves
+            float temporary_z_travel{ 0.0f };         // mm of Z travel that is undone before the next extrusion (up/down churn; layer advance excluded)
+            float total_z_travel{ 0.0f };             // mm of |Z| over all travel moves (context for temporary_z_travel)
+            float est_z_travel_time{ 0.0f };          // s spent in travel moves with a Z component (time-processor estimate)
+            float max_requested_z_component_velocity{ 0.0f };     // mm/s as requested in the G-code, before any firmware limiting
+            float max_estimated_z_component_acceleration{ 0.0f }; // mm/s^2, time-processor estimate with machine axis limits applied
+            bool  z_acceleration_estimated{ false };  // false when machine limits are ignored: then the acceleration estimate is not disclosed
+
+            // planned by the slicer ('; zmotion:' comment; absent when no Z-motion feature is on)
+            bool  planned_metrics_present{ false };
+            bool  adaptive_enabled{ false };
+            bool  layer_change_opt_enabled{ false };
+            bool  ramping_enabled{ false };
+            int   planned_adaptive_hops_reduced{ 0 };   // adaptive hop lower than the conventional lift
+            int   planned_adaptive_hops_enlarged{ 0 };  // adaptive hop higher than the conventional lift (required clearance)
+            int   planned_adaptive_fallbacks{ 0 };      // conventional lift kept (clearance unproven, or equal to the conventional value)
+            int   planned_layer_changes_optimized{ 0 }; // layer transitions whose separate hop was avoided
+            int   planned_layer_changes_fallbacks{ 0 }; // layer transitions that failed the safety gates
+            int   planned_ramps_replaced_by_conventional{ 0 }; // ramped lifts replaced by the proven-faster conventional hop
+            float planned_est_time_saved_adaptive{ 0.0f };     // s, model estimate, reduced vertical hops only (ramped hops excluded)
+
+            void reset() { *this = ZMotionStatistics(); }
+        };
+
+        ZMotionStatistics zmotion;
+
         std::array<Mode, static_cast<size_t>(ETimeMode::Count)> modes;
 
         PrintEstimatedStatistics() { reset(); }
@@ -96,6 +134,7 @@ namespace Slic3r {
             volumes_per_role_per_extruder_per_object.clear();
             used_filaments_per_role.clear();
             cost_per_extruder.clear();
+            zmotion.reset();
         }
     };
 
@@ -745,6 +784,7 @@ namespace Slic3r {
 
         // Process tags embedded into comments
         void process_tags(const std::string_view comment, bool producers_enabled);
+        void process_zmotion_tag(const std::string_view body);
         bool process_producers_tags(const std::string_view comment);
         bool process_prusaslicer_tags(const std::string_view comment);
         bool process_cura_tags(const std::string_view comment);

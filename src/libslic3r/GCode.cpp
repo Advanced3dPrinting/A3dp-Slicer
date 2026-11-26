@@ -1340,6 +1340,15 @@ void GCodeGenerator::_do_export(Print& print_mod, GCodeOutputStream &file, Thumb
     // reset gcode writer to clear any leftover from previous run.
     m_writer.reset();
 
+    // Phase 8: reset the planned Z-motion metric counters (in case the generator is reused).
+    m_zm_adaptive_reduced = 0;
+    m_zm_adaptive_enlarged = 0;
+    m_zm_adaptive_fallback = 0;
+    m_zm_layer_changes_optimized = 0;
+    m_zm_layer_changes_fallback = 0;
+    m_zm_ramps_replaced = 0;
+    m_zm_est_time_saved_s = 0.0;
+
     const Print &print = print_mod;
     Print::StatusMonitor status_monitor{print_mod};
     LockMonitor monitor_soft_lock(status_monitor.stats());
@@ -2243,6 +2252,19 @@ void GCodeGenerator::_do_export(Print& print_mod, GCodeOutputStream &file, Thumb
             file.write_format("; total toolchanges = %i\n", status_monitor.stats().total_toolchanges);
         file.write_format("; objects layers count = %i\n", object_layer_count());
         file.write_format("; total layers count = %i\n", layer_count());
+        // Intelligent Z motion (Phase 8): planned Z-motion metrics. Only emitted when one of the
+        // opt-in Z-motion features is enabled; parsed by GCodeProcessor for the preview
+        // statistics. These are slicer-side planned counts, not measured quantities.
+        if (m_config.adaptive_z_hop.value || m_config.optimize_layer_change_z.value || m_config.motion_aware_ramping.value) {
+            file.write_format("; zmotion: adaptive_z_hop=%d adaptive_reduced=%d adaptive_enlarged=%d adaptive_fallback=%d"
+                " est_time_saved_adaptive_s=%.2f layer_change_z=%d layer_changes_optimized=%d layer_changes_fallback=%d"
+                " motion_aware_ramping=%d ramps_replaced=%d\n",
+                m_config.adaptive_z_hop.value ? 1 : 0,
+                m_zm_adaptive_reduced, m_zm_adaptive_enlarged, m_zm_adaptive_fallback, m_zm_est_time_saved_s,
+                m_config.optimize_layer_change_z.value ? 1 : 0,
+                m_zm_layer_changes_optimized, m_zm_layer_changes_fallback,
+                m_config.motion_aware_ramping.value ? 1 : 0, m_zm_ramps_replaced);
+        }
         file.write_format(";%s\n", GCodeProcessor::reserved_tag(GCodeProcessor::ETags::Estimated_Printing_Time_Placeholder).c_str());
 
         // if exporting gcode in ascii format, config export is done here
@@ -8442,6 +8464,8 @@ void GCodeGenerator::write_travel_to(std::string &gcode, Polyline& travel, std::
                                 "lift Z (conventional, faster than ramp)");
                             m_writer.set_lift(m_writer.get_position().z() - lift_ref);
                             conventional_chosen = true;
+                            // Phase 8: the ramped elevation lost the proven time comparison.
+                            ++m_zm_ramps_replaced;
                         }
                     }
                 }
@@ -9251,6 +9275,25 @@ std::optional<double> GCodeGenerator::adaptive_clearance_lift(const Polyline &tr
     return hop;
 }
 
+// Phase 8: clamped Z travel speed for the estimated time saved by reduced adaptive hops - the
+// machine Z velocity limit in Limits mode, additionally limited by travel_speed_z when set
+// (same derivation as the motion-aware ramping time comparison). 0 = unknown: when neither a
+// machine limit nor an explicit Z travel speed is available, the emitted F is an unclamped
+// request whose real speed the firmware alone decides, so no time saving is estimated.
+double GCodeGenerator::zmotion_clamped_z_speed() const
+{
+    double v_z = 0.;
+    if (m_config.machine_limits_usage != MachineLimitsUsage::Ignore) {
+        namespace MTime = GCode::MotionTime;
+        const MTime::MotionLimits lim = MTime::make_motion_limits(m_config, true);
+        if (lim.vmax_z > 0.)
+            v_z = lim.vmax_z;
+    }
+    if (m_config.travel_speed_z.value > 0.)
+        v_z = v_z > 0. ? std::min(v_z, m_config.travel_speed_z.value) : m_config.travel_speed_z.value;
+    return v_z;
+}
+
 std::string GCodeGenerator::retract_and_wipe(bool toolchange, bool inhibit_lift, std::optional<double> adaptive_lift)
 {
     std::string gcode;
@@ -9260,7 +9303,6 @@ std::string GCodeGenerator::retract_and_wipe(bool toolchange, bool inhibit_lift,
 
     // Phase 3: no adaptive hop has been applied by this call (yet).
     m_adaptive_lift_applied.reset();
-
     // Phase 5 (intelligent Z motion): a toolchange travel must always use the conventional lift.
     if (toolchange)
         m_layer_z_opt_pending = false;
@@ -9305,9 +9347,20 @@ std::string GCodeGenerator::retract_and_wipe(bool toolchange, bool inhibit_lift,
                 // Phase 3: a decided adaptive hop replaces the conventional lift height as the
                 // ramping elevation target; a fail-closed decision keeps the conventional value.
                 if (adaptive_lift) {
+                    // Phase 8: planned-metric classification against the conventional lift. The
+                    // ramped elevation's time is not comparable with the vertical-hop formula,
+                    // so no time saving is estimated for ramped lifts.
+                    const double conv_lift = m_writer.will_lift(this->m_layer_index);
+                    if (*adaptive_lift < conv_lift - EPSILON)
+                        ++m_zm_adaptive_reduced;
+                    else if (*adaptive_lift > conv_lift + EPSILON)
+                        ++m_zm_adaptive_enlarged;
                     m_writer.set_extra_lift(*adaptive_lift);
                     m_adaptive_lift_applied = *adaptive_lift;
                 } else {
+                    if (m_config.adaptive_z_hop.value)
+                        // Phase 8: the adaptive decision failed closed - conventional lift kept.
+                        ++m_zm_adaptive_fallback;
                     m_writer.set_extra_lift(m_writer.will_lift(this->m_layer_index));
                 }
             } else if (!toolchange && m_layer_z_opt_pending) {
@@ -9325,17 +9378,36 @@ std::string GCodeGenerator::retract_and_wipe(bool toolchange, bool inhibit_lift,
                 if (layer_change_z_opt_allowed()) {
                     this->m_next_lift_min = 0;
                     // no gcode: the established safe Z is kept across the travel
+                    // Phase 8: the layer transition's separate hop was avoided.
+                    ++m_zm_layer_changes_optimized;
                 } else {
                     gcode += m_writer.lift(this->m_layer_index);
                     this->m_next_lift_min = 0;
+                    // Phase 8: the layer transition failed the safety gates - conventional hop.
+                    ++m_zm_layer_changes_fallback;
                 }
             } else {
                 // Phase 3: a decided adaptive hop replaces the conventional lift height; a
                 // fail-closed decision keeps the conventional lift() call.
                 if (adaptive_lift) {
+                    // Phase 8: planned-metric classification plus a model-estimated time saving
+                    // for reduced vertical hops (both the lift and the matching unlift get
+                    // shorter). Ramped lifts are excluded above; unknown Z speed excludes the
+                    // estimate (zmotion_clamped_z_speed() returns 0).
+                    const double conv_lift = m_writer.will_lift(this->m_layer_index);
+                    if (*adaptive_lift < conv_lift - EPSILON) {
+                        ++m_zm_adaptive_reduced;
+                        const double v_z = zmotion_clamped_z_speed();
+                        if (v_z > 0.)
+                            m_zm_est_time_saved_s += 2. * (conv_lift - *adaptive_lift) / v_z;
+                    } else if (*adaptive_lift > conv_lift + EPSILON)
+                        ++m_zm_adaptive_enlarged;
                     gcode += m_writer.lift_to(*adaptive_lift);
                     m_adaptive_lift_applied = *adaptive_lift;
                 } else {
+                    if (m_config.adaptive_z_hop.value)
+                        // Phase 8: the adaptive decision failed closed - conventional lift kept.
+                        ++m_zm_adaptive_fallback;
                     gcode += m_writer.lift(this->m_layer_index);
                 }
                 this->m_next_lift_min = 0;

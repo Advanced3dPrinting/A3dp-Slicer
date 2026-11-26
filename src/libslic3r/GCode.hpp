@@ -393,6 +393,19 @@ private:
     // when the conventional machinery decided the lift, or no lift was applied at all). Used to
     // re-verify the decided hop after a post-wipe travel re-route.
     std::optional<double> m_adaptive_lift_applied;
+    // Phase 8: planned Z-motion metric counters, emitted into the G-code footer as a
+    // '; zmotion:' comment and parsed by GCodeProcessor for the preview statistics.
+    int     m_zm_adaptive_reduced{ 0 };
+    int     m_zm_adaptive_enlarged{ 0 };
+    int     m_zm_adaptive_fallback{ 0 };
+    int     m_zm_layer_changes_optimized{ 0 };
+    int     m_zm_layer_changes_fallback{ 0 };
+    int     m_zm_ramps_replaced{ 0 };
+    double  m_zm_est_time_saved_s{ 0.0 };
+    // Clamped Z travel speed used for the estimated time saved by reduced hops: the machine Z
+    // velocity limit in Limits mode, additionally limited by travel_speed_z when set. 0 = unknown
+    // (no limits, no explicit Z travel speed): then no time saving is estimated.
+    double  zmotion_clamped_z_speed() const;
     std::string     unretract() { return m_writer.unlift() + m_writer.unretract(); }
     // enforce lift_min
     void            set_extra_lift(const float previous_print_z, const int layer_id, const PrintConfig& print_config, GCodeWriter & writer, int extruder_id);
