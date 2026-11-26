@@ -8110,6 +8110,7 @@ Polyline GCodeGenerator::travel_to(std::string &gcode, const Point &point, Extru
     // eligibility constraint: each candidate is scored WITH the safety motion it needs, the
     // score can never waive it.
     bool travel_is_detour = false;
+    bool motion_aware_direct_chosen = false;
     if (may_need_avoid_crossing && can_avoid_cross_peri && m_config.motion_aware_travel
         && m_spiral_vase_layer <= 0 && !m_layer_z_opt_pending
         && this->last_pos_defined() && m_writer.tool() != nullptr && m_writer.tool_is_extruder()) {
@@ -8123,6 +8124,7 @@ Polyline GCodeGenerator::travel_to(std::string &gcode, const Point &point, Extru
             if (direct_time && detour_time && *direct_time < *detour_time - EPSILON) {
                 travel = direct_travel;
                 travel_is_detour = false;
+                motion_aware_direct_chosen = true;
             }
         }
     }
@@ -8187,10 +8189,11 @@ Polyline GCodeGenerator::travel_to(std::string &gcode, const Point &point, Extru
 
         // When "Wipe while retracting" is enabled, then extruder moves to another position, and travel from this position can cross perimeters.
         bool updated_first_pos = false;
-        // Phase 6: with motion-aware selection, a chosen direct travel is not re-routed through
-        // the detour planner after the wipe moved the start point (the detour is only re-planned
-        // when the detour candidate is the one that was selected).
-        if (can_avoid_cross_peri && (!m_config.motion_aware_travel || travel_is_detour) && last_post_before_retract != this->last_pos()) {
+        // Phase 6: when motion-aware selection chose the direct travel, it is not re-routed
+        // through the detour planner after the wipe moved the start point (the detour is only
+        // re-planned when the detour candidate is the one that was selected, or when the flag is
+        // off / no scoring decision was made - those keep the conventional behavior exactly).
+        if (can_avoid_cross_peri && (!m_config.motion_aware_travel || travel_is_detour || !motion_aware_direct_chosen) && last_post_before_retract != this->last_pos()) {
             // FIXME Lukas H.: Try to predict if this second calling of avoid crossing perimeters will be needed or not. It could save computations.
 
             // Is the distance is short enough to just shortcut it?
