@@ -47,6 +47,7 @@ add_executable(${_TEST_NAME}_tests
     ../data/prusaparts.cpp
     ../data/prusaparts.hpp
      test_static_map.cpp
+    test_feature_temperature.cpp
 	)
 
 

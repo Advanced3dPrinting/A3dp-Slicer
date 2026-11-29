@@ -12,13 +12,16 @@
 #define slic3r_CoolingBuffer_hpp_
 
 #include "../libslic3r.h"
+#include "FeatureTemperature.hpp"
 #include <map>
 #include <string>
 
 namespace Slic3r {
 
 class GCodeGenerator;
+class GCodeWriter;
 class Layer;
+struct CoolingLine;
 struct PerExtruderAdjustments;
 
 // A standalone G-code filter, to control cooling of the print.
@@ -48,6 +51,54 @@ private:
     // Apply slow down over G-code lines stored in per_extruder_adjustments, enable fan if needed.
     // Returns the adjusted G-code.
     std::string apply_layer_cooldown(const std::string &gcode, size_t layer_id, float layer_time, std::vector<PerExtruderAdjustments> &per_extruder_adjustments);
+
+    // Experimental predictive feature-specific temperature control (Phase 1).
+    // Builds the feature timeline from the parsed (post-slowdown) lines,
+    // runs the pure scheduler (FeatureTemperature.hpp) and returns the text
+    // to insert before each parsed line (M104 commands and ; FEATURE_TEMP
+    // diagnostics). Fail-closed: see schedule_feature_temperatures().
+    void schedule_feature_temperatures(
+        // Source G-code of the buffer (the parsed lines index into it).
+        const std::string                      &gcode,
+        // Parsed lines of the buffer, sorted by position.
+        const std::vector<const CoolingLine*> &lines,
+        // Layer id (0 = first layer, handled by the first-layer temperature logic).
+        size_t layer_id,
+        // Insertions: (line, text to emit right before that line).
+        std::vector<std::pair<const CoolingLine*, std::string>> &insertions);
+
+    // Feature-temperature persistent state across layers.
+    struct FeatureTemperatureState
+    {
+        // One-time auto-disable decision (fail-closed scope, audit §F.7).
+        bool decided = false;
+        bool enabled = false;
+        // Active temperature target per tool (carried across buffers).
+        std::map<uint16_t, int> current_target;
+        // Spatial "first layer above supports" context, per tool: the XY
+        // footprint of support material extruded for an object, with the
+        // resolved context target. The context applies only to base-
+        // temperature extrusion of the SAME object whose footprint overlaps
+        // the support footprint, and only in a buffer that extrudes no
+        // support material for that object - the layer directly above the
+        // support top - never in the support buffer itself (XY overlap alone
+        // cannot distinguish extrusion above a support region from extrusion
+        // beside it at the same z). While support for the object keeps
+        // printing the region is carried unchanged; afterwards buffers_left
+        // counts down a two-buffer grace.
+        struct SupportRegion
+        {
+            int   target       = 0;
+            long  object_id    = -1;
+            float min_x = 0.f, min_y = 0.f, max_x = 0.f, max_y = 0.f;
+            int   buffers_left = 0;
+        };
+        std::map<uint16_t, std::vector<SupportRegion>> pending_regions;
+    };
+    FeatureTemperatureState    m_ft;
+    // Cached from the owning GCodeGenerator (not owned).
+    GCodeGenerator            *m_gcodegen = nullptr;
+    GCodeWriter               *m_writer   = nullptr;
 
     // G-code snippet cached for the support layers preceding an object layer.
     std::string                 m_gcode;

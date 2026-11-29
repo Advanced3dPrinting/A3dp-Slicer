@@ -130,6 +130,32 @@ group:
 	setting:start_gcode_manual
     setting:autoemit_temperature_commands
 height:15
+group:Predictive feature temperature (experimental)
+	setting:feature_temperature_control
+	line:Thermal response
+		setting:label$Heat °C/s:thermal_heating_rate
+		setting:label$Cool °C/s:thermal_passive_cooling_rate
+		setting:label$Response lag (s):thermal_response_time
+	end_line
+	line:Transitions
+		setting:label$Tolerance (°C):thermal_transition_tolerance
+		setting:label$Min change (°C):thermal_min_temperature_change
+		setting:label$Min feature (s):thermal_min_feature_duration
+	end_line
+	line:Constraints
+		setting:label$Min between (s):thermal_min_time_between_changes
+		setting:label$Max deviation (°C):thermal_max_deviation
+		setting:label$Max offset (°C):thermal_max_offset_from_normal
+	end_line
+	line:Limits
+		setting:label$Target min (°C):thermal_target_min
+		setting:label$Target max (°C):thermal_target_max
+		setting:label$Dispatch lead (s):thermal_dispatch_lead
+	end_line
+	line:Flow cap at reduced temperature
+		setting:label$Max flow (mm³/s):thermal_max_flow_at_target
+	end_line
+height:15
 group:no_title:edit_gcode:validate_gcode:Start G-code
 	setting:is_gcode:full_width:height$21:start_gcode
 group:no_title:validate_gcode:End G-code

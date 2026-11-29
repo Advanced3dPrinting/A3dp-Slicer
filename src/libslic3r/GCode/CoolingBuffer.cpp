@@ -33,6 +33,8 @@ namespace Slic3r {
 CoolingBuffer::CoolingBuffer(GCodeGenerator &gcodegen) : m_config(gcodegen.config()), m_current_extruder(0)
 {
     this->reset(gcodegen.writer().get_position());
+    m_gcodegen = &gcodegen;
+    m_writer   = &gcodegen.writer();
 
     const std::vector<Extruder> &extruders = gcodegen.writer().extruders();
     m_extruder_ids.reserve(extruders.size());
@@ -97,15 +99,23 @@ struct CoolingLine
         TYPE_SET_FAN_SPEED      = 1 << 26,
         TYPE_RESET_FAN_SPEED    = 1 << 27,
         TYPE_SET_MIN_FAN_SPEED      = 1 << 28,
-        TYPE_RESET_MIN_FAN_SPEED    = 1 << 29,    };
+        TYPE_RESET_MIN_FAN_SPEED    = 1 << 29,
+        // M104/M109 heater command emitted by the generator (or custom
+        // G-code) inside this layer buffer. Used by the feature-temperature
+        // scheduler to synchronize its persistent thermal model.
+        TYPE_HEATER                 = 1 << 30,
+        // Object identity marker (";_FTOBJ_<id>") emitted by the generator
+        // when the feature-temperature control is active. Carries the owning
+        // print object of the extrusion that follows, for the spatial scope
+        // of the first-layer-above-supports context.
+        TYPE_FTOBJ                  = 1u << 31,    };
     static inline GCodeExtrusionRole to_extrusion_role(uint32_t type) {
         return GCodeExtrusionRole(uint8_t(type & 0x1F));
     }
 
     CoolingLine(unsigned int type, size_t  line_start, size_t  line_end) :
         type(type), line_start(line_start), line_end(line_end),
-        length(0.f), has_move(false), feedrate(0.f), time(0.f), time_max(0.f), slowdown(false) {}
-
+        length(0.f), e_length(0.f), has_move(false), feedrate(0.f), time(0.f), time_max(0.f), slowdown(false) {}
     bool adjustable(bool slowdown_external_perimeters) const {
         return (this->type & TYPE_ADJUSTABLE) && 
                (slowdown_external_perimeters || ((this->type & TYPE_ADJUSTABLE_MAYBE) == 0)) &&
@@ -123,6 +133,15 @@ struct CoolingLine
     size_t  line_end;
     // XY Euclidian length of this segment.
     float   length;
+    // Extruder-axis length of this segment (mm of filament), used by the
+    // feature-temperature scheduler for volumetric flow estimates.
+    float   e_length;
+    // XY footprint of this move (min/max over start and end point), used by
+    // the feature-temperature scheduler for the spatial scope of the
+    // first-layer-above-supports context. Only valid for move lines.
+    float   pos_x_min = 0.f, pos_y_min = 0.f, pos_x_max = 0.f, pos_y_max = 0.f;
+    // Owning print object id from a ";_FTOBJ_<id>" marker (TYPE_FTOBJ).
+    long    ft_object = -1;
     // is this line move at least a coordinate (x, y, z, e, i,j) (iirc, it's everything but F)
     bool    has_move;
     // Current feedrate, possibly adjusted.
@@ -578,6 +597,18 @@ std::vector<PerExtruderAdjustments> CoolingBuffer::parse_layer_gcode(const std::
                 } else
                     dxy2 = sqr(dif[AxisIdx::X]) + sqr(dif[AxisIdx::Y]);
                 float dxyz2 = dxy2 + sqr(dif[AxisIdx::Z]);
+                // Extruder-axis motion, used by the feature-temperature
+                // scheduler for volumetric flow estimates.
+                line.e_length = dif[AxisIdx::E];
+                if ((line.type & CoolingLine::TYPE_G92) == 0) {
+                    // XY footprint of this move (start and end point), used
+                    // by the feature-temperature scheduler for the spatial
+                    // scope of the first-layer-above-supports context.
+                    line.pos_x_min = std::min(current_pos[AxisIdx::X], new_pos[AxisIdx::X]);
+                    line.pos_x_max = std::max(current_pos[AxisIdx::X], new_pos[AxisIdx::X]);
+                    line.pos_y_min = std::min(current_pos[AxisIdx::Y], new_pos[AxisIdx::Y]);
+                    line.pos_y_max = std::max(current_pos[AxisIdx::Y], new_pos[AxisIdx::Y]);
+                }
                 if (dxyz2 > 0.f) {
                     // Movement in xyz, calculate time from the xyz Euclidian distance.
                     line.length = sqrt(dxyz2);
@@ -611,7 +642,14 @@ std::vector<PerExtruderAdjustments> CoolingBuffer::parse_layer_gcode(const std::
                     CoolingLine &sm = adjustment->lines[active_speed_modifier];
                     assert(sm.feedrate > 0.f);
                     sm.length   += line.length;
+                    sm.e_length += line.e_length;
                     sm.time     += line.time;
+                    // Extend the speed-modifier block's XY footprint with the
+                    // merged move (feature-temperature spatial scope).
+                    sm.pos_x_min = std::min(sm.pos_x_min, line.pos_x_min);
+                    sm.pos_y_min = std::min(sm.pos_y_min, line.pos_y_min);
+                    sm.pos_x_max = std::max(sm.pos_x_max, line.pos_x_max);
+                    sm.pos_y_max = std::max(sm.pos_y_max, line.pos_y_max);
                     if (sm.time_max != FLT_MAX) {
                         if (line.time_max == FLT_MAX)
                             sm.time_max = FLT_MAX;
@@ -629,6 +667,17 @@ std::vector<PerExtruderAdjustments> CoolingBuffer::parse_layer_gcode(const std::
             finalize_sm(false);
             active_speed_modifier = size_t(-1);
             current_stamp         = CoolingLine::TYPE_NONE;
+        } else if (boost::starts_with(sline, "M104") || boost::starts_with(sline, "M109")) {
+            // Heater command inside the layer buffer (generator-emitted or
+            // from custom G-code). The feature-temperature scheduler treats
+            // these as authoritative for the active tool.
+            line.type = CoolingLine::TYPE_HEATER;
+        } else if (boost::starts_with(sline, ";_FTOBJ_")) {
+            // Object identity marker emitted by the generator when the
+            // feature-temperature control is active: the extrusion that
+            // follows belongs to the print object with this id.
+            line.type = CoolingLine::TYPE_FTOBJ;
+            line.ft_object = atol(sline.data() + 8);
         } else if (boost::starts_with(sline, ";_TOOLCHANGE")) {
             //not using m_toolchange_prefix anymore because there is no use case for it, there is always a _TOOLCHANGE for when a fan change is needed.
             int prefix = 13;
@@ -951,6 +1000,469 @@ std::vector<GCodeExtrusionRole> etype_can_ramp_up_fan = {
     // GCodeExtrusionRole::OverhangPerimeter,
      GCodeExtrusionRole::GapFill };
 
+namespace {
+// Map the G-code extrusion role emitted with the cooling markers to the
+// feature-temperature role set. Roles without an override resolve to the
+// normal temperature (FTRole::Count).
+FTRole ft_role_from_gcode_extrusion_role(GCodeExtrusionRole role)
+{
+    switch (role) {
+    case GCodeExtrusionRole::ExternalPerimeter:        return FTRole::ExternalPerimeter;
+    case GCodeExtrusionRole::Perimeter:                return FTRole::InternalPerimeter;
+    case GCodeExtrusionRole::OverhangPerimeter:        return FTRole::Overhang;
+    case GCodeExtrusionRole::InternalInfill:           return FTRole::SparseInfill;
+    case GCodeExtrusionRole::SolidInfill:              return FTRole::SolidInfill;
+    case GCodeExtrusionRole::TopSolidInfill:           return FTRole::TopSolidInfill;
+    case GCodeExtrusionRole::BridgeInfill:             return FTRole::ExternalBridge;
+    case GCodeExtrusionRole::InternalBridgeInfill:     return FTRole::InternalBridge;
+    case GCodeExtrusionRole::GapFill:                  return FTRole::GapFill;
+    case GCodeExtrusionRole::SupportMaterial:          return FTRole::SupportStructure;
+    case GCodeExtrusionRole::SupportMaterialInterface: return FTRole::SupportInterface;
+    default:                                           return FTRole::Count;
+    }
+}
+
+const char *ft_role_display_name(FTRole role)
+{
+    switch (role) {
+    case FTRole::ExternalPerimeter:        return "external_perimeter";
+    case FTRole::InternalPerimeter:        return "internal_perimeter";
+    case FTRole::SparseInfill:             return "sparse_infill";
+    case FTRole::SolidInfill:              return "solid_infill";
+    case FTRole::TopSolidInfill:           return "top_solid_infill";
+    case FTRole::ExternalBridge:           return "external_bridge";
+    case FTRole::InternalBridge:           return "internal_bridge";
+    case FTRole::Overhang:                 return "overhang";
+    case FTRole::SupportStructure:         return "support_structure";
+    case FTRole::SupportInterface:         return "support_interface";
+    case FTRole::LayerContextAboveSupports: return "first_layer_above_supports";
+    default:                               return "base";
+    }
+}
+} // namespace
+
+// Experimental predictive feature-specific temperature control (Phase 1).
+// Build the feature timeline from the parsed (post-slowdown) lines, run the
+// pure scheduler (FeatureTemperature.hpp) and collect the text to insert
+// before each line: plain non-blocking M104 commands plus ; FEATURE_TEMP
+// Fail-closed policy (audit §F): the feature auto-disables for
+// the whole print when the configuration is unsupported (spiral vase,
+// pressure equalizer, wipe tower, Prusa XL backtraced M104, generator print
+// temperature overrides) or when ANY executable custom G-code with unknown
+// heater side effects is configured on any emission path - the centralized
+// inventory (GCodeGenerator::feature_temperature_evaluate_scope +
+// FeatureTemperaturePolicy.hpp) covers global hooks, per-region
+// region_gcode, per-object object_gcode, project custom events, milling and
+// laser hooks, gcode_substitutions and post_process, evaluated once before
+// the first transition. Buffers containing a tool change and the first layer
+// keep the normal temperature entirely.
+void CoolingBuffer::schedule_feature_temperatures(
+    // Source G-code of this layer buffer (the parsed lines index into it).
+    const std::string                      &gcode,
+    const std::vector<const CoolingLine*> &lines,
+    size_t                                 layer_id,
+    std::vector<std::pair<const CoolingLine*, std::string>> &insertions)
+{
+    // One-time evaluation of the fail-closed scope. The decision is computed
+    // ONCE by the G-code generator (GCodeGenerator::feature_temperature_
+    // disabled_reason) so that the generator-side suppression of the heater
+    // re-assert commands (GCode.cpp) and this scheduler always agree.
+    if (! m_ft.decided) {
+        m_ft.decided = true;
+        if (m_config.feature_temperature_control.value) {
+            const std::string &disabled_because = m_gcodegen->feature_temperature_disabled_reason();
+            if (! disabled_because.empty()) {
+                m_ft.enabled = false;
+                BOOST_LOG_TRIVIAL(info) << "Predictive feature temperature control disabled: " << disabled_because;
+            } else
+                m_ft.enabled = true;
+        }
+    }
+    if (! m_ft.enabled)
+        return;
+    // The first-layer temperature logic owns the nozzle on layer 0.
+    if (layer_id == 0 || lines.empty())
+        return;
+
+    // Fail closed on tool changes: no scheduling in a buffer containing one,
+    // and the active target is forgotten (toolchange temperature logic owns
+    // the nozzle and the M104 de-duplication cache of GCodeWriter).
+    bool toolchange_seen = false;
+    for (const CoolingLine *line : lines)
+        if (line->type & CoolingLine::TYPE_SET_TOOL) {
+            toolchange_seen = true;
+            break;
+        }
+    if (toolchange_seen) {
+        if (m_config.gcode_comments)
+            insertions.emplace_back(lines.front(),
+                "; FEATURE_TEMP disabled for this layer: tool change\n");
+        m_ft.current_target.clear();
+        m_ft.pending_regions.clear();
+        return;
+    }
+
+    const uint16_t tool = m_current_extruder;
+    const int base_temp = int(m_config.temperature.get_at(tool));
+    if (base_temp <= 0)
+        return;
+
+    // Synchronize the persistent thermal model with generator-emitted heater
+    // commands (defense in depth: the scope check disables the feature when
+    // ambiguous custom G-code is configured and the generator-side heater
+    // re-assertions are suppressed while the feature is active - but any
+    // heater command that still reaches a layer buffer is authoritative).
+    // Scheduling in such a buffer is abandoned: the command chronology
+    // around a generator M104/M109 cannot be verified.
+    {
+        bool heater_seen         = false;
+        bool heater_untrackable  = false;
+        int  heater_target       = -1;
+        for (const CoolingLine *line : lines) {
+            if (! (line->type & CoolingLine::TYPE_HEATER))
+                continue;
+            heater_seen = true;
+            std::string_view sline(gcode.data() + line->line_start, line->line_end - line->line_start);
+            // Trailing newline / comment off.
+            size_t end = sline.find(';');
+            if (end == std::string_view::npos)
+                end = sline.size();
+            sline = sline.substr(0, end);
+            int  target = -1;
+            int  cmd_tool = -1;
+            bool other_param = false;
+            for (size_t i = 4; i < sline.size(); ++ i) {
+                const char c = sline[i];
+                if (c == 'S' || c == 's') {
+                    target = atoi(sline.data() + i + 1);
+                } else if (c == 'T' || c == 't') {
+                    cmd_tool = atoi(sline.data() + i + 1);
+                } else if (c == 'P' || c == 'p') {
+                    other_param = true;
+                }
+            }
+            if (other_param) {
+                // Backtraced heater command for a heater we cannot attribute.
+                heater_untrackable = true;
+            } else if (cmd_tool < 0 || uint16_t(cmd_tool) == tool) {
+                // Targets the active tool (explicitly or by omission).
+                if (target >= 0)
+                    heater_target = target;
+            }
+            // T for another tool does not touch this tool's heater.
+        }
+        if (heater_seen) {
+            if (m_config.gcode_comments)
+                insertions.emplace_back(lines.front(),
+                    "; FEATURE_TEMP disabled for this layer: generator heater command\n");
+            if (heater_untrackable) {
+                m_ft.enabled = false;
+                m_ft.current_target.clear();
+                m_ft.pending_regions.clear();
+                BOOST_LOG_TRIVIAL(info) << "Predictive feature temperature control disabled: untrackable heater command in the layer G-code";
+            } else if (heater_target >= 0)
+                m_ft.current_target[tool] = heater_target;
+            return;
+        }
+    }
+
+    const FTProfile profile{
+        float(m_config.thermal_heating_rate.get_at(tool)),
+        float(m_config.thermal_passive_cooling_rate.get_at(tool)),
+        float(m_config.thermal_response_time.get_at(tool)),
+        float(m_config.thermal_transition_tolerance.get_at(tool)),
+        float(m_config.thermal_min_temperature_change.get_at(tool)),
+        float(m_config.thermal_min_feature_duration.get_at(tool)),
+        float(m_config.thermal_min_time_between_changes.get_at(tool)),
+        float(m_config.thermal_max_deviation.get_at(tool)),
+        float(m_config.thermal_max_offset_from_normal.get_at(tool)),
+        float(m_config.thermal_target_min.get_at(tool)),
+        float(m_config.thermal_target_max.get_at(tool)),
+        float(m_config.thermal_dispatch_lead.get_at(tool)),
+        float(m_config.thermal_max_flow_at_target.get_at(tool)) };
+    if (profile.heating_rate <= 0.f || profile.cooling_rate <= 0.f) {
+        m_ft.enabled = false;
+        BOOST_LOG_TRIVIAL(info) << "Predictive feature temperature control disabled: thermal_heating_rate and thermal_passive_cooling_rate must be positive";
+        return;
+    }
+
+    // Feature overrides of the current tool.
+    std::vector<int> overrides(size_t(FTRole::Count), 0);
+    overrides[size_t(FTRole::ExternalPerimeter)]            = int(m_config.feature_temperature_external_perimeter.get_at(tool));
+    overrides[size_t(FTRole::InternalPerimeter)]            = int(m_config.feature_temperature_internal_perimeter.get_at(tool));
+    overrides[size_t(FTRole::SparseInfill)]                 = int(m_config.feature_temperature_sparse_infill.get_at(tool));
+    overrides[size_t(FTRole::SolidInfill)]                  = int(m_config.feature_temperature_solid_infill.get_at(tool));
+    overrides[size_t(FTRole::TopSolidInfill)]               = int(m_config.feature_temperature_top_solid_infill.get_at(tool));
+    overrides[size_t(FTRole::ExternalBridge)]               = int(m_config.feature_temperature_external_bridge.get_at(tool));
+    overrides[size_t(FTRole::InternalBridge)]               = int(m_config.feature_temperature_internal_bridge.get_at(tool));
+    overrides[size_t(FTRole::Overhang)]                     = int(m_config.feature_temperature_overhang.get_at(tool));
+    overrides[size_t(FTRole::SupportStructure)]             = int(m_config.feature_temperature_support_structure.get_at(tool));
+    overrides[size_t(FTRole::SupportInterface)]             = int(m_config.feature_temperature_support_interface.get_at(tool));
+    overrides[size_t(FTRole::GapFill)]                      = int(m_config.feature_temperature_gap_fill.get_at(tool));
+    // The "first layer above supports" pseudo-role is a layer context with
+    // spatial scope, resolved below (feature_temperature_first_layer_above_
+    // supports) and carried per segment; it is not an extrusion role.
+
+    // Walk the buffer: build the feature timeline from the role markers,
+    // with the XY footprint and the owning print object of every feature
+    // segment (spatial scope of the first-layer-above-supports context).
+    struct SegAux
+    {
+        float min_x = 0.f, min_y = 0.f, max_x = 0.f, max_y = 0.f;
+        bool  has_bbox  = false;
+        long  object_id = -1;
+    };
+    const double filament_diam = m_config.filament_diameter.get_at(tool);
+    const float  filament_area = float(M_PI * 0.25 * filament_diam * filament_diam);
+    std::vector<FTSegment> segments;
+    std::vector<SegAux>    aux;
+    std::vector<GCodeExtrusionRole> role_stack;
+    float cum_time = 0.f;
+    long  current_object = -1;
+    FTSegment *current = nullptr;
+    for (const CoolingLine *line : lines) {
+        if (line->type & CoolingLine::TYPE_FTOBJ) {
+            // Object identity marker: the extrusion that follows belongs to
+            // this print object.
+            current_object = line->ft_object;
+            continue;
+        }
+        if (line->type & CoolingLine::TYPE_EXTRUDE_START) {
+            const GCodeExtrusionRole r = CoolingLine::to_extrusion_role(uint32_t(line->type));
+            role_stack.emplace_back(r);
+            // A role marker is a feature boundary.
+            current = nullptr;
+        } else if (line->type & CoolingLine::TYPE_EXTRUDE_END) {
+            if (! role_stack.empty())
+                role_stack.pop_back();
+            current = nullptr;
+        } else if (line->type & (CoolingLine::TYPE_SET_FAN_SPEED | CoolingLine::TYPE_SET_MIN_FAN_SPEED)) {
+            // Dynamic overhang fan override active inside the current feature.
+            if (current)
+                current->dynamic_fan = true;
+        }
+        // Attribute the line to an open feature segment.
+        if (! role_stack.empty() && ! (line->type & CoolingLine::TYPE_EXTRUDE_END)) {
+            if (current == nullptr) {
+                FTSegment segment;
+                segment.role       = ft_role_from_gcode_extrusion_role(role_stack.back());
+                segment.start_time = cum_time;
+                segments.emplace_back(segment);
+                aux.emplace_back();
+                aux.back().object_id = current_object;
+                current = &segments.back();
+            }
+            current->duration += line->time;
+            if (line->e_length > 0.f && line->time > 0.f)
+                current->flow_mm3s = std::max(current->flow_mm3s, line->e_length / line->time * filament_area);
+            if (line->type & (CoolingLine::TYPE_G0 | CoolingLine::TYPE_G1 | CoolingLine::TYPE_G2G3)) {
+                // Extend the segment's XY footprint with this move.
+                SegAux &a = aux.back();
+                if (! a.has_bbox) {
+                    a.min_x = line->pos_x_min; a.max_x = line->pos_x_max;
+                    a.min_y = line->pos_y_min; a.max_y = line->pos_y_max;
+                    a.has_bbox = true;
+                } else {
+                    a.min_x = std::min(a.min_x, line->pos_x_min);
+                    a.min_y = std::min(a.min_y, line->pos_y_min);
+                    a.max_x = std::max(a.max_x, line->pos_x_max);
+                    a.max_y = std::max(a.max_y, line->pos_y_max);
+                }
+            }
+        } else
+            current = nullptr;
+        cum_time += line->time;
+    }
+    // Marker-only segments carry no extrusion time.
+    {
+        size_t out = 0;
+        for (size_t i = 0; i < segments.size(); ++ i)
+            if (segments[i].duration > 0.f) {
+                segments[out] = segments[i];
+                aux[out]      = aux[i];
+                ++ out;
+            }
+        segments.resize(out);
+        aux.resize(out);
+    }
+
+    // "First layer above supports" is a layer context, not an extrusion
+    // role, with SPATIAL scope: the context target applies only to the
+    // base-temperature extrusion of the object whose XY footprint overlaps
+    // the support material printed below it (owning object identity is
+    // matched as well). A support region recorded in a buffer is consumed by
+    // the first LATER buffer that extrudes no support material for that
+    // object - the layer directly above the support top - and never by the
+    // support buffer itself (XY overlap alone cannot distinguish extrusion
+    // above a support region from extrusion beside it at the same z).
+    // Unconsumed regions stay pending while support for the object keeps
+    // printing and get a two-buffer grace afterwards; no M104 is ever
+    // emitted ahead of support extrusion.
+    const int fas_override = int(m_config.feature_temperature_first_layer_above_supports.get_at(tool));
+    const bool fas_active  = fas_override != 0;
+    int        fas_target  = 0;
+    if (fas_active) {
+        bool clamped = false;
+        fas_target = ft_resolve_target(fas_override, m_config.feature_temperature_relative.value, base_temp, profile, clamped);
+    }
+    constexpr float FT_FAS_OVERLAP_EPS = 1e-3f;
+    struct FTRegion
+    {
+        int  target = 0;
+        long object_id = -1;
+        float min_x = 0.f, min_y = 0.f, max_x = 0.f, max_y = 0.f;
+        int  buffers_left = 0;
+        bool consumed = false;
+    };
+    // Objects with support material extruded in this buffer.
+    std::set<long> support_objects;
+    std::vector<FTRegion> local_regions;
+    if (fas_active) {
+        for (size_t i = 0; i < segments.size(); ++ i) {
+            const FTRole role = segments[i].role;
+            if (role != FTRole::SupportStructure && role != FTRole::SupportInterface)
+                continue;
+            const SegAux &a = aux[i];
+            support_objects.insert(a.object_id);
+            if (a.has_bbox)
+                local_regions.push_back(FTRegion{ fas_target, a.object_id, a.min_x, a.min_y, a.max_x, a.max_y, 2, false });
+        }
+    }
+    std::vector<FTRegion> regions;
+    for (const FeatureTemperatureState::SupportRegion &r : m_ft.pending_regions[tool])
+        regions.push_back(FTRegion{ r.target, r.object_id, r.min_x, r.min_y, r.max_x, r.max_y, r.buffers_left, false });
+    // Qualify object segments against the carried regions: an object
+    // qualifies when any of its object-material segments overlaps a matching
+    // support region in this support-free-for-that-object buffer; all of its
+    // base-temperature object segments in this buffer then receive the
+    // context (the whole first object layer above the support).
+    if (fas_active) {
+        for (size_t i = 0; i < segments.size(); ++ i) {
+            const FTRole role = segments[i].role;
+            if (role == FTRole::SupportStructure || role == FTRole::SupportInterface)
+                continue;
+            const long object_id = aux[i].object_id;
+            if (role >= FTRole::Count || overrides[size_t(role)] != 0)
+                continue; // not a base-temperature candidate
+            const SegAux &a = aux[i];
+            if (! a.has_bbox)
+                continue;
+            for (FTRegion &reg : regions) {
+                if (reg.consumed || reg.object_id < 0 || reg.object_id != object_id)
+                    continue;
+                if (support_objects.count(reg.object_id))
+                    continue; // support for this object still printing: not above it yet
+                if (a.min_x <= reg.max_x + FT_FAS_OVERLAP_EPS && reg.min_x <= a.max_x + FT_FAS_OVERLAP_EPS &&
+                    a.min_y <= reg.max_y + FT_FAS_OVERLAP_EPS && reg.min_y <= a.max_y + FT_FAS_OVERLAP_EPS) {
+                    segments[i].context_target = fas_target;
+                    reg.consumed = true;
+                    break;
+                }
+            }
+        }
+    }
+
+    // Active temperature carried across buffers. The first scheduled buffer
+    // starts at the first-layer temperature when one is configured: the
+    // layer-0 preamble left the nozzle there.
+    int current_target = base_temp;
+    auto active_it = m_ft.current_target.find(tool);
+    if (active_it != m_ft.current_target.end())
+        current_target = active_it->second;
+    else if (layer_id == 1 && m_config.first_layer_temperature.get_at(tool) > 0)
+        current_target = int(m_config.first_layer_temperature.get_at(tool));
+
+    // Apply the consumed layer context: base-temperature segments qualified
+    // above carry the context target, and the scheduler's model matches the
+    // emitted commands: the base-temperature groups of this buffer resolve
+    // to it and their own transitions emit the M104 at the exact point it
+    // takes effect. A blanket buffer-start command here would pair with the
+    // first group's transition and command a temperature no extrusion ever
+    // sees.
+    // Signed-offset interpretation of the override values (config option
+    // feature_temperature_relative): when set, every non-zero value is a
+    // signed offset from the normal temperature (+ hotter, - colder) instead
+    // of the legacy absolute/offset sign split. The first-layer-above-
+    // supports pseudo-role resolves with the same interpretation above.
+    std::vector<char> ft_relative(size_t(FTRole::Count), m_config.feature_temperature_relative.value ? 1 : 0);
+    FTResult result = feature_temperature_schedule(segments, profile, base_temp, current_target, overrides, ft_relative);
+    m_ft.current_target[tool] = result.final_target;
+
+    // Update the pending support regions for the following buffers: consumed
+    // regions are dropped; a region whose object still prints support here
+    // is carried unchanged (it cannot be above the support yet); an
+    // unconsumed region in a support-free buffer uses up one buffer of its
+    // two-buffer grace; this buffer's own support regions become pending for
+    // the following buffers.
+    if (fas_active) {
+        std::vector<FeatureTemperatureState::SupportRegion> carried;
+        for (const FTRegion &reg : regions) {
+            if (reg.consumed)
+                continue;
+            int buffers_left = reg.buffers_left;
+            if (! support_objects.count(reg.object_id))
+                -- buffers_left; // support-free buffer: grace consumed
+            if (buffers_left > 0)
+                carried.push_back(FeatureTemperatureState::SupportRegion{
+                    reg.target, reg.object_id, reg.min_x, reg.min_y, reg.max_x, reg.max_y, buffers_left });
+        }
+        for (const FTRegion &reg : local_regions)
+            carried.push_back(FeatureTemperatureState::SupportRegion{
+                reg.target, reg.object_id, reg.min_x, reg.min_y, reg.max_x, reg.max_y, reg.buffers_left });
+        m_ft.pending_regions[tool] = std::move(carried);
+    } else
+        m_ft.pending_regions[tool].clear();
+
+    // Map transitions and decision diagnostics back to buffer lines: an
+    // insertion lands before the first line whose start time reaches the
+    // insertion time.
+    size_t t_idx = 0;
+    size_t d_idx = 0;
+    float  cum_before = 0.f;
+    for (const CoolingLine *line : lines) {
+        while (t_idx < result.transitions.size() && cum_before >= result.transitions[t_idx].time) {
+            const FTTransition &transition = result.transitions[t_idx];
+            std::string text = m_writer->set_temperature_unconditional(transition.target, int(tool));
+            if (m_config.gcode_comments)
+                text += "; FEATURE_TEMP tool=" + std::to_string(tool) + " target=" +
+                        std::to_string(transition.target) + " scheduled (predicted)\n";
+            insertions.emplace_back(line, std::move(text));
+            ++ t_idx;
+        }
+        while (d_idx < result.decisions.size() && cum_before >= result.decisions[d_idx].start_time) {
+            const FTDecision &decision = result.decisions[d_idx];
+            if (m_config.gcode_comments) {
+                std::string text = "; FEATURE_TEMP " + std::string(ft_role_display_name(decision.role)) +
+                    " start=" + std::to_string(decision.start_time) +
+                    " duration=" + std::to_string(decision.duration);
+                switch (decision.action) {
+                case FTAction::Applied: text += " target=" + std::to_string(decision.target) + " applied (predicted): " + decision.reason; break;
+                case FTAction::Clamped: text += " target=" + std::to_string(decision.target) + " clamped to printer limits: " + decision.reason; break;
+                case FTAction::Skipped: text += " skipped: " + decision.reason; break;
+                }
+                text += "\n";
+                insertions.emplace_back(line, std::move(text));
+            }
+            ++ d_idx;
+        }
+        cum_before += line->time;
+    }
+    // Transitions scheduled between the last line's start time and the buffer
+    // end (e.g. a layer-context pre-transition clamped to the buffer tail)
+    // would be dropped by the per-line mapping above: attach them to the last
+    // line so they fire within this buffer.
+    if (! lines.empty())
+        while (t_idx < result.transitions.size()) {
+            const FTTransition &transition = result.transitions[t_idx];
+            std::string text = m_writer->set_temperature_unconditional(transition.target, int(tool));
+            if (m_config.gcode_comments)
+                text += "; FEATURE_TEMP tool=" + std::to_string(tool) + " target=" +
+                        std::to_string(transition.target) + " scheduled at buffer tail (predicted)\n";
+            insertions.emplace_back(lines.back(), std::move(text));
+            ++ t_idx;
+        }
+}
+
 // Apply slow down over G-code lines stored in per_extruder_adjustments, enable fan if needed.
 // Returns the adjusted G-code.
 std::string CoolingBuffer::apply_layer_cooldown(
@@ -978,6 +1490,13 @@ std::string CoolingBuffer::apply_layer_cooldown(
     // Second generate the adjusted G-code.
     std::string new_gcode;
     new_gcode.reserve(gcode.size() * 2);
+    // Experimental predictive feature-specific temperature control: run the
+    // scheduler on the parsed (post-slowdown, position-sorted) lines and
+    // splice the plain non-blocking M104 commands and diagnostic comments in
+    // at the scheduled positions below.
+    std::vector<std::pair<const CoolingLine*, std::string>> feature_temp_insertions;
+    this->schedule_feature_temperatures(gcode, lines, layer_id, feature_temp_insertions);
+    size_t feature_temp_idx = 0;
     bool fan_control[ uint8_t(GCodeExtrusionRole::Count)];
     int fan_speeds[ uint8_t(GCodeExtrusionRole::Count)];
     int default_fan_speed[ uint8_t(GCodeExtrusionRole::Count)];
@@ -1165,6 +1684,10 @@ std::string CoolingBuffer::apply_layer_cooldown(
             const char *fpos = strstr(new_gcode.data() + new_gcode.size() - (line_start - pos), " F");
             speed_need_set = fpos != nullptr;
         }
+        // Splice in the scheduled feature-temperature M104 commands and
+        // diagnostic comments ahead of the line they were scheduled for.
+        for (; feature_temp_idx < feature_temp_insertions.size() && feature_temp_insertions[feature_temp_idx].first == line; ++ feature_temp_idx)
+            new_gcode += feature_temp_insertions[feature_temp_idx].second;
         if (line->type & CoolingLine::TYPE_SET_TOOL) {
             if (line->new_tool != m_current_extruder) {
                 m_current_extruder = line->new_tool;
