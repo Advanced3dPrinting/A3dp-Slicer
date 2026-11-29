@@ -6,6 +6,7 @@ add_executable(${_TEST_NAME}_tests
 	test_cooling.cpp
 	test_clipper.cpp
 	test_custom_gcode.cpp
+	test_combined_features.cpp
 
 	test_extrusion_entity.cpp
 	test_fill.cpp
