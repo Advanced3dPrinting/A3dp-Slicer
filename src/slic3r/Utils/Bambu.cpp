@@ -30,6 +30,7 @@
 #include "libslic3r/miniz_extension.hpp"
 #include "slic3r/GUI/GUI.hpp"
 #include "slic3r/GUI/I18N.hpp"
+#include "BambuInternals.hpp"
 
 namespace fs = boost::filesystem;
 namespace pt = boost::property_tree;
@@ -520,6 +521,10 @@ bool ftps_upload_file(const std::string &host, const std::string &user, const st
     return true;
 }
 
+} // anonymous namespace
+
+namespace BambuInternals {
+
 // ---------------------------------------------------------------------------
 // JSON helpers
 // ---------------------------------------------------------------------------
@@ -681,7 +686,11 @@ std::string serial_from_topic(const std::string &topic)
     return topic.substr(7, end - 7);
 }
 
-} // anonymous namespace
+} // namespace BambuInternals
+
+// The helper namespace is shared with the host unit tests; the Bambu class
+// keeps using the helpers unqualified.
+using namespace BambuInternals;
 
 // ---------------------------------------------------------------------------
 // Bambu
