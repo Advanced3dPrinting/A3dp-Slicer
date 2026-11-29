@@ -335,6 +335,15 @@ std::string GCodeWriter::set_temperature(const int16_t temperature, bool wait, i
     return gcode.str();
 }
 
+std::string GCodeWriter::set_temperature_unconditional(const int16_t temperature, int tool)
+{
+    // Invalidate the de-duplication cache so set_temperature() emits the
+    // command; set_temperature() then re-syncs the cache to the new target.
+    m_last_temperature_with_offset         = -1;
+    m_last_temperature_with_offset_waited  = false;
+    return this->set_temperature(temperature, false, tool);
+}
+
 std::string GCodeWriter::set_bed_temperature(uint32_t temperature, bool wait)
 {
     if (temperature == m_last_bed_temperature && (! wait || m_last_bed_temperature_reached))
