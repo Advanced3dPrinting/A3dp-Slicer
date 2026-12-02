@@ -2,6 +2,7 @@
 #include "../Layer.hpp"
 #include "../ClipperUtils.hpp"
 #include "../BoundingBox.hpp"
+#include <boost/log/trivial.hpp>
 
 namespace Slic3r {
 
@@ -69,11 +70,9 @@ namespace Slic3r {
                 for (int32_t idx = first_point_idx; idx < poly.points.size(); idx++) {
                     contour.polyline.append(poly.points[idx]);
                 }
-                if (second_point_idx <= first_point_idx) {
-                    for (int32_t idx = 0; idx < poly.points.size(); idx++) {
-                        contour.polyline.append(poly.points[idx]);
-                    }
-                }
+                // The 0..second_point_idx remainder closes the loop around the contour start
+                // (second_point_idx <= first_point_idx is the wrap-around case). The old code
+                // re-appended the WHOLE polygon here first, milling everything a second time.
                 for (int32_t idx = 0; idx < second_point_idx + 1; idx++) {
                     contour.polyline.append(poly.points[idx]);
                 }
@@ -81,20 +80,18 @@ namespace Slic3r {
 
                 out_coll.append(std::move(contour));
                 return;
-                
+
 
             }
         }
-        //default path, without safe-guard up-down.
-        ExtrusionPath contour({ExtrusionRole::Milling});
-        contour.polyline = ArcPolyline(poly.split_at_first_point());
-        //do a second pass on the first segment
-        if (contour.polyline.size() > 2)
-            contour.polyline.append(contour.polyline.get_point(1));
-        contour.attributes_mutable().mm3_per_mm = 0;
-        contour.attributes_mutable().width = (float)this->print_config.milling_diameter.get_at(0);
-        contour.attributes_mutable().height = (float)layer->height;
-        out_coll.append(std::move(contour));
+        // No safe entry point could be established for this contour:
+        //  - the secured entry zone is empty or trivial, or
+        //  - no contour point lies within the cutter radius of the best entry point.
+        // The old behavior fell back to starting at an arbitrary contour vertex and plunging the
+        // cutter at full depth there - never generate that unsafe fallback. Skip the contour and
+        // say so explicitly instead.
+        BOOST_LOG_TRIVIAL(warning) << "Milling post-process: no safe entry point could be established for a contour"
+            " at Z " << layer->print_z << " mm; the contour is skipped instead of plunging at an arbitrary point.";
         return;
 
     }
@@ -106,13 +103,25 @@ namespace Slic3r {
         const coord_t milling_diameter = scale_t(this->print_config.milling_diameter.get_at(0));
 
         ExPolygons milling_lines;
+        size_t holes_before = 0;
         for (const Surface& surf : slices->surfaces) {
+            holes_before += surf.expolygon.holes.size();
             ExPolygons surf_milling = offset_ex(surf.expolygon, double(milling_diameter / 2), ClipperLib::jtRound);
             for (const ExPolygon& expoly : surf_milling)
 //                expoly.simplify(SCALED_RESOLUTION, &milling_lines); // should already be done
                 milling_lines.push_back(expoly);
         }
         milling_lines = union_ex(milling_lines);
+
+        // A hole narrower than the milling cutter disappears while offsetting the slice (the
+        // cutter cannot fit inside): it gets no milling path. Say so instead of skipping silently.
+        size_t holes_after = 0;
+        for (const ExPolygon& ex_poly : milling_lines)
+            holes_after += ex_poly.holes.size();
+        if (holes_after < holes_before)
+            BOOST_LOG_TRIVIAL(warning) << "Milling post-process: " << (holes_before - holes_after)
+                << " hole contour(s) at Z " << layer->print_z << " mm are narrower than the milling cutter ("
+                << this->print_config.milling_diameter.get_at(0) << " mm) and cannot be milled; they are skipped.";
 
         ExPolygons secured_points = offset_ex(milling_lines, double(milling_diameter / 3));
         ExPolygons entrypoints;
