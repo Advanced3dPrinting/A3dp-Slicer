@@ -1,0 +1,462 @@
+{
+  "slicer": "/home/rob/A3dp-Slicer/build/bin/a3dp-slicer",
+  "runs": [
+    {
+      "run": "C1_mill_classic_F1_cube",
+      "configs": [
+        "base_milling_classic.ini"
+      ],
+      "model": "F1_cube_20mm.stl",
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_s": 4.75,
+      "gcode_path": "/home/rob/milling-baseline-t53bb8376/results/gcode/C1_mill_classic_F1_cube.gcode",
+      "gcode_bytes": 316074,
+      "gcode_md5": "c24ff2046ae53f1a8316afc473847290",
+      "stderr_tail": ""
+    },
+    {
+      "run": "C1_mill_classic_F2_cyl",
+      "configs": [
+        "base_milling_classic.ini"
+      ],
+      "model": "F2_cylinder_r10_h20.stl",
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_s": 0.81,
+      "gcode_path": "/home/rob/milling-baseline-t53bb8376/results/gcode/C1_mill_classic_F2_cyl.gcode",
+      "gcode_bytes": 652616,
+      "gcode_md5": "08f2d400acc6acbb922518bc7a05f032",
+      "stderr_tail": ""
+    },
+    {
+      "run": "C1_mill_classic_F3_tube",
+      "configs": [
+        "base_milling_classic.ini"
+      ],
+      "model": "F3_tube_r10_r5_h20.stl",
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_s": 0.96,
+      "gcode_path": "/home/rob/milling-baseline-t53bb8376/results/gcode/C1_mill_classic_F3_tube.gcode",
+      "gcode_bytes": 652417,
+      "gcode_md5": "3f13b3dd9654d60c4e3abf7028adb497",
+      "stderr_tail": ""
+    },
+    {
+      "run": "C1_mill_classic_F4_thinwall",
+      "configs": [
+        "base_milling_classic.ini"
+      ],
+      "model": "F4_thinwall_tube_r10_r9_h20.stl",
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_s": 1.03,
+      "gcode_path": "/home/rob/milling-baseline-t53bb8376/results/gcode/C1_mill_classic_F4_thinwall.gcode",
+      "gcode_bytes": 896323,
+      "gcode_md5": "a2348dda3bd081b80b1e9d1a2ab65d76",
+      "stderr_tail": ""
+    },
+    {
+      "run": "C1_mill_classic_F4b_narrowhole",
+      "configs": [
+        "base_milling_classic.ini"
+      ],
+      "model": "F4b_box30_narrow_2mm_hole.stl",
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_s": 4.77,
+      "gcode_path": "/home/rob/milling-baseline-t53bb8376/results/gcode/C1_mill_classic_F4b_narrowhole.gcode",
+      "gcode_bytes": 441202,
+      "gcode_md5": "9856ef610ca30246628bd5a830ad31f6",
+      "stderr_tail": ""
+    },
+    {
+      "run": "C1_mill_classic_F5_L_islands",
+      "configs": [
+        "base_milling_classic.ini"
+      ],
+      "model": "F5_L_bracket_plus_island.stl",
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_s": 20.3,
+      "gcode_path": "/home/rob/milling-baseline-t53bb8376/results/gcode/C1_mill_classic_F5_L_islands.gcode",
+      "gcode_bytes": 640587,
+      "gcode_md5": "0f78beb1194aaca6bc2d7cea7b0a57d2",
+      "stderr_tail": ""
+    },
+    {
+      "run": "C1_mill_classic_F6_overhang",
+      "configs": [
+        "base_milling_classic.ini"
+      ],
+      "model": "F6_steps_overhang_disk.stl",
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_s": 5.07,
+      "gcode_path": "/home/rob/milling-baseline-t53bb8376/results/gcode/C1_mill_classic_F6_overhang.gcode",
+      "gcode_bytes": 583035,
+      "gcode_md5": "644cfdf52b5f8c3275ff16cdeee1e050",
+      "stderr_tail": ""
+    },
+    {
+      "run": "C1c_ctrl_classic_F1_cube",
+      "configs": [
+        "base_milling_classic.ini",
+        "control_classic.ini"
+      ],
+      "model": "F1_cube_20mm.stl",
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_s": 0.09,
+      "gcode_path": "/home/rob/milling-baseline-t53bb8376/results/gcode/C1c_ctrl_classic_F1_cube.gcode",
+      "gcode_bytes": 196854,
+      "gcode_md5": "3237b67860ac4560355834c0f805c4f4",
+      "stderr_tail": ""
+    },
+    {
+      "run": "C1c_ctrl_classic_F2_cyl",
+      "configs": [
+        "base_milling_classic.ini",
+        "control_classic.ini"
+      ],
+      "model": "F2_cylinder_r10_h20.stl",
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_s": 0.39,
+      "gcode_path": "/home/rob/milling-baseline-t53bb8376/results/gcode/C1c_ctrl_classic_F2_cyl.gcode",
+      "gcode_bytes": 501006,
+      "gcode_md5": "ff4d52ac396d4028cb1c31e634dab265",
+      "stderr_tail": ""
+    },
+    {
+      "run": "C1c_ctrl_classic_F3_tube",
+      "configs": [
+        "base_milling_classic.ini",
+        "control_classic.ini"
+      ],
+      "model": "F3_tube_r10_r5_h20.stl",
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_s": 0.53,
+      "gcode_path": "/home/rob/milling-baseline-t53bb8376/results/gcode/C1c_ctrl_classic_F3_tube.gcode",
+      "gcode_bytes": 500782,
+      "gcode_md5": "4608ce5bb81b182cfeb84c5079e7f0a5",
+      "stderr_tail": ""
+    },
+    {
+      "run": "C1c_ctrl_classic_F4_thinwall",
+      "configs": [
+        "base_milling_classic.ini",
+        "control_classic.ini"
+      ],
+      "model": "F4_thinwall_tube_r10_r9_h20.stl",
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_s": 0.63,
+      "gcode_path": "/home/rob/milling-baseline-t53bb8376/results/gcode/C1c_ctrl_classic_F4_thinwall.gcode",
+      "gcode_bytes": 685397,
+      "gcode_md5": "68b0d8dde5ecea2f524bf11aafbc68a9",
+      "stderr_tail": ""
+    },
+    {
+      "run": "C1c_ctrl_classic_F4b_narrowhole",
+      "configs": [
+        "base_milling_classic.ini",
+        "control_classic.ini"
+      ],
+      "model": "F4b_box30_narrow_2mm_hole.stl",
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_s": 0.13,
+      "gcode_path": "/home/rob/milling-baseline-t53bb8376/results/gcode/C1c_ctrl_classic_F4b_narrowhole.gcode",
+      "gcode_bytes": 320240,
+      "gcode_md5": "41878a0e5354c4104de04e1d46b9cf07",
+      "stderr_tail": ""
+    },
+    {
+      "run": "C1c_ctrl_classic_F5_L_islands",
+      "configs": [
+        "base_milling_classic.ini",
+        "control_classic.ini"
+      ],
+      "model": "F5_L_bracket_plus_island.stl",
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_s": 0.14,
+      "gcode_path": "/home/rob/milling-baseline-t53bb8376/results/gcode/C1c_ctrl_classic_F5_L_islands.gcode",
+      "gcode_bytes": 338406,
+      "gcode_md5": "30b94eb337fa2b426eb789f0486ca3be",
+      "stderr_tail": ""
+    },
+    {
+      "run": "C1c_ctrl_classic_F6_overhang",
+      "configs": [
+        "base_milling_classic.ini",
+        "control_classic.ini"
+      ],
+      "model": "F6_steps_overhang_disk.stl",
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_s": 0.43,
+      "gcode_path": "/home/rob/milling-baseline-t53bb8376/results/gcode/C1c_ctrl_classic_F6_overhang.gcode",
+      "gcode_bytes": 424221,
+      "gcode_md5": "f88c177fb32e601d7897534697710b50",
+      "stderr_tail": ""
+    },
+    {
+      "run": "C2_mill_arachne_F1_cube",
+      "configs": [
+        "base_milling_classic.ini",
+        "milling_arachne.ini"
+      ],
+      "model": "F1_cube_20mm.stl",
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_s": 4.7,
+      "gcode_path": "/home/rob/milling-baseline-t53bb8376/results/gcode/C2_mill_arachne_F1_cube.gcode",
+      "gcode_bytes": 324909,
+      "gcode_md5": "28fbf1ed94f9268ad1dec2c50289e02c",
+      "stderr_tail": ""
+    },
+    {
+      "run": "C2_mill_arachne_F2_cyl",
+      "configs": [
+        "base_milling_classic.ini",
+        "milling_arachne.ini"
+      ],
+      "model": "F2_cylinder_r10_h20.stl",
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_s": 0.87,
+      "gcode_path": "/home/rob/milling-baseline-t53bb8376/results/gcode/C2_mill_arachne_F2_cyl.gcode",
+      "gcode_bytes": 658972,
+      "gcode_md5": "eebd5bca3bca36e129006135fa026002",
+      "stderr_tail": ""
+    },
+    {
+      "run": "C2_mill_arachne_F3_tube",
+      "configs": [
+        "base_milling_classic.ini",
+        "milling_arachne.ini"
+      ],
+      "model": "F3_tube_r10_r5_h20.stl",
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_s": 0.98,
+      "gcode_path": "/home/rob/milling-baseline-t53bb8376/results/gcode/C2_mill_arachne_F3_tube.gcode",
+      "gcode_bytes": 658776,
+      "gcode_md5": "b09c1193ac92c296afe18ce8993f18e2",
+      "stderr_tail": ""
+    },
+    {
+      "run": "C2c_ctrl_arachne_F1_cube",
+      "configs": [
+        "base_milling_classic.ini",
+        "control_arachne.ini"
+      ],
+      "model": "F1_cube_20mm.stl",
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_s": 0.1,
+      "gcode_path": "/home/rob/milling-baseline-t53bb8376/results/gcode/C2c_ctrl_arachne_F1_cube.gcode",
+      "gcode_bytes": 198677,
+      "gcode_md5": "30029db521c1c2d9174edb0475d14d78",
+      "stderr_tail": ""
+    },
+    {
+      "run": "C2c_ctrl_arachne_F2_cyl",
+      "configs": [
+        "base_milling_classic.ini",
+        "control_arachne.ini"
+      ],
+      "model": "F2_cylinder_r10_h20.stl",
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_s": 0.46,
+      "gcode_path": "/home/rob/milling-baseline-t53bb8376/results/gcode/C2c_ctrl_arachne_F2_cyl.gcode",
+      "gcode_bytes": 508457,
+      "gcode_md5": "995a712b01fcc5a1e6c7f221107d96a1",
+      "stderr_tail": ""
+    },
+    {
+      "run": "C2c_ctrl_arachne_F3_tube",
+      "configs": [
+        "base_milling_classic.ini",
+        "control_arachne.ini"
+      ],
+      "model": "F3_tube_r10_r5_h20.stl",
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_s": 0.58,
+      "gcode_path": "/home/rob/milling-baseline-t53bb8376/results/gcode/C2c_ctrl_arachne_F3_tube.gcode",
+      "gcode_bytes": 508247,
+      "gcode_md5": "fc7a175ce665fab0b485b57674d7f0de",
+      "stderr_tail": ""
+    },
+    {
+      "run": "C3_mill_multiextr_F1_cube",
+      "configs": [
+        "base_milling_classic.ini",
+        "milling_multiextruder.ini"
+      ],
+      "model": "F1_cube_20mm.stl",
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_s": 4.72,
+      "gcode_path": "/home/rob/milling-baseline-t53bb8376/results/gcode/C3_mill_multiextr_F1_cube.gcode",
+      "gcode_bytes": 343371,
+      "gcode_md5": "0e6f209340b5eff0eb42f6f1cfaaf29e",
+      "stderr_tail": ""
+    },
+    {
+      "run": "C3_mill_multiextr_F3_tube",
+      "configs": [
+        "base_milling_classic.ini",
+        "milling_multiextruder.ini"
+      ],
+      "model": "F3_tube_r10_r5_h20.stl",
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_s": 0.96,
+      "gcode_path": "/home/rob/milling-baseline-t53bb8376/results/gcode/C3_mill_multiextr_F3_tube.gcode",
+      "gcode_bytes": 687071,
+      "gcode_md5": "c33239606e583df1e2583be780996201",
+      "stderr_tail": ""
+    },
+    {
+      "run": "C3c_ctrl_multiextr_F1_cube",
+      "configs": [
+        "base_milling_classic.ini",
+        "control_multiextruder.ini"
+      ],
+      "model": "F1_cube_20mm.stl",
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_s": 0.09,
+      "gcode_path": "/home/rob/milling-baseline-t53bb8376/results/gcode/C3c_ctrl_multiextr_F1_cube.gcode",
+      "gcode_bytes": 216686,
+      "gcode_md5": "d41eabd57890f8a65ba352b63f8cc0f8",
+      "stderr_tail": ""
+    },
+    {
+      "run": "C3c_ctrl_multiextr_F3_tube",
+      "configs": [
+        "base_milling_classic.ini",
+        "control_multiextruder.ini"
+      ],
+      "model": "F3_tube_r10_r5_h20.stl",
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_s": 0.51,
+      "gcode_path": "/home/rob/milling-baseline-t53bb8376/results/gcode/C3c_ctrl_multiextr_F3_tube.gcode",
+      "gcode_bytes": 538065,
+      "gcode_md5": "ebe2b7c77b92fa27084ecb5204b6aade",
+      "stderr_tail": ""
+    },
+    {
+      "run": "C4_mill_laser_F3_tube",
+      "configs": [
+        "base_milling_classic.ini",
+        "milling_laser.ini"
+      ],
+      "model": "F3_tube_r10_r5_h20.stl",
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_s": 0.96,
+      "gcode_path": "/home/rob/milling-baseline-t53bb8376/results/gcode/C4_mill_laser_F3_tube.gcode",
+      "gcode_bytes": 652587,
+      "gcode_md5": "bed6a4e00d9ba7827bdc7ab6b9102505",
+      "stderr_tail": ""
+    },
+    {
+      "run": "C4c_ctrl_no_laser_F3_tube",
+      "configs": [
+        "base_milling_classic.ini",
+        "control_laser_off.ini"
+      ],
+      "model": "F3_tube_r10_r5_h20.stl",
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_s": 0.53,
+      "gcode_path": "/home/rob/milling-baseline-t53bb8376/results/gcode/C4c_ctrl_no_laser_F3_tube.gcode",
+      "gcode_bytes": 500952,
+      "gcode_md5": "8e1f6896d763093345738c79866462f1",
+      "stderr_tail": ""
+    },
+    {
+      "run": "C1_mill_classic_F1_cube_REPEAT",
+      "configs": [
+        "base_milling_classic.ini"
+      ],
+      "model": "F1_cube_20mm.stl",
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_s": 4.71,
+      "gcode_path": "/home/rob/milling-baseline-t53bb8376/results/gcode/C1_mill_classic_F1_cube_REPEAT.gcode",
+      "gcode_bytes": 316074,
+      "gcode_md5": "2d6728b955396b8825c7065a36c31a05",
+      "stderr_tail": ""
+    },
+    {
+      "run": "C4b_mill_laser_F6_overhang",
+      "configs": [
+        "base_milling_classic.ini",
+        "milling_laser.ini"
+      ],
+      "model": "F6_steps_overhang_disk.stl",
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_s": null,
+      "gcode_path": "/opt/data/projects/a3dp-slicer/.worktrees/t_53bb8376/fixtures/milling-baseline/results/gcode/C4b_mill_laser_F6_overhang.gcode",
+      "gcode_bytes": 840694,
+      "gcode_md5": "36d865befd7ecd797eed3a2d81c5ba86",
+      "stderr_tail": "(run on .232 inline; stdout suppressed with --loglevel 0)"
+    },
+    {
+      "run": "C4d_ctrl_no_laser_F6_overhang",
+      "configs": [
+        "base_milling_classic.ini",
+        "control_laser_off.ini"
+      ],
+      "model": "F6_steps_overhang_disk.stl",
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_s": null,
+      "gcode_path": "/opt/data/projects/a3dp-slicer/.worktrees/t_53bb8376/fixtures/milling-baseline/results/gcode/C4d_ctrl_no_laser_F6_overhang.gcode",
+      "gcode_bytes": 619461,
+      "gcode_md5": "c84403f866453c9c4747eb0fe32fd613",
+      "stderr_tail": "(run on .232 inline; stdout suppressed with --loglevel 0)"
+    },
+    {
+      "run": "D1_zlift5_F1_cube",
+      "configs": [
+        "base_milling_classic.ini",
+        "milling_z_lift=5 (diag)"
+      ],
+      "model": "F1_cube_20mm.stl",
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_s": null,
+      "gcode_path": "/opt/data/projects/a3dp-slicer/.worktrees/t_53bb8376/fixtures/milling-baseline/results/gcode/D1_zlift5_F1_cube.gcode",
+      "gcode_bytes": 316089,
+      "gcode_md5": "442b5c5cf00f64abe203beb792ffe7b3",
+      "stderr_tail": "(diagnostic run, --loglevel 0)"
+    },
+    {
+      "run": "D2_zoffset1_F1_cube",
+      "configs": [
+        "base_milling_classic.ini",
+        "milling_z_offset=1 (diag)"
+      ],
+      "model": "F1_cube_20mm.stl",
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_s": null,
+      "gcode_path": "/opt/data/projects/a3dp-slicer/.worktrees/t_53bb8376/fixtures/milling-baseline/results/gcode/D2_zoffset1_F1_cube.gcode",
+      "gcode_bytes": 316074,
+      "gcode_md5": "3b3b11151a58b1b836be3339c6a19502",
+      "stderr_tail": "(diagnostic run, --loglevel 0)"
+    }
+  ]
+}
