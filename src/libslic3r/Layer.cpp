@@ -890,6 +890,17 @@ void Layer::make_milling_post_process() {
             BOOST_LOG_TRIVIAL(trace) << "Generating milling_post_process for layer " << this->id() << ", region " << region_id;
             done[region_id] = true;
             const PrintRegionConfig& config = (*layerm)->region().config();
+            // Resolve a region's milling_after_z against the FIRST LAYER HEIGHT (the base the
+            // tooltip and ratio_over promise, and the base MillingPostProcess::can_be_milled uses).
+            // The old grouping code resolved it against milling_diameter.get_at(0), so regions were
+            // merged/split against a different threshold than the one that actually gates milling.
+            auto milling_after_z_abs = [this](const PrintRegionConfig& region_config) {
+                double max_first_layer = 0;
+                for (double diam : this->object()->print()->config().nozzle_diameter.get_values())
+                    max_first_layer = std::max(max_first_layer,
+                        region_config.milling_after_z.get_abs_value(this->object()->config().first_layer_height.get_abs_value(diam)));
+                return max_first_layer;
+            };
 
             // find compatible regions
             LayerRegionPtrs layerms;
@@ -903,8 +914,7 @@ void Layer::make_milling_post_process() {
                 if (config.milling_post_process == other_config.milling_post_process
                     && config.milling_extra_size == other_config.milling_extra_size
                     && (config.milling_after_z == other_config.milling_after_z ||
-                        this->bottom_z() > std::min(config.milling_after_z.get_abs_value(this->object()->print()->config().milling_diameter.get_at(0)),
-                            other_config.milling_after_z.get_abs_value(this->object()->print()->config().milling_diameter.get_at(0))))) {
+                        this->bottom_z() > std::min(milling_after_z_abs(config), milling_after_z_abs(other_config)))) {
                     layerms.push_back(other_layerm);
                     done[it - m_regions.begin()] = true;
                 }

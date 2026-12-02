@@ -8037,7 +8037,7 @@ void PrintConfigDef::init_milling_params()
     def = this->add("milling_z_lift", coFloats);
     def->label = L("Tool z lift");
     def->category = OptionCategory::extruders;
-    def->tooltip = L("Amount of lift for travel.");
+    def->tooltip = L("Amount of lift for travel moves with the milling tool, and for the safe withdrawal lift after the milling pass.");
     def->sidetext = L("mm");
     def->mode = comAdvancedE | comSuSi;
     def->set_default_value(new ConfigOptionFloats(2));
@@ -8045,10 +8045,11 @@ void PrintConfigDef::init_milling_params()
     def = this->add("milling_toolchange_start_gcode", coStrings);
     def->label = L("G-Code to switch to this toolhead");
     def->category = OptionCategory::milling_extruders;
-    def->tooltip = L("Put here the gcode to change the toolhead (called after the g-code T{next_extruder}). You have access to {next_extruder} and {previous_extruder}."
-        " next_extruder is the 'extruder number' of the new milling tool, it's equal to the index (begining at 0) of the milling tool plus the number of extruders."
+    def->tooltip = L("Put here the gcode to change the toolhead and start the spindle. The slicer NEVER emits a built-in T command for the milling tool: this G-code fully owns the physical tool change and the spindle start."
+        " You have access to {next_extruder}, {previous_extruder} and {previous_layer_z}."
+        " next_extruder is the 'extruder number' of the new milling tool, it's equal to the number of extruders (there is currently a single milling tool)."
         " previous_extruder is the 'extruder number' of the previous tool, it may be a normal extruder, if it's below the number of extruders."
-        " The number of extruder is available at {extruder} and the number of milling tool is available at {milling_cutter}.");
+        " If this G-code is empty, nothing will physically activate the milling tool: a warning is emitted in the G-code and the console.");
     def->multiline = true;
     def->full_width = true;
     def->height = 12;
@@ -8059,10 +8060,10 @@ void PrintConfigDef::init_milling_params()
     def = this->add("milling_toolchange_end_gcode", coStrings);
     def->label = L("G-Code to switch from this toolhead");
     def->category = OptionCategory::milling_extruders;
-    def->tooltip = L("Enter here the gcode to end the toolhead action, like stopping the spindle. You have access to {next_extruder} and {previous_extruder}."
-        " previous_extruder is the 'extruder number' of the current milling tool, it's equal to the index (begining at 0) of the milling tool plus the number of extruders."
-        " next_extruder is the 'extruder number' of the next tool, it may be a normal extruder, if it's below the number of extruders."
-        " The number of extruder is available at {extruder}and the number of milling tool is available at {milling_cutter}.");
+    def->tooltip = L("Enter here the gcode to end the toolhead action, like stopping the spindle, and to switch back to the printing tool if needed. The slicer NEVER emits a built-in T command for the milling tool: this G-code fully owns the physical tool change back."
+        " You have access to {next_extruder}, {previous_extruder} and {previous_layer_z}."
+        " previous_extruder is the 'extruder number' of the current milling tool, it's equal to the number of extruders (there is currently a single milling tool)."
+        " next_extruder is the 'extruder number' of the next tool, it may be a normal extruder, if it's below the number of extruders.");
     def->multiline = true;
     def->full_width = true;
     def->height = 12;
