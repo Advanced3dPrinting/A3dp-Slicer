@@ -4076,8 +4076,19 @@ void GCodeGenerator::emit_milling_commands(std::string& gcode, const ObjectsLaye
                                 gcode += this->extrude_entity({lr->millings(), false}, "; milling post-process");
                             }
                         }
-                        m_gcode_label_objects_end = m_label_objects.stop_object(print_instance);
-                        _add_object_change_labels(gcode);
+                        // Don't write the end label if the begin label was never written:
+                        // _before_extrude consumes m_gcode_label_objects_start only when actual
+                        // milling output is emitted. An instance whose regions have no millings()
+                        // on this layer (milling_after_z-gated, or no millable features) would
+                        // otherwise produce "; end object <A>" without "; begin object <A>"
+                        // (same mechanism the normal extrusion path guards at ~line 3985).
+                        if (m_gcode_label_objects_start.empty()) {
+                            m_gcode_label_objects_end = m_label_objects.stop_object(print_instance);
+                            _add_object_change_labels(gcode);
+                        } else {
+                            // nothing was milled for this instance: discard the unused start label
+                            m_gcode_label_objects_start = "";
+                        }
                     }
                 }
             }

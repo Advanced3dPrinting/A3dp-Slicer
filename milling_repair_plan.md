@@ -188,3 +188,75 @@ one-time normalization commit, separate task).
   `~/milling-baseline-t53bb8376/results/`.
 * Debug instrumentation used during root-causing was removed from the `.232`
   tree; branch files verified md5-identical to the remote tree afterwards.
+
+## 11. Round 2 — review fixes (post `420ef2629b` review)
+
+Reviewer findings (both fixed):
+
+1. **`GCodeWriter::toolchange()` — F-7 guard attached to the wrong branch**
+   (was the `else` of `if (multiple_extruders)`, i.e. false ERROR on every
+   benign single-extruder toolchange, and no protection for unknown ids in
+   multi-extruder mode). Restructured to a `!found` guard that runs
+   regardless of `multiple_extruders`: mill match → switch `m_tool`, return
+   `""` (no built-in T command, upstream commit `2b9bda07d6`); no match →
+   loud ERROR + return `""` (tool NOT switched, nothing emitted).
+
+2. **`emit_milling_commands` — end-object label without begin** for
+   instances with no `millings()` on the layer. Begin label now written
+   before the region loop and the end label only when the begin was
+   actually written (mirrors `_before_extrude` consuming
+   `m_gcode_label_objects_start` only on real output). RED/GREEN proven
+   with `fixtures/milling-labels/` (two-object 3MF, second object with
+   per-object `milling_post_process=0`): old code → 1 end-without-begin
+   (naive begin/end counts were EQUAL — only a sequential stack check
+   catches it), new code → 0 unbalanced.
+
+### The `G92 E0` delta in the multi-extruder runs is a bug fix, not a regression
+
+After the round-1 fixes, byte-comparison vs the v2 baseline showed a new
+`G92 E0` line per milling block in the two C3 multi-extruder runs.
+Root-caused with instrumented builds on `.232`; reproducible in isolation
+(toolchange hunk alone):
+
+* In C3 the registered mill id is `0 + retract_length.size()` = 1
+  (`Mill::Mill` remaps: `m_id = mill_id + retract_length.size()`,
+  Extruder.cpp) while `emit_milling_commands` requests
+  `nozzle_diameter.size()` = 2 → `!found` → attempt-1 fell through to the
+  T-branch, which returned `"T2\nG92 E0\n"` — **and the caller at
+  GCode.cpp:4029 discards that return value**.
+* The discarded string was not side-effect free: the T-branch calls
+  `reset_e(true)`, whose unforced-query path calls `Tool::reset_E()`
+  (Extruder.hpp:56) — **zeroing the active extruder's E counter**. The
+  slicer then believed E=0 while the firmware sat at the last printed
+  absolute E (≈15.02), suppressing the `G92 E0` that `retract()` must
+  emit before `G1 E-2`.
+* Result in the v2 baseline: **every multi-extruder milling block
+  retracted with `G1 E-2` from firmware E≈15.02 → a ~17 mm filament pull
+  instead of the configured 2 mm** (97 such retracts in
+  `C3_mill_multiextr_F1_cube.gcode`; verified by scanning the previous
+  E-bearing move). Single-extruder runs were unaffected because there the
+  mill id matches and `toolchange()` returns early — which is why the v2
+  suite's C1/C2/C4 outputs were clean.
+* After the restructure, `toolchange()` on `!found` returns before
+  touching the E counter; the counter stays truthful and the travel
+  retract correctly emits `G92 E0` first (2 mm retract). v3 suite:
+  0 broken retracts.
+
+This is also the mechanism behind baseline finding **B5** ("retract-vs-lift
+asymmetry single vs multi-extruder") — B5 is now explained, and its
+asymmetry was a real physical defect, not a benign quirk. B5 can be closed
+once this branch is approved.
+
+Note: with the F-7 mismatch present, the C3 multi-extruder runs now log
+97 loud `no tool with id 2` diagnostics (mill registered as 1, requested
+2). That is the intended explicit-diagnostic behavior for a config whose
+`retract_length` count differs from `nozzle_diameter` count; g-code output
+is unaffected. Closing the id-derivation mismatch itself (request the
+registered mill id instead of `nozzle_diameter.size()`) is left as part of
+the F-8 tool-id design decision.
+
+Validation for round 2: full 27-run suite re-run on `.232` with the clean
+round-2 binary (`omarchy:~/milling-repair-v3-tcf7d79f6/results-v3/`) —
+27/27 exit 0 + complete export; controls byte-identical to v2 modulo the
+header timestamp; only C3 outputs differ (the corrected `G92 E0`). Clean
+rebuild re-verified byte-identical to `results-v3` afterwards.

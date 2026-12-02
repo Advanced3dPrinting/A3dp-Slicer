@@ -558,6 +558,16 @@ std::string GCodeWriter::toolchange(uint16_t tool_id)
                 return "";
             }
         }
+        // tool_id matched neither a registered extruder nor a registered mill (F-7: possible with a
+        // foreign config whose filament vectors have a different length than nozzle_diameter).
+        // The internal tool is NOT switched; emitting a toolchange command for a tool that does
+        // not exist would silently mill/print under the wrong tool object. Refuse loudly instead.
+        // This guard must run regardless of multiple_extruders: with multiple_extruders == false
+        // the benign path below returns "" anyway, while with multiple_extruders == true it would
+        // otherwise emit T<tool_id> for an unregistered tool.
+        BOOST_LOG_TRIVIAL(error) << "GCodeWriter::toolchange: no tool with id " << tool_id
+                                 << " is registered; the tool is NOT switched and no toolchange command is emitted.";
+        return "";
     }
 
     // return the toolchange command
@@ -587,12 +597,8 @@ std::string GCodeWriter::toolchange(uint16_t tool_id)
         gcode << "\n";
         gcode << this->reset_e(true);
     } else {
-        // tool_id matched no registered extruder and no registered mill (F-7: possible with a
-        // foreign config whose filament vectors have a different length than nozzle_diameter).
-        // The internal tool is NOT switched; emitting a toolchange command for a tool that does
-        // not exist would silently mill/print under the wrong tool object. Refuse loudly instead.
-        BOOST_LOG_TRIVIAL(error) << "GCodeWriter::toolchange: no tool with id " << tool_id
-                                 << " is registered; the tool is NOT switched and no toolchange command is emitted.";
+        // single extruder: the tool was found above and m_tool switched; no command is
+        // emitted (this is the benign path for the normal T0 at print start).
     }
     return gcode.str();
 }
