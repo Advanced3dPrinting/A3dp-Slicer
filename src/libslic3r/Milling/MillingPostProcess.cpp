@@ -70,11 +70,21 @@ namespace Slic3r {
                 for (int32_t idx = first_point_idx; idx < poly.points.size(); idx++) {
                     contour.polyline.append(poly.points[idx]);
                 }
-                // The 0..second_point_idx remainder closes the loop around the contour start
-                // (second_point_idx <= first_point_idx is the wrap-around case). The old code
-                // re-appended the WHOLE polygon here first, milling everything a second time.
-                for (int32_t idx = 0; idx < second_point_idx + 1; idx++) {
-                    contour.polyline.append(poly.points[idx]);
+                // Close the path so the whole contour is milled exactly once:
+                //  - second_point_idx > first_point_idx: the forward leg plus the
+                //    0..second_point_idx tail already covers every index.
+                //  - wrap-around (second_point_idx <= first_point_idx): the forward
+                //    leg alone misses second_point_idx+2 .. first_point_idx-1, so
+                //    complete the loop back to the entry point instead. The old code
+                //    re-appended the WHOLE polygon here, milling first..end twice.
+                if (second_point_idx <= first_point_idx) {
+                    for (int32_t idx = 0; idx < first_point_idx + 1; idx++) {
+                        contour.polyline.append(poly.points[idx]);
+                    }
+                } else {
+                    for (int32_t idx = 0; idx < second_point_idx + 1; idx++) {
+                        contour.polyline.append(poly.points[idx]);
+                    }
                 }
                 contour.polyline.append(best_polyline.points[second_point_extract_idx]);
 
