@@ -207,6 +207,8 @@ namespace Slic3r {
             Custom_Code,
             Laser_Start,
             Laser_End,
+            Milling_Start,
+            Milling_End,
             First_Line_M73_Placeholder,
             Last_Line_M73_Placeholder,
             Estimated_Printing_Time_Placeholder,
@@ -592,6 +594,9 @@ namespace Slic3r {
         CachedPosition m_cached_position;
         bool m_wiping;
         bool m_laser = false;
+        // Set between the Milling_Start / Milling_End reserved tags: E-less milling moves must
+        // classify as Extrude for the preview (they carry no E by design), exactly like laser moves.
+        bool m_milling = false;
 
         unsigned int m_line_id;
         unsigned int m_last_line_id;

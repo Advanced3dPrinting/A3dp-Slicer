@@ -66,6 +66,8 @@ const std::vector<std::string> GCodeProcessor::Reserved_Tags = {
     "CUSTOM_GCODE",
     "LASER_START",
     "LASER_END",
+    "MILLING_START",
+    "MILLING_END",
     "_GP_FIRST_LINE_M73_PLACEHOLDER",
     "_GP_LAST_LINE_M73_PLACEHOLDER",
     "_GP_ESTIMATED_PRINTING_TIME_PLACEHOLDER",
@@ -2161,6 +2163,19 @@ void GCodeProcessor::process_tags(const std::string_view comment, bool producers
         return;
     }
 
+    // milling start tag
+    if (boost::starts_with(comment, reserved_tag(ETags::Milling_Start))) {
+        m_milling = true;
+        return;
+    }
+
+    // milling end tag
+    if (boost::starts_with(comment, reserved_tag(ETags::Milling_End))) {
+        m_milling = false;
+        store_move_vertex(EMoveType::Seam);
+        return;
+    }
+
     if (!producers_enabled || m_producer == EProducer::PrusaSlicer || m_producer == EProducer::Slic3r || m_producer == EProducer::SuperSlicer) {
         // height tag
         if (boost::starts_with(comment, reserved_tag(ETags::Height))) {
@@ -2873,7 +2888,7 @@ void GCodeProcessor::process_G1(const std::array<std::optional<double>, 4>& axes
     auto move_type = [this](const AxisCoords& delta_pos) {
         if (m_wiping)
             return EMoveType::Wipe;
-        else if (m_laser)
+        else if (m_laser || m_milling)
             return EMoveType::Extrude;
         else if (delta_pos[E] < 0.0f)
             return (delta_pos[X] != 0.0f || delta_pos[Y] != 0.0f || delta_pos[Z] != 0.0f) ? EMoveType::Travel : EMoveType::Retract;
@@ -3025,7 +3040,9 @@ void GCodeProcessor::process_G1(const std::array<std::optional<double>, 4>& axes
             }
         }
 
-        if (m_laser) {
+        if (m_laser || m_milling) {
+            // Same treatment as laser (see above): the moves carry no real E, so fake a tiny
+            // extrusion volume so the move is kept and rendered as an extrusion of this role.
             m_height = 0.01f;
             m_width = 0.1f;
             delta_pos[E] = 0.01f;
