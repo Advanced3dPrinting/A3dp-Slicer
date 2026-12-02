@@ -1,0 +1,2954 @@
+{
+  "slicer": "/home/rob/benchroot5/bin/bench-slicer5",
+  "n_runs": 33,
+  "exit_vs_export": [
+    {
+      "run": "C1_mill_classic_F1_cube",
+      "exit_code": 0,
+      "timed_out": false,
+      "export_complete": true,
+      "detail": "stats=True M84=True"
+    },
+    {
+      "run": "C1_mill_classic_F2_cyl",
+      "exit_code": 0,
+      "timed_out": false,
+      "export_complete": true,
+      "detail": "stats=True M84=True"
+    },
+    {
+      "run": "C1_mill_classic_F3_tube",
+      "exit_code": 0,
+      "timed_out": false,
+      "export_complete": true,
+      "detail": "stats=True M84=True"
+    },
+    {
+      "run": "C1_mill_classic_F4_thinwall",
+      "exit_code": 0,
+      "timed_out": false,
+      "export_complete": true,
+      "detail": "stats=True M84=True"
+    },
+    {
+      "run": "C1_mill_classic_F4b_narrowhole",
+      "exit_code": 0,
+      "timed_out": false,
+      "export_complete": true,
+      "detail": "stats=True M84=True"
+    },
+    {
+      "run": "C1_mill_classic_F5_L_islands",
+      "exit_code": 0,
+      "timed_out": false,
+      "export_complete": true,
+      "detail": "stats=True M84=True"
+    },
+    {
+      "run": "C1_mill_classic_F6_overhang",
+      "exit_code": 0,
+      "timed_out": false,
+      "export_complete": true,
+      "detail": "stats=True M84=True"
+    },
+    {
+      "run": "C1c_ctrl_classic_F1_cube",
+      "exit_code": 0,
+      "timed_out": false,
+      "export_complete": true,
+      "detail": "stats=True M84=True"
+    },
+    {
+      "run": "C1c_ctrl_classic_F2_cyl",
+      "exit_code": 0,
+      "timed_out": false,
+      "export_complete": true,
+      "detail": "stats=True M84=True"
+    },
+    {
+      "run": "C1c_ctrl_classic_F3_tube",
+      "exit_code": 0,
+      "timed_out": false,
+      "export_complete": true,
+      "detail": "stats=True M84=True"
+    },
+    {
+      "run": "C1c_ctrl_classic_F4_thinwall",
+      "exit_code": 0,
+      "timed_out": false,
+      "export_complete": true,
+      "detail": "stats=True M84=True"
+    },
+    {
+      "run": "C1c_ctrl_classic_F4b_narrowhole",
+      "exit_code": 0,
+      "timed_out": false,
+      "export_complete": true,
+      "detail": "stats=True M84=True"
+    },
+    {
+      "run": "C1c_ctrl_classic_F5_L_islands",
+      "exit_code": 0,
+      "timed_out": false,
+      "export_complete": true,
+      "detail": "stats=True M84=True"
+    },
+    {
+      "run": "C1c_ctrl_classic_F6_overhang",
+      "exit_code": 0,
+      "timed_out": false,
+      "export_complete": true,
+      "detail": "stats=True M84=True"
+    },
+    {
+      "run": "C2_mill_arachne_F1_cube",
+      "exit_code": 0,
+      "timed_out": false,
+      "export_complete": true,
+      "detail": "stats=True M84=True"
+    },
+    {
+      "run": "C2_mill_arachne_F2_cyl",
+      "exit_code": 0,
+      "timed_out": false,
+      "export_complete": true,
+      "detail": "stats=True M84=True"
+    },
+    {
+      "run": "C2_mill_arachne_F3_tube",
+      "exit_code": 0,
+      "timed_out": false,
+      "export_complete": true,
+      "detail": "stats=True M84=True"
+    },
+    {
+      "run": "C2c_ctrl_arachne_F1_cube",
+      "exit_code": 0,
+      "timed_out": false,
+      "export_complete": true,
+      "detail": "stats=True M84=True"
+    },
+    {
+      "run": "C2c_ctrl_arachne_F2_cyl",
+      "exit_code": 0,
+      "timed_out": false,
+      "export_complete": true,
+      "detail": "stats=True M84=True"
+    },
+    {
+      "run": "C2c_ctrl_arachne_F3_tube",
+      "exit_code": 0,
+      "timed_out": false,
+      "export_complete": true,
+      "detail": "stats=True M84=True"
+    },
+    {
+      "run": "C3_mill_multiextr_F1_cube",
+      "exit_code": 0,
+      "timed_out": false,
+      "export_complete": true,
+      "detail": "stats=True M84=True"
+    },
+    {
+      "run": "C3_mill_multiextr_F3_tube",
+      "exit_code": 0,
+      "timed_out": false,
+      "export_complete": true,
+      "detail": "stats=True M84=True"
+    },
+    {
+      "run": "C3c_ctrl_multiextr_F1_cube",
+      "exit_code": 0,
+      "timed_out": false,
+      "export_complete": true,
+      "detail": "stats=True M84=True"
+    },
+    {
+      "run": "C3c_ctrl_multiextr_F3_tube",
+      "exit_code": 0,
+      "timed_out": false,
+      "export_complete": true,
+      "detail": "stats=True M84=True"
+    },
+    {
+      "run": "C4_mill_laser_F3_tube",
+      "exit_code": 0,
+      "timed_out": false,
+      "export_complete": true,
+      "detail": "stats=True M84=True"
+    },
+    {
+      "run": "C4b_mill_laser_F6_overhang",
+      "exit_code": 0,
+      "timed_out": false,
+      "export_complete": true,
+      "detail": "stats=True M84=True"
+    },
+    {
+      "run": "C4c_ctrl_no_laser_F3_tube",
+      "exit_code": 0,
+      "timed_out": false,
+      "export_complete": true,
+      "detail": "stats=True M84=True"
+    },
+    {
+      "run": "C4d_ctrl_no_laser_F6_overhang",
+      "exit_code": 0,
+      "timed_out": false,
+      "export_complete": true,
+      "detail": "stats=True M84=True"
+    },
+    {
+      "run": "D1_zlift5_F1_cube",
+      "exit_code": 0,
+      "timed_out": false,
+      "export_complete": true,
+      "detail": "stats=True M84=True"
+    },
+    {
+      "run": "D2_zoffset1_F1_cube",
+      "exit_code": 0,
+      "timed_out": false,
+      "export_complete": true,
+      "detail": "stats=True M84=True"
+    },
+    {
+      "run": "D3_extrasize200_F1_cube",
+      "exit_code": 0,
+      "timed_out": false,
+      "export_complete": true,
+      "detail": "stats=True M84=True"
+    },
+    {
+      "run": "R1_repeat_C1_F1_cube",
+      "exit_code": 0,
+      "timed_out": false,
+      "export_complete": true,
+      "detail": "stats=True M84=True"
+    },
+    {
+      "run": "H1_labels_twoobj_3mf",
+      "exit_code": 0,
+      "timed_out": false,
+      "export_complete": true,
+      "detail": "stats=True M84=True"
+    }
+  ],
+  "sequence_all_ok": false,
+  "sequence": [
+    {
+      "run": "C1_mill_classic_F1_cube",
+      "blocks": 97,
+      "errors": [],
+      "notes": [
+        "C1_mill_classic_F1_cube block 0 (line 703): travel feeds [1800.0, 7800.0] (expected 7800 = travel_speed 130)",
+        "C1_mill_classic_F1_cube block 0 (line 703): cut_z=0.9 z_moves=[2.9, 0.9, 2.9]",
+        "C1_mill_classic_F1_cube block 1 (line 858): travel feeds [1800.0, 7800.0] (expected 7800 = travel_speed 130)",
+        "C1_mill_classic_F1_cube block 1 (line 858): cut_z=1.1 z_moves=[3.1, 1.1, 3.1]"
+      ],
+      "max_global_retract": 35.375,
+      "retract_depth_histogram": [
+        2.0,
+        2.1,
+        21.4,
+        33.0,
+        35.4
+      ],
+      "toolchange_ids": [
+        0
+      ],
+      "toolchange_count": 1
+    },
+    {
+      "run": "C1_mill_classic_F2_cyl",
+      "blocks": 97,
+      "errors": [],
+      "notes": [
+        "C1_mill_classic_F2_cyl block 0 (line 1308): travel feeds [1800.0, 7800.0] (expected 7800 = travel_speed 130)",
+        "C1_mill_classic_F2_cyl block 0 (line 1308): cut_z=0.9 z_moves=[2.9, 0.9, 2.9]",
+        "C1_mill_classic_F2_cyl block 1 (line 1577): travel feeds [1800.0, 7800.0] (expected 7800 = travel_speed 130)",
+        "C1_mill_classic_F2_cyl block 1 (line 1577): cut_z=1.1 z_moves=[3.1, 1.1, 3.1]"
+      ],
+      "max_global_retract": 26.2778,
+      "retract_depth_histogram": [
+        2.0,
+        2.3,
+        2.6,
+        3.2,
+        26.3
+      ],
+      "toolchange_ids": [
+        0
+      ],
+      "toolchange_count": 1
+    },
+    {
+      "run": "C1_mill_classic_F3_tube",
+      "blocks": 97,
+      "errors": [],
+      "notes": [
+        "C1_mill_classic_F3_tube block 0 (line 2656): travel feeds [1800.0, 7800.0] (expected 7800 = travel_speed 130)",
+        "C1_mill_classic_F3_tube block 0 (line 2656): cut_z=0.9 z_moves=[2.9, 0.9, 2.9, 0.9, 2.9]",
+        "C1_mill_classic_F3_tube block 1 (line 3176): travel feeds [1800.0, 7800.0] (expected 7800 = travel_speed 130)",
+        "C1_mill_classic_F3_tube block 1 (line 3176): cut_z=1.1 z_moves=[3.1, 1.1, 3.1, 1.1, 3.1]"
+      ],
+      "max_global_retract": 10.467,
+      "retract_depth_histogram": [
+        2.0,
+        2.1,
+        2.2,
+        2.3,
+        10.5
+      ],
+      "toolchange_ids": [
+        0
+      ],
+      "toolchange_count": 1
+    },
+    {
+      "run": "C1_mill_classic_F4_thinwall",
+      "blocks": 97,
+      "errors": [],
+      "notes": [
+        "C1_mill_classic_F4_thinwall block 0 (line 1275): travel feeds [1800.0, 7800.0] (expected 7800 = travel_speed 130)",
+        "C1_mill_classic_F4_thinwall block 0 (line 1275): cut_z=0.9 z_moves=[2.9, 0.9, 2.9, 0.9, 2.9]",
+        "C1_mill_classic_F4_thinwall block 1 (line 1818): travel feeds [1800.0, 7800.0] (expected 7800 = travel_speed 130)",
+        "C1_mill_classic_F4_thinwall block 1 (line 1818): cut_z=1.1 z_moves=[3.1, 1.1, 3.1, 1.1, 3.1]"
+      ],
+      "max_global_retract": 23.6158,
+      "retract_depth_histogram": [
+        2.0,
+        6.9,
+        23.6
+      ],
+      "toolchange_ids": [
+        0
+      ],
+      "toolchange_count": 1
+    },
+    {
+      "run": "C1_mill_classic_F4b_narrowhole",
+      "blocks": 97,
+      "errors": [],
+      "notes": [
+        "C1_mill_classic_F4b_narrowhole block 0 (line 1233): travel feeds [1800.0, 7800.0] (expected 7800 = travel_speed 130)",
+        "C1_mill_classic_F4b_narrowhole block 0 (line 1233): cut_z=0.9 z_moves=[2.9, 0.9, 2.9]",
+        "C1_mill_classic_F4b_narrowhole block 1 (line 1449): travel feeds [1800.0, 7800.0] (expected 7800 = travel_speed 130)",
+        "C1_mill_classic_F4b_narrowhole block 1 (line 1449): cut_z=1.1 z_moves=[3.1, 1.1, 3.1]"
+      ],
+      "max_global_retract": 37.1223,
+      "retract_depth_histogram": [
+        2.0,
+        2.6,
+        11.3,
+        34.9,
+        37.1
+      ],
+      "toolchange_ids": [
+        0
+      ],
+      "toolchange_count": 1
+    },
+    {
+      "run": "C1_mill_classic_F5_L_islands",
+      "blocks": 97,
+      "errors": [],
+      "notes": [
+        "C1_mill_classic_F5_L_islands block 0 (line 1356): travel feeds [1800.0, 7800.0] (expected 7800 = travel_speed 130)",
+        "C1_mill_classic_F5_L_islands block 0 (line 1356): cut_z=0.9 z_moves=[2.9, 0.9, 2.9, 0.9, 2.9]",
+        "C1_mill_classic_F5_L_islands block 1 (line 1659): travel feeds [1800.0, 7800.0] (expected 7800 = travel_speed 130)",
+        "C1_mill_classic_F5_L_islands block 1 (line 1659): cut_z=1.1 z_moves=[3.1, 1.1, 3.1, 1.1, 3.1]"
+      ],
+      "max_global_retract": 10.3727,
+      "retract_depth_histogram": [
+        2.0,
+        2.4,
+        5.8,
+        9.2,
+        10.4
+      ],
+      "toolchange_ids": [
+        0
+      ],
+      "toolchange_count": 1
+    },
+    {
+      "run": "C1_mill_classic_F6_overhang",
+      "blocks": 122,
+      "errors": [],
+      "notes": [
+        "C1_mill_classic_F6_overhang block 0 (line 923): travel feeds [1800.0, 7800.0] (expected 7800 = travel_speed 130)",
+        "C1_mill_classic_F6_overhang block 0 (line 923): cut_z=0.9 z_moves=[2.9, 0.9, 2.9]",
+        "C1_mill_classic_F6_overhang block 1 (line 1104): travel feeds [1800.0, 7800.0] (expected 7800 = travel_speed 130)",
+        "C1_mill_classic_F6_overhang block 1 (line 1104): cut_z=1.1 z_moves=[3.1, 1.1, 3.1]"
+      ],
+      "max_global_retract": 57.9612,
+      "retract_depth_histogram": [
+        0.1,
+        2.0,
+        2.1,
+        2.2,
+        2.8,
+        2.9,
+        3.0,
+        3.3,
+        3.4,
+        5.9,
+        7.9,
+        22.8,
+        58.0
+      ],
+      "toolchange_ids": [
+        0
+      ],
+      "toolchange_count": 1
+    },
+    {
+      "run": "C1c_ctrl_classic_F1_cube",
+      "blocks": 0,
+      "errors": [],
+      "notes": [],
+      "max_global_retract": 2.0,
+      "retract_depth_histogram": [
+        2.0
+      ],
+      "toolchange_ids": [],
+      "toolchange_count": 0
+    },
+    {
+      "run": "C1c_ctrl_classic_F2_cyl",
+      "blocks": 0,
+      "errors": [],
+      "notes": [],
+      "max_global_retract": 2.0,
+      "retract_depth_histogram": [
+        2.0
+      ],
+      "toolchange_ids": [],
+      "toolchange_count": 0
+    },
+    {
+      "run": "C1c_ctrl_classic_F3_tube",
+      "blocks": 0,
+      "errors": [],
+      "notes": [],
+      "max_global_retract": 2.0,
+      "retract_depth_histogram": [
+        2.0
+      ],
+      "toolchange_ids": [],
+      "toolchange_count": 0
+    },
+    {
+      "run": "C1c_ctrl_classic_F4_thinwall",
+      "blocks": 0,
+      "errors": [],
+      "notes": [],
+      "max_global_retract": 2.0,
+      "retract_depth_histogram": [
+        2.0
+      ],
+      "toolchange_ids": [],
+      "toolchange_count": 0
+    },
+    {
+      "run": "C1c_ctrl_classic_F4b_narrowhole",
+      "blocks": 0,
+      "errors": [],
+      "notes": [],
+      "max_global_retract": 2.0,
+      "retract_depth_histogram": [
+        2.0
+      ],
+      "toolchange_ids": [],
+      "toolchange_count": 0
+    },
+    {
+      "run": "C1c_ctrl_classic_F5_L_islands",
+      "blocks": 0,
+      "errors": [],
+      "notes": [],
+      "max_global_retract": 2.0,
+      "retract_depth_histogram": [
+        2.0
+      ],
+      "toolchange_ids": [],
+      "toolchange_count": 0
+    },
+    {
+      "run": "C1c_ctrl_classic_F6_overhang",
+      "blocks": 0,
+      "errors": [],
+      "notes": [],
+      "max_global_retract": 2.0,
+      "retract_depth_histogram": [
+        2.0
+      ],
+      "toolchange_ids": [],
+      "toolchange_count": 0
+    },
+    {
+      "run": "C2_mill_arachne_F1_cube",
+      "blocks": 97,
+      "errors": [],
+      "notes": [
+        "C2_mill_arachne_F1_cube block 0 (line 706): travel feeds [1800.0, 7800.0] (expected 7800 = travel_speed 130)",
+        "C2_mill_arachne_F1_cube block 0 (line 706): cut_z=0.9 z_moves=[2.9, 0.9, 2.9]",
+        "C2_mill_arachne_F1_cube block 1 (line 864): travel feeds [1800.0, 7800.0] (expected 7800 = travel_speed 130)",
+        "C2_mill_arachne_F1_cube block 1 (line 864): cut_z=1.1 z_moves=[3.1, 1.1, 3.1]"
+      ],
+      "max_global_retract": 35.375,
+      "retract_depth_histogram": [
+        2.0,
+        2.1,
+        21.4,
+        33.0,
+        35.4
+      ],
+      "toolchange_ids": [
+        0
+      ],
+      "toolchange_count": 1
+    },
+    {
+      "run": "C2_mill_arachne_F2_cyl",
+      "blocks": 97,
+      "errors": [],
+      "notes": [
+        "C2_mill_arachne_F2_cyl block 0 (line 1308): travel feeds [1800.0, 7800.0] (expected 7800 = travel_speed 130)",
+        "C2_mill_arachne_F2_cyl block 0 (line 1308): cut_z=0.9 z_moves=[2.9, 0.9, 2.9]",
+        "C2_mill_arachne_F2_cyl block 1 (line 1577): travel feeds [1800.0, 7800.0] (expected 7800 = travel_speed 130)",
+        "C2_mill_arachne_F2_cyl block 1 (line 1577): cut_z=1.1 z_moves=[3.1, 1.1, 3.1]"
+      ],
+      "max_global_retract": 26.2778,
+      "retract_depth_histogram": [
+        2.0,
+        2.3,
+        2.6,
+        6.5,
+        26.3
+      ],
+      "toolchange_ids": [
+        0
+      ],
+      "toolchange_count": 1
+    },
+    {
+      "run": "C2_mill_arachne_F3_tube",
+      "blocks": 97,
+      "errors": [],
+      "notes": [
+        "C2_mill_arachne_F3_tube block 0 (line 2419): travel feeds [1800.0, 7800.0] (expected 7800 = travel_speed 130)",
+        "C2_mill_arachne_F3_tube block 0 (line 2419): cut_z=0.9 z_moves=[2.9, 0.9, 2.9, 0.9, 2.9]",
+        "C2_mill_arachne_F3_tube block 1 (line 2879): travel feeds [1800.0, 7800.0] (expected 7800 = travel_speed 130)",
+        "C2_mill_arachne_F3_tube block 1 (line 2879): cut_z=1.1 z_moves=[3.1, 1.1, 3.1, 1.1, 3.1]"
+      ],
+      "max_global_retract": 10.4912,
+      "retract_depth_histogram": [
+        2.0,
+        2.1,
+        4.7,
+        10.5
+      ],
+      "toolchange_ids": [
+        0
+      ],
+      "toolchange_count": 1
+    },
+    {
+      "run": "C2c_ctrl_arachne_F1_cube",
+      "blocks": 0,
+      "errors": [],
+      "notes": [],
+      "max_global_retract": 2.0,
+      "retract_depth_histogram": [
+        2.0
+      ],
+      "toolchange_ids": [],
+      "toolchange_count": 0
+    },
+    {
+      "run": "C2c_ctrl_arachne_F2_cyl",
+      "blocks": 0,
+      "errors": [],
+      "notes": [],
+      "max_global_retract": 2.0,
+      "retract_depth_histogram": [
+        2.0
+      ],
+      "toolchange_ids": [],
+      "toolchange_count": 0
+    },
+    {
+      "run": "C2c_ctrl_arachne_F3_tube",
+      "blocks": 0,
+      "errors": [],
+      "notes": [],
+      "max_global_retract": 2.0,
+      "retract_depth_histogram": [
+        2.0
+      ],
+      "toolchange_ids": [],
+      "toolchange_count": 0
+    },
+    {
+      "run": "C3_mill_multiextr_F1_cube",
+      "blocks": 97,
+      "errors": [],
+      "notes": [
+        "C3_mill_multiextr_F1_cube block 0 (line 755): travel feeds [1800.0, 7800.0] (expected 7800 = travel_speed 130)",
+        "C3_mill_multiextr_F1_cube block 0 (line 755): cut_z=0.9 z_moves=[2.9]",
+        "C3_mill_multiextr_F1_cube block 1 (line 922): travel feeds [1800.0, 7800.0] (expected 7800 = travel_speed 130)",
+        "C3_mill_multiextr_F1_cube block 1 (line 922): cut_z=1.1 z_moves=[3.1]"
+      ],
+      "max_global_retract": 10.0,
+      "retract_depth_histogram": [
+        2.0,
+        10.0
+      ],
+      "toolchange_ids": [
+        0,
+        1
+      ],
+      "toolchange_count": 101
+    },
+    {
+      "run": "C3_mill_multiextr_F3_tube",
+      "blocks": 97,
+      "errors": [
+        "C3_mill_multiextr_F3_tube block 0 (line 2736): cut feedrates [1800.0, 7800.0] != expected 1800.0",
+        "C3_mill_multiextr_F3_tube block 0 (line 2736): 2 in-block retracts but 1 G92 events (expected 1:1, G92 E0 first)",
+        "C3_mill_multiextr_F3_tube block 1 (line 3268): cut feedrates [1800.0, 7800.0] != expected 1800.0",
+        "C3_mill_multiextr_F3_tube block 1 (line 3268): 2 in-block retracts but 1 G92 events (expected 1:1, G92 E0 first)",
+        "C3_mill_multiextr_F3_tube block 2 (line 3799): cut feedrates [1800.0, 7800.0] != expected 1800.0",
+        "C3_mill_multiextr_F3_tube block 2 (line 3799): 2 in-block retracts but 1 G92 events (expected 1:1, G92 E0 first)",
+        "C3_mill_multiextr_F3_tube block 3 (line 4331): cut feedrates [1800.0, 7800.0] != expected 1800.0",
+        "C3_mill_multiextr_F3_tube block 3 (line 4331): 2 in-block retracts but 1 G92 events (expected 1:1, G92 E0 first)",
+        "C3_mill_multiextr_F3_tube block 4 (line 4862): cut feedrates [1800.0, 7800.0] != expected 1800.0",
+        "C3_mill_multiextr_F3_tube block 4 (line 4862): 2 in-block retracts but 1 G92 events (expected 1:1, G92 E0 first)",
+        "C3_mill_multiextr_F3_tube block 5 (line 5394): cut feedrates [1800.0, 7800.0] != expected 1800.0",
+        "C3_mill_multiextr_F3_tube block 5 (line 5394): 2 in-block retracts but 1 G92 events (expected 1:1, G92 E0 first)",
+        "C3_mill_multiextr_F3_tube block 6 (line 5925): cut feedrates [1800.0, 7800.0] != expected 1800.0",
+        "C3_mill_multiextr_F3_tube block 6 (line 5925): 2 in-block retracts but 1 G92 events (expected 1:1, G92 E0 first)",
+        "C3_mill_multiextr_F3_tube block 7 (line 6457): cut feedrates [1800.0, 7800.0] != expected 1800.0",
+        "C3_mill_multiextr_F3_tube block 7 (line 6457): 2 in-block retracts but 1 G92 events (expected 1:1, G92 E0 first)",
+        "C3_mill_multiextr_F3_tube block 8 (line 6988): cut feedrates [1800.0, 7800.0] != expected 1800.0",
+        "C3_mill_multiextr_F3_tube block 8 (line 6988): 2 in-block retracts but 1 G92 events (expected 1:1, G92 E0 first)",
+        "C3_mill_multiextr_F3_tube block 9 (line 7520): cut feedrates [1800.0, 7800.0] != expected 1800.0",
+        "C3_mill_multiextr_F3_tube block 9 (line 7520): 2 in-block retracts but 1 G92 events (expected 1:1, G92 E0 first)",
+        "C3_mill_multiextr_F3_tube block 10 (line 8051): cut feedrates [1800.0, 7800.0] != expected 1800.0",
+        "C3_mill_multiextr_F3_tube block 10 (line 8051): 2 in-block retracts but 1 G92 events (expected 1:1, G92 E0 first)",
+        "C3_mill_multiextr_F3_tube block 11 (line 8583): cut feedrates [1800.0, 7800.0] != expected 1800.0",
+        "C3_mill_multiextr_F3_tube block 11 (line 8583): 2 in-block retracts but 1 G92 events (expected 1:1, G92 E0 first)",
+        "C3_mill_multiextr_F3_tube block 12 (line 9114): cut feedrates [1800.0, 7800.0] != expected 1800.0",
+        "C3_mill_multiextr_F3_tube block 12 (line 9114): 2 in-block retracts but 1 G92 events (expected 1:1, G92 E0 first)",
+        "C3_mill_multiextr_F3_tube block 13 (line 9646): cut feedrates [1800.0, 7800.0] != expected 1800.0",
+        "C3_mill_multiextr_F3_tube block 13 (line 9646): 2 in-block retracts but 1 G92 events (expected 1:1, G92 E0 first)",
+        "C3_mill_multiextr_F3_tube block 14 (line 10177): cut feedrates [1800.0, 7800.0] != expected 1800.0",
+        "C3_mill_multiextr_F3_tube block 14 (line 10177): 2 in-block retracts but 1 G92 events (expected 1:1, G92 E0 first)",
+        "C3_mill_multiextr_F3_tube block 15 (line 10709): cut feedrates [1800.0, 7800.0] != expected 1800.0",
+        "C3_mill_multiextr_F3_tube block 15 (line 10709): 2 in-block retracts but 1 G92 events (expected 1:1, G92 E0 first)",
+        "C3_mill_multiextr_F3_tube block 16 (line 11240): cut feedrates [1800.0, 7800.0] != expected 1800.0",
+        "C3_mill_multiextr_F3_tube block 16 (line 11240): 2 in-block retracts but 1 G92 events (expected 1:1, G92 E0 first)",
+        "C3_mill_multiextr_F3_tube block 17 (line 11772): cut feedrates [1800.0, 7800.0] != expected 1800.0",
+        "C3_mill_multiextr_F3_tube block 17 (line 11772): 2 in-block retracts but 1 G92 events (expected 1:1, G92 E0 first)",
+        "C3_mill_multiextr_F3_tube block 18 (line 12303): cut feedrates [1800.0, 7800.0] != expected 1800.0",
+        "C3_mill_multiextr_F3_tube block 18 (line 12303): 2 in-block retracts but 1 G92 events (expected 1:1, G92 E0 first)",
+        "C3_mill_multiextr_F3_tube block 19 (line 12835): cut feedrates [1800.0, 7800.0] != expected 1800.0",
+        "C3_mill_multiextr_F3_tube block 19 (line 12835): 2 in-block retracts but 1 G92 events (expected 1:1, G92 E0 first)",
+        "C3_mill_multiextr_F3_tube block 20 (line 13366): cut feedrates [1800.0, 7800.0] != expected 1800.0",
+        "C3_mill_multiextr_F3_tube block 20 (line 13366): 2 in-block retracts but 1 G92 events (expected 1:1, G92 E0 first)",
+        "C3_mill_multiextr_F3_tube block 21 (line 13898): cut feedrates [1800.0, 7800.0] != expected 1800.0",
+        "C3_mill_multiextr_F3_tube block 21 (line 13898): 2 in-block retracts but 1 G92 events (expected 1:1, G92 E0 first)",
+        "C3_mill_multiextr_F3_tube block 22 (line 14429): cut feedrates [1800.0, 7800.0] != expected 1800.0",
+        "C3_mill_multiextr_F3_tube block 22 (line 14429): 2 in-block retracts but 1 G92 events (expected 1:1, G92 E0 first)",
+        "C3_mill_multiextr_F3_tube block 23 (line 14962): cut feedrates [1800.0, 7800.0] != expected 1800.0",
+        "C3_mill_multiextr_F3_tube block 23 (line 14962): 2 in-block retracts but 1 G92 events (expected 1:1, G92 E0 first)",
+        "C3_mill_multiextr_F3_tube block 24 (line 15493): cut feedrates [1800.0, 7800.0] != expected 1800.0",
+        "C3_mill_multiextr_F3_tube block 24 (line 15493): 2 in-block retracts but 1 G92 events (expected 1:1, G92 E0 first)",
+        "C3_mill_multiextr_F3_tube block 25 (line 16025): cut feedrates [1800.0, 7800.0] != expected 1800.0",
+        "C3_mill_multiextr_F3_tube block 25 (line 16025): 2 in-block retracts but 1 G92 events (expected 1:1, G92 E0 first)",
+        "C3_mill_multiextr_F3_tube block 26 (line 16557): cut feedrates [1800.0, 7800.0] != expected 1800.0",
+        "C3_mill_multiextr_F3_tube block 26 (line 16557): 2 in-block retracts but 1 G92 events (expected 1:1, G92 E0 first)",
+        "C3_mill_multiextr_F3_tube block 27 (line 17089): cut feedrates [1800.0, 7800.0] != expected 1800.0",
+        "C3_mill_multiextr_F3_tube block 27 (line 17089): 2 in-block retracts but 1 G92 events (expected 1:1, G92 E0 first)",
+        "C3_mill_multiextr_F3_tube block 28 (line 17621): cut feedrates [1800.0, 7800.0] != expected 1800.0",
+        "C3_mill_multiextr_F3_tube block 28 (line 17621): 2 in-block retracts but 1 G92 events (expected 1:1, G92 E0 first)",
+        "C3_mill_multiextr_F3_tube block 29 (line 18153): cut feedrates [1800.0, 7800.0] != expected 1800.0",
+        "C3_mill_multiextr_F3_tube block 29 (line 18153): 2 in-block retracts but 1 G92 events (expected 1:1, G92 E0 first)",
+        "C3_mill_multiextr_F3_tube block 30 (line 18684): cut feedrates [1800.0, 7800.0] != expected 1800.0",
+        "C3_mill_multiextr_F3_tube block 30 (line 18684): 2 in-block retracts but 1 G92 events (expected 1:1, G92 E0 first)",
+        "C3_mill_multiextr_F3_tube block 31 (line 19216): cut feedrates [1800.0, 7800.0] != expected 1800.0",
+        "C3_mill_multiextr_F3_tube block 31 (line 19216): 2 in-block retracts but 1 G92 events (expected 1:1, G92 E0 first)",
+        "C3_mill_multiextr_F3_tube block 32 (line 19747): cut feedrates [1800.0, 7800.0] != expected 1800.0",
+        "C3_mill_multiextr_F3_tube block 32 (line 19747): 2 in-block retracts but 1 G92 events (expected 1:1, G92 E0 first)",
+        "C3_mill_multiextr_F3_tube block 33 (line 20279): cut feedrates [1800.0, 7800.0] != expected 1800.0",
+        "C3_mill_multiextr_F3_tube block 33 (line 20279): 2 in-block retracts but 1 G92 events (expected 1:1, G92 E0 first)",
+        "C3_mill_multiextr_F3_tube block 34 (line 20810): cut feedrates [1800.0, 7800.0] != expected 1800.0",
+        "C3_mill_multiextr_F3_tube block 34 (line 20810): 2 in-block retracts but 1 G92 events (expected 1:1, G92 E0 first)",
+        "C3_mill_multiextr_F3_tube block 35 (line 21342): cut feedrates [1800.0, 7800.0] != expected 1800.0",
+        "C3_mill_multiextr_F3_tube block 35 (line 21342): 2 in-block retracts but 1 G92 events (expected 1:1, G92 E0 first)",
+        "C3_mill_multiextr_F3_tube block 36 (line 21873): cut feedrates [1800.0, 7800.0] != expected 1800.0",
+        "C3_mill_multiextr_F3_tube block 36 (line 21873): 2 in-block retracts but 1 G92 events (expected 1:1, G92 E0 first)",
+        "C3_mill_multiextr_F3_tube block 37 (line 22405): cut feedrates [1800.0, 7800.0] != expected 1800.0",
+        "C3_mill_multiextr_F3_tube block 37 (line 22405): 2 in-block retracts but 1 G92 events (expected 1:1, G92 E0 first)",
+        "C3_mill_multiextr_F3_tube block 38 (line 22936): cut feedrates [1800.0, 7800.0] != expected 1800.0",
+        "C3_mill_multiextr_F3_tube block 38 (line 22936): 2 in-block retracts but 1 G92 events (expected 1:1, G92 E0 first)",
+        "C3_mill_multiextr_F3_tube block 39 (line 23468): cut feedrates [1800.0, 7800.0] != expected 1800.0",
+        "C3_mill_multiextr_F3_tube block 39 (line 23468): 2 in-block retracts but 1 G92 events (expected 1:1, G92 E0 first)",
+        "C3_mill_multiextr_F3_tube block 40 (line 23999): cut feedrates [1800.0, 7800.0] != expected 1800.0",
+        "C3_mill_multiextr_F3_tube block 40 (line 23999): 2 in-block retracts but 1 G92 events (expected 1:1, G92 E0 first)",
+        "C3_mill_multiextr_F3_tube block 41 (line 24531): cut feedrates [1800.0, 7800.0] != expected 1800.0",
+        "C3_mill_multiextr_F3_tube block 41 (line 24531): 2 in-block retracts but 1 G92 events (expected 1:1, G92 E0 first)",
+        "C3_mill_multiextr_F3_tube block 42 (line 25062): cut feedrates [1800.0, 7800.0] != expected 1800.0",
+        "C3_mill_multiextr_F3_tube block 42 (line 25062): 2 in-block retracts but 1 G92 events (expected 1:1, G92 E0 first)",
+        "C3_mill_multiextr_F3_tube block 43 (line 25594): cut feedrates [1800.0, 7800.0] != expected 1800.0",
+        "C3_mill_multiextr_F3_tube block 43 (line 25594): 2 in-block retracts but 1 G92 events (expected 1:1, G92 E0 first)",
+        "C3_mill_multiextr_F3_tube block 44 (line 26125): cut feedrates [1800.0, 7800.0] != expected 1800.0",
+        "C3_mill_multiextr_F3_tube block 44 (line 26125): 2 in-block retracts but 1 G92 events (expected 1:1, G92 E0 first)",
+        "C3_mill_multiextr_F3_tube block 45 (line 26657): cut feedrates [1800.0, 7800.0] != expected 1800.0",
+        "C3_mill_multiextr_F3_tube block 45 (line 26657): 2 in-block retracts but 1 G92 events (expected 1:1, G92 E0 first)",
+        "C3_mill_multiextr_F3_tube block 46 (line 27188): cut feedrates [1800.0, 7800.0] != expected 1800.0",
+        "C3_mill_multiextr_F3_tube block 46 (line 27188): 2 in-block retracts but 1 G92 events (expected 1:1, G92 E0 first)",
+        "C3_mill_multiextr_F3_tube block 47 (line 27720): cut feedrates [1800.0, 7800.0] != expected 1800.0",
+        "C3_mill_multiextr_F3_tube block 47 (line 27720): 2 in-block retracts but 1 G92 events (expected 1:1, G92 E0 first)",
+        "C3_mill_multiextr_F3_tube block 48 (line 28251): cut feedrates [1800.0, 7800.0] != expected 1800.0",
+        "C3_mill_multiextr_F3_tube block 48 (line 28251): 2 in-block retracts but 1 G92 events (expected 1:1, G92 E0 first)",
+        "C3_mill_multiextr_F3_tube block 49 (line 28783): cut feedrates [1800.0, 7800.0] != expected 1800.0",
+        "C3_mill_multiextr_F3_tube block 49 (line 28783): 2 in-block retracts but 1 G92 events (expected 1:1, G92 E0 first)",
+        "C3_mill_multiextr_F3_tube block 50 (line 29314): cut feedrates [1800.0, 7800.0] != expected 1800.0",
+        "C3_mill_multiextr_F3_tube block 50 (line 29314): 2 in-block retracts but 1 G92 events (expected 1:1, G92 E0 first)",
+        "C3_mill_multiextr_F3_tube block 51 (line 29846): cut feedrates [1800.0, 7800.0] != expected 1800.0",
+        "C3_mill_multiextr_F3_tube block 51 (line 29846): 2 in-block retracts but 1 G92 events (expected 1:1, G92 E0 first)",
+        "C3_mill_multiextr_F3_tube block 52 (line 30377): cut feedrates [1800.0, 7800.0] != expected 1800.0",
+        "C3_mill_multiextr_F3_tube block 52 (line 30377): 2 in-block retracts but 1 G92 events (expected 1:1, G92 E0 first)",
+        "C3_mill_multiextr_F3_tube block 53 (line 30909): cut feedrates [1800.0, 7800.0] != expected 1800.0",
+        "C3_mill_multiextr_F3_tube block 53 (line 30909): 2 in-block retracts but 1 G92 events (expected 1:1, G92 E0 first)",
+        "C3_mill_multiextr_F3_tube block 54 (line 31440): cut feedrates [1800.0, 7800.0] != expected 1800.0",
+        "C3_mill_multiextr_F3_tube block 54 (line 31440): 2 in-block retracts but 1 G92 events (expected 1:1, G92 E0 first)",
+        "C3_mill_multiextr_F3_tube block 55 (line 31972): cut feedrates [1800.0, 7800.0] != expected 1800.0",
+        "C3_mill_multiextr_F3_tube block 55 (line 31972): 2 in-block retracts but 1 G92 events (expected 1:1, G92 E0 first)",
+        "C3_mill_multiextr_F3_tube block 56 (line 32503): cut feedrates [1800.0, 7800.0] != expected 1800.0",
+        "C3_mill_multiextr_F3_tube block 56 (line 32503): 2 in-block retracts but 1 G92 events (expected 1:1, G92 E0 first)",
+        "C3_mill_multiextr_F3_tube block 57 (line 33035): cut feedrates [1800.0, 7800.0] != expected 1800.0",
+        "C3_mill_multiextr_F3_tube block 57 (line 33035): 2 in-block retracts but 1 G92 events (expected 1:1, G92 E0 first)",
+        "C3_mill_multiextr_F3_tube block 58 (line 33566): cut feedrates [1800.0, 7800.0] != expected 1800.0",
+        "C3_mill_multiextr_F3_tube block 58 (line 33566): 2 in-block retracts but 1 G92 events (expected 1:1, G92 E0 first)",
+        "C3_mill_multiextr_F3_tube block 59 (line 34098): cut feedrates [1800.0, 7800.0] != expected 1800.0",
+        "C3_mill_multiextr_F3_tube block 59 (line 34098): 2 in-block retracts but 1 G92 events (expected 1:1, G92 E0 first)",
+        "C3_mill_multiextr_F3_tube block 60 (line 34629): cut feedrates [1800.0, 7800.0] != expected 1800.0",
+        "C3_mill_multiextr_F3_tube block 60 (line 34629): 2 in-block retracts but 1 G92 events (expected 1:1, G92 E0 first)",
+        "C3_mill_multiextr_F3_tube block 61 (line 35161): cut feedrates [1800.0, 7800.0] != expected 1800.0",
+        "C3_mill_multiextr_F3_tube block 61 (line 35161): 2 in-block retracts but 1 G92 events (expected 1:1, G92 E0 first)",
+        "C3_mill_multiextr_F3_tube block 62 (line 35692): cut feedrates [1800.0, 7800.0] != expected 1800.0",
+        "C3_mill_multiextr_F3_tube block 62 (line 35692): 2 in-block retracts but 1 G92 events (expected 1:1, G92 E0 first)",
+        "C3_mill_multiextr_F3_tube block 63 (line 36224): cut feedrates [1800.0, 7800.0] != expected 1800.0",
+        "C3_mill_multiextr_F3_tube block 63 (line 36224): 2 in-block retracts but 1 G92 events (expected 1:1, G92 E0 first)",
+        "C3_mill_multiextr_F3_tube block 64 (line 36755): cut feedrates [1800.0, 7800.0] != expected 1800.0",
+        "C3_mill_multiextr_F3_tube block 64 (line 36755): 2 in-block retracts but 1 G92 events (expected 1:1, G92 E0 first)",
+        "C3_mill_multiextr_F3_tube block 65 (line 37287): cut feedrates [1800.0, 7800.0] != expected 1800.0",
+        "C3_mill_multiextr_F3_tube block 65 (line 37287): 2 in-block retracts but 1 G92 events (expected 1:1, G92 E0 first)",
+        "C3_mill_multiextr_F3_tube block 66 (line 37818): cut feedrates [1800.0, 7800.0] != expected 1800.0",
+        "C3_mill_multiextr_F3_tube block 66 (line 37818): 2 in-block retracts but 1 G92 events (expected 1:1, G92 E0 first)",
+        "C3_mill_multiextr_F3_tube block 67 (line 38350): cut feedrates [1800.0, 7800.0] != expected 1800.0",
+        "C3_mill_multiextr_F3_tube block 67 (line 38350): 2 in-block retracts but 1 G92 events (expected 1:1, G92 E0 first)",
+        "C3_mill_multiextr_F3_tube block 68 (line 38881): cut feedrates [1800.0, 7800.0] != expected 1800.0",
+        "C3_mill_multiextr_F3_tube block 68 (line 38881): 2 in-block retracts but 1 G92 events (expected 1:1, G92 E0 first)",
+        "C3_mill_multiextr_F3_tube block 69 (line 39413): cut feedrates [1800.0, 7800.0] != expected 1800.0",
+        "C3_mill_multiextr_F3_tube block 69 (line 39413): 2 in-block retracts but 1 G92 events (expected 1:1, G92 E0 first)",
+        "C3_mill_multiextr_F3_tube block 70 (line 39944): cut feedrates [1800.0, 7800.0] != expected 1800.0",
+        "C3_mill_multiextr_F3_tube block 70 (line 39944): 2 in-block retracts but 1 G92 events (expected 1:1, G92 E0 first)",
+        "C3_mill_multiextr_F3_tube block 71 (line 40476): cut feedrates [1800.0, 7800.0] != expected 1800.0",
+        "C3_mill_multiextr_F3_tube block 71 (line 40476): 2 in-block retracts but 1 G92 events (expected 1:1, G92 E0 first)",
+        "C3_mill_multiextr_F3_tube block 72 (line 41007): cut feedrates [1800.0, 7800.0] != expected 1800.0",
+        "C3_mill_multiextr_F3_tube block 72 (line 41007): 2 in-block retracts but 1 G92 events (expected 1:1, G92 E0 first)",
+        "C3_mill_multiextr_F3_tube block 73 (line 41539): cut feedrates [1800.0, 7800.0] != expected 1800.0",
+        "C3_mill_multiextr_F3_tube block 73 (line 41539): 2 in-block retracts but 1 G92 events (expected 1:1, G92 E0 first)",
+        "C3_mill_multiextr_F3_tube block 74 (line 42070): cut feedrates [1800.0, 7800.0] != expected 1800.0",
+        "C3_mill_multiextr_F3_tube block 74 (line 42070): 2 in-block retracts but 1 G92 events (expected 1:1, G92 E0 first)",
+        "C3_mill_multiextr_F3_tube block 75 (line 42602): cut feedrates [1800.0, 7800.0] != expected 1800.0",
+        "C3_mill_multiextr_F3_tube block 75 (line 42602): 2 in-block retracts but 1 G92 events (expected 1:1, G92 E0 first)",
+        "C3_mill_multiextr_F3_tube block 76 (line 43133): cut feedrates [1800.0, 7800.0] != expected 1800.0",
+        "C3_mill_multiextr_F3_tube block 76 (line 43133): 2 in-block retracts but 1 G92 events (expected 1:1, G92 E0 first)",
+        "C3_mill_multiextr_F3_tube block 77 (line 43665): cut feedrates [1800.0, 7800.0] != expected 1800.0",
+        "C3_mill_multiextr_F3_tube block 77 (line 43665): 2 in-block retracts but 1 G92 events (expected 1:1, G92 E0 first)",
+        "C3_mill_multiextr_F3_tube block 78 (line 44196): cut feedrates [1800.0, 7800.0] != expected 1800.0",
+        "C3_mill_multiextr_F3_tube block 78 (line 44196): 2 in-block retracts but 1 G92 events (expected 1:1, G92 E0 first)",
+        "C3_mill_multiextr_F3_tube block 79 (line 44728): cut feedrates [1800.0, 7800.0] != expected 1800.0",
+        "C3_mill_multiextr_F3_tube block 79 (line 44728): 2 in-block retracts but 1 G92 events (expected 1:1, G92 E0 first)",
+        "C3_mill_multiextr_F3_tube block 80 (line 45260): cut feedrates [1800.0, 7800.0] != expected 1800.0",
+        "C3_mill_multiextr_F3_tube block 80 (line 45260): 2 in-block retracts but 1 G92 events (expected 1:1, G92 E0 first)",
+        "C3_mill_multiextr_F3_tube block 81 (line 45792): cut feedrates [1800.0, 7800.0] != expected 1800.0",
+        "C3_mill_multiextr_F3_tube block 81 (line 45792): 2 in-block retracts but 1 G92 events (expected 1:1, G92 E0 first)",
+        "C3_mill_multiextr_F3_tube block 82 (line 46323): cut feedrates [1800.0, 7800.0] != expected 1800.0",
+        "C3_mill_multiextr_F3_tube block 82 (line 46323): 2 in-block retracts but 1 G92 events (expected 1:1, G92 E0 first)",
+        "C3_mill_multiextr_F3_tube block 83 (line 46855): cut feedrates [1800.0, 7800.0] != expected 1800.0",
+        "C3_mill_multiextr_F3_tube block 83 (line 46855): 2 in-block retracts but 1 G92 events (expected 1:1, G92 E0 first)",
+        "C3_mill_multiextr_F3_tube block 84 (line 47386): cut feedrates [1800.0, 7800.0] != expected 1800.0",
+        "C3_mill_multiextr_F3_tube block 84 (line 47386): 2 in-block retracts but 1 G92 events (expected 1:1, G92 E0 first)",
+        "C3_mill_multiextr_F3_tube block 85 (line 47918): cut feedrates [1800.0, 7800.0] != expected 1800.0",
+        "C3_mill_multiextr_F3_tube block 85 (line 47918): 2 in-block retracts but 1 G92 events (expected 1:1, G92 E0 first)",
+        "C3_mill_multiextr_F3_tube block 86 (line 48449): cut feedrates [1800.0, 7800.0] != expected 1800.0",
+        "C3_mill_multiextr_F3_tube block 86 (line 48449): 2 in-block retracts but 1 G92 events (expected 1:1, G92 E0 first)",
+        "C3_mill_multiextr_F3_tube block 87 (line 48981): cut feedrates [1800.0, 7800.0] != expected 1800.0",
+        "C3_mill_multiextr_F3_tube block 87 (line 48981): 2 in-block retracts but 1 G92 events (expected 1:1, G92 E0 first)",
+        "C3_mill_multiextr_F3_tube block 88 (line 49512): cut feedrates [1800.0, 7800.0] != expected 1800.0",
+        "C3_mill_multiextr_F3_tube block 88 (line 49512): 2 in-block retracts but 1 G92 events (expected 1:1, G92 E0 first)",
+        "C3_mill_multiextr_F3_tube block 89 (line 50044): cut feedrates [1800.0, 7800.0] != expected 1800.0",
+        "C3_mill_multiextr_F3_tube block 89 (line 50044): 2 in-block retracts but 1 G92 events (expected 1:1, G92 E0 first)",
+        "C3_mill_multiextr_F3_tube block 90 (line 50575): cut feedrates [1800.0, 7800.0] != expected 1800.0",
+        "C3_mill_multiextr_F3_tube block 90 (line 50575): 2 in-block retracts but 1 G92 events (expected 1:1, G92 E0 first)",
+        "C3_mill_multiextr_F3_tube block 91 (line 51107): cut feedrates [1800.0, 7800.0] != expected 1800.0",
+        "C3_mill_multiextr_F3_tube block 91 (line 51107): 2 in-block retracts but 1 G92 events (expected 1:1, G92 E0 first)",
+        "C3_mill_multiextr_F3_tube block 92 (line 51638): cut feedrates [1800.0, 7800.0] != expected 1800.0",
+        "C3_mill_multiextr_F3_tube block 92 (line 51638): 2 in-block retracts but 1 G92 events (expected 1:1, G92 E0 first)",
+        "C3_mill_multiextr_F3_tube block 93 (line 52171): cut feedrates [1800.0, 7800.0] != expected 1800.0",
+        "C3_mill_multiextr_F3_tube block 93 (line 52171): 2 in-block retracts but 1 G92 events (expected 1:1, G92 E0 first)",
+        "C3_mill_multiextr_F3_tube block 94 (line 53251): cut feedrates [1800.0, 7800.0] != expected 1800.0",
+        "C3_mill_multiextr_F3_tube block 94 (line 53251): 2 in-block retracts but 1 G92 events (expected 1:1, G92 E0 first)",
+        "C3_mill_multiextr_F3_tube block 95 (line 54325): cut feedrates [1800.0, 7800.0] != expected 1800.0",
+        "C3_mill_multiextr_F3_tube block 95 (line 54325): 2 in-block retracts but 1 G92 events (expected 1:1, G92 E0 first)",
+        "C3_mill_multiextr_F3_tube block 96 (line 54832): cut feedrates [1800.0, 7800.0] != expected 1800.0",
+        "C3_mill_multiextr_F3_tube block 96 (line 54832): 2 in-block retracts but 1 G92 events (expected 1:1, G92 E0 first)"
+      ],
+      "notes": [
+        "C3_mill_multiextr_F3_tube block 0 (line 2736): travel feeds [1800.0, 7800.0] (expected 7800 = travel_speed 130)",
+        "C3_mill_multiextr_F3_tube block 0 (line 2736): cut_z=0.9 z_moves=[2.9]",
+        "C3_mill_multiextr_F3_tube block 1 (line 3268): travel feeds [1800.0, 7800.0] (expected 7800 = travel_speed 130)",
+        "C3_mill_multiextr_F3_tube block 1 (line 3268): cut_z=1.1 z_moves=[3.1]"
+      ],
+      "max_global_retract": 10.0,
+      "retract_depth_histogram": [
+        2.0,
+        10.0
+      ],
+      "toolchange_ids": [
+        0,
+        1
+      ],
+      "toolchange_count": 101
+    },
+    {
+      "run": "C3c_ctrl_multiextr_F1_cube",
+      "blocks": 0,
+      "errors": [],
+      "notes": [],
+      "max_global_retract": 10.0,
+      "retract_depth_histogram": [
+        2.0,
+        10.0
+      ],
+      "toolchange_ids": [
+        0,
+        1
+      ],
+      "toolchange_count": 101
+    },
+    {
+      "run": "C3c_ctrl_multiextr_F3_tube",
+      "blocks": 0,
+      "errors": [],
+      "notes": [],
+      "max_global_retract": 10.0,
+      "retract_depth_histogram": [
+        2.0,
+        10.0
+      ],
+      "toolchange_ids": [
+        0,
+        1
+      ],
+      "toolchange_count": 101
+    },
+    {
+      "run": "C4_mill_laser_F3_tube",
+      "blocks": 97,
+      "errors": [],
+      "notes": [
+        "C4_mill_laser_F3_tube block 0 (line 2658): travel feeds [1800.0, 7800.0] (expected 7800 = travel_speed 130)",
+        "C4_mill_laser_F3_tube block 0 (line 2658): cut_z=0.9 z_moves=[2.9, 0.9, 2.9, 0.9, 2.9]",
+        "C4_mill_laser_F3_tube block 1 (line 3178): travel feeds [1800.0, 7800.0] (expected 7800 = travel_speed 130)",
+        "C4_mill_laser_F3_tube block 1 (line 3178): cut_z=1.1 z_moves=[3.1, 1.1, 3.1, 1.1, 3.1]"
+      ],
+      "max_global_retract": 10.467,
+      "retract_depth_histogram": [
+        2.0,
+        2.1,
+        2.2,
+        2.3,
+        10.5
+      ],
+      "toolchange_ids": [
+        0
+      ],
+      "toolchange_count": 1
+    },
+    {
+      "run": "C4b_mill_laser_F6_overhang",
+      "blocks": 122,
+      "errors": [],
+      "notes": [
+        "C4b_mill_laser_F6_overhang block 0 (line 1278): travel feeds [1800.0, 7800.0] (expected 7800 = travel_speed 130)",
+        "C4b_mill_laser_F6_overhang block 0 (line 1278): cut_z=0.9 z_moves=[2.9, 0.9, 2.9]",
+        "C4b_mill_laser_F6_overhang block 1 (line 1459): travel feeds [1800.0, 7800.0] (expected 7800 = travel_speed 130)",
+        "C4b_mill_laser_F6_overhang block 1 (line 1459): cut_z=1.1 z_moves=[3.1, 1.1, 3.1]"
+      ],
+      "max_global_retract": 96.2147,
+      "retract_depth_histogram": [
+        0.0,
+        2.0,
+        2.1,
+        2.2,
+        2.8,
+        2.9,
+        3.0,
+        3.2,
+        3.3,
+        3.4,
+        3.6,
+        3.8,
+        3.9,
+        7.9,
+        17.7,
+        22.8,
+        40.9,
+        58.0,
+        96.2
+      ],
+      "toolchange_ids": [
+        0
+      ],
+      "toolchange_count": 1
+    },
+    {
+      "run": "C4c_ctrl_no_laser_F3_tube",
+      "blocks": 0,
+      "errors": [],
+      "notes": [],
+      "max_global_retract": 2.0,
+      "retract_depth_histogram": [
+        2.0
+      ],
+      "toolchange_ids": [],
+      "toolchange_count": 0
+    },
+    {
+      "run": "C4d_ctrl_no_laser_F6_overhang",
+      "blocks": 0,
+      "errors": [],
+      "notes": [],
+      "max_global_retract": 2.0,
+      "retract_depth_histogram": [
+        2.0
+      ],
+      "toolchange_ids": [],
+      "toolchange_count": 0
+    },
+    {
+      "run": "D1_zlift5_F1_cube",
+      "blocks": 97,
+      "errors": [],
+      "notes": [
+        "D1_zlift5_F1_cube block 0 (line 703): travel feeds [1800.0, 7800.0] (expected 7800 = travel_speed 130)",
+        "D1_zlift5_F1_cube block 0 (line 703): cut_z=0.9 z_moves=[5.9, 0.9, 5.9]",
+        "D1_zlift5_F1_cube block 1 (line 858): travel feeds [1800.0, 7800.0] (expected 7800 = travel_speed 130)",
+        "D1_zlift5_F1_cube block 1 (line 858): cut_z=1.1 z_moves=[6.1, 1.1, 6.1]"
+      ],
+      "max_global_retract": 35.375,
+      "retract_depth_histogram": [
+        2.0,
+        2.1,
+        21.4,
+        33.0,
+        35.4
+      ],
+      "toolchange_ids": [
+        0
+      ],
+      "toolchange_count": 1
+    },
+    {
+      "run": "D2_zoffset1_F1_cube",
+      "blocks": 97,
+      "errors": [],
+      "notes": [
+        "D2_zoffset1_F1_cube block 0 (line 703): travel feeds [1800.0, 7800.0] (expected 7800 = travel_speed 130)",
+        "D2_zoffset1_F1_cube block 0 (line 703): cut_z=0.9 z_moves=[2.9, 0.9, 2.9]",
+        "D2_zoffset1_F1_cube block 1 (line 858): travel feeds [1800.0, 7800.0] (expected 7800 = travel_speed 130)",
+        "D2_zoffset1_F1_cube block 1 (line 858): cut_z=1.1 z_moves=[3.1, 1.1, 3.1]"
+      ],
+      "max_global_retract": 35.375,
+      "retract_depth_histogram": [
+        2.0,
+        2.1,
+        21.4,
+        33.0,
+        35.4
+      ],
+      "toolchange_ids": [
+        0
+      ],
+      "toolchange_count": 1
+    },
+    {
+      "run": "D3_extrasize200_F1_cube",
+      "blocks": 97,
+      "errors": [],
+      "notes": [
+        "D3_extrasize200_F1_cube block 0 (line 703): travel feeds [1800.0, 7800.0] (expected 7800 = travel_speed 130)",
+        "D3_extrasize200_F1_cube block 0 (line 703): cut_z=0.9 z_moves=[2.9, 0.9, 2.9]",
+        "D3_extrasize200_F1_cube block 1 (line 858): travel feeds [1800.0, 7800.0] (expected 7800 = travel_speed 130)",
+        "D3_extrasize200_F1_cube block 1 (line 858): cut_z=1.1 z_moves=[3.1, 1.1, 3.1]"
+      ],
+      "max_global_retract": 35.4895,
+      "retract_depth_histogram": [
+        2.0,
+        2.1,
+        21.3,
+        33.1,
+        35.5
+      ],
+      "toolchange_ids": [
+        0
+      ],
+      "toolchange_count": 1
+    },
+    {
+      "run": "R1_repeat_C1_F1_cube",
+      "blocks": 97,
+      "errors": [],
+      "notes": [
+        "R1_repeat_C1_F1_cube block 0 (line 703): travel feeds [1800.0, 7800.0] (expected 7800 = travel_speed 130)",
+        "R1_repeat_C1_F1_cube block 0 (line 703): cut_z=0.9 z_moves=[2.9, 0.9, 2.9]",
+        "R1_repeat_C1_F1_cube block 1 (line 858): travel feeds [1800.0, 7800.0] (expected 7800 = travel_speed 130)",
+        "R1_repeat_C1_F1_cube block 1 (line 858): cut_z=1.1 z_moves=[3.1, 1.1, 3.1]"
+      ],
+      "max_global_retract": 35.375,
+      "retract_depth_histogram": [
+        2.0,
+        2.1,
+        21.4,
+        33.0,
+        35.4
+      ],
+      "toolchange_ids": [
+        0
+      ],
+      "toolchange_count": 1
+    },
+    {
+      "run": "H1_labels_twoobj_3mf",
+      "blocks": 97,
+      "errors": [],
+      "notes": [
+        "H1_labels_twoobj_3mf block 0 (line 817): travel feeds [1800.0, 7800.0] (expected 7800 = travel_speed 130)",
+        "H1_labels_twoobj_3mf block 0 (line 817): cut_z=0.9 z_moves=[2.9, 0.9, 2.9]",
+        "H1_labels_twoobj_3mf block 1 (line 996): travel feeds [1800.0, 7800.0] (expected 7800 = travel_speed 130)",
+        "H1_labels_twoobj_3mf block 1 (line 996): cut_z=1.1 z_moves=[3.1, 1.1, 3.1]"
+      ],
+      "max_global_retract": 2.3177,
+      "retract_depth_histogram": [
+        2.0,
+        2.3
+      ],
+      "toolchange_ids": [
+        0
+      ],
+      "toolchange_count": 1
+    }
+  ],
+  "label_balance_H1": {
+    "begins": 297,
+    "ends": 297,
+    "problems": []
+  },
+  "geometry_all_ok": false,
+  "geometry": [
+    {
+      "run": "C1_mill_classic_F1_cube",
+      "model": "F1_cube_20mm.stl",
+      "expect_blocks": true,
+      "blocks_parsed": 97,
+      "bed_shift": [
+        90.0,
+        90.0
+      ],
+      "expected_blocks": 97,
+      "checked_blocks": [
+        {
+          "comp_overcut_max_mm": 0.0006,
+          "comp_band_excess_max_mm": 0.7501,
+          "comp_ok": true,
+          "coverage_worst_gap_mm": 0.0,
+          "coverage_ok": true,
+          "entry_min_dist_mm": 2.2498,
+          "entry_max_dist_mm": 2.2498,
+          "entry_safe": true,
+          "n_cut_points": 42,
+          "n_paths": 1,
+          "block_index": 0,
+          "block_z": 0.9
+        },
+        {
+          "comp_overcut_max_mm": 0.0006,
+          "comp_band_excess_max_mm": 0.7501,
+          "comp_ok": true,
+          "coverage_worst_gap_mm": 0.0,
+          "coverage_ok": true,
+          "entry_min_dist_mm": 2.2498,
+          "entry_max_dist_mm": 2.2498,
+          "entry_safe": true,
+          "n_cut_points": 42,
+          "n_paths": 1,
+          "block_index": 48,
+          "block_z": 10.5
+        },
+        {
+          "comp_overcut_max_mm": 0.0006,
+          "comp_band_excess_max_mm": 0.7498,
+          "comp_ok": true,
+          "coverage_worst_gap_mm": 0.0,
+          "coverage_ok": true,
+          "entry_min_dist_mm": 2.2501,
+          "entry_max_dist_mm": 2.2501,
+          "entry_safe": true,
+          "n_cut_points": 42,
+          "n_paths": 1,
+          "block_index": 96,
+          "block_z": 20.1
+        }
+      ],
+      "geometry_ok": true,
+      "printed_extents": [
+        [
+          90.158,
+          90.158
+        ],
+        [
+          109.842,
+          109.842
+        ]
+      ]
+    },
+    {
+      "run": "C1_mill_classic_F2_cyl",
+      "model": "F2_cylinder_r10_h20.stl",
+      "expect_blocks": true,
+      "blocks_parsed": 97,
+      "bed_shift": [
+        100.0,
+        100.0
+      ],
+      "expected_blocks": 97,
+      "checked_blocks": [
+        {
+          "comp_overcut_max_mm": 0.0018,
+          "comp_band_excess_max_mm": 0.7476,
+          "comp_ok": true,
+          "coverage_worst_gap_mm": -0.0014,
+          "coverage_ok": true,
+          "entry_min_dist_mm": 2.25,
+          "entry_max_dist_mm": 2.25,
+          "entry_safe": true,
+          "n_cut_points": 68,
+          "n_paths": 1,
+          "block_index": 0,
+          "block_z": 0.9
+        },
+        {
+          "comp_overcut_max_mm": 0.0018,
+          "comp_band_excess_max_mm": 0.7476,
+          "comp_ok": true,
+          "coverage_worst_gap_mm": -0.0014,
+          "coverage_ok": true,
+          "entry_min_dist_mm": 2.25,
+          "entry_max_dist_mm": 2.25,
+          "entry_safe": true,
+          "n_cut_points": 68,
+          "n_paths": 1,
+          "block_index": 48,
+          "block_z": 10.5
+        },
+        {
+          "comp_overcut_max_mm": 0.0018,
+          "comp_band_excess_max_mm": 0.7476,
+          "comp_ok": true,
+          "coverage_worst_gap_mm": -0.0014,
+          "coverage_ok": true,
+          "entry_min_dist_mm": 2.25,
+          "entry_max_dist_mm": 2.25,
+          "entry_safe": true,
+          "n_cut_points": 68,
+          "n_paths": 1,
+          "block_index": 96,
+          "block_z": 20.1
+        }
+      ],
+      "geometry_ok": true,
+      "printed_extents": [
+        [
+          90.159,
+          90.159
+        ],
+        [
+          109.841,
+          109.841
+        ]
+      ]
+    },
+    {
+      "run": "C1_mill_classic_F3_tube",
+      "model": "F3_tube_r10_r5_h20.stl",
+      "expect_blocks": true,
+      "blocks_parsed": 97,
+      "bed_shift": [
+        100.0,
+        100.0
+      ],
+      "expected_blocks": 97,
+      "checked_blocks": [
+        {
+          "comp_overcut_max_mm": 0.0018,
+          "comp_band_excess_max_mm": 1.003,
+          "comp_ok": true,
+          "coverage_worst_gap_mm": -0.0014,
+          "coverage_ok": true,
+          "hole0_points_at_offset": 65,
+          "hole0_overcut_max_mm": 0.0,
+          "hole0_coverage_worst_gap_mm": 0.0063,
+          "entry_min_dist_mm": 2.25,
+          "entry_max_dist_mm": 7.5029,
+          "entry_safe": true,
+          "n_cut_points": 134,
+          "n_paths": 2,
+          "block_index": 0,
+          "block_z": 0.9
+        },
+        {
+          "comp_overcut_max_mm": 0.0018,
+          "comp_band_excess_max_mm": 1.0029,
+          "comp_ok": true,
+          "coverage_worst_gap_mm": -0.0014,
+          "coverage_ok": true,
+          "hole0_points_at_offset": 65,
+          "hole0_overcut_max_mm": 0.0,
+          "hole0_coverage_worst_gap_mm": 0.0063,
+          "entry_min_dist_mm": 2.2476,
+          "entry_max_dist_mm": 7.5029,
+          "entry_safe": true,
+          "n_cut_points": 134,
+          "n_paths": 2,
+          "block_index": 48,
+          "block_z": 10.5
+        },
+        {
+          "comp_overcut_max_mm": 0.0018,
+          "comp_band_excess_max_mm": 1.003,
+          "comp_ok": true,
+          "coverage_worst_gap_mm": -0.0014,
+          "coverage_ok": true,
+          "hole0_points_at_offset": 65,
+          "hole0_overcut_max_mm": 0.0,
+          "hole0_coverage_worst_gap_mm": 0.0063,
+          "entry_min_dist_mm": 2.25,
+          "entry_max_dist_mm": 7.5029,
+          "entry_safe": true,
+          "n_cut_points": 134,
+          "n_paths": 2,
+          "block_index": 96,
+          "block_z": 20.1
+        }
+      ],
+      "geometry_ok": true,
+      "printed_extents": [
+        [
+          90.159,
+          90.159
+        ],
+        [
+          109.841,
+          109.841
+        ]
+      ]
+    },
+    {
+      "run": "C1_mill_classic_F4_thinwall",
+      "model": "F4_thinwall_tube_r10_r9_h20.stl",
+      "expect_blocks": true,
+      "blocks_parsed": 97,
+      "bed_shift": [
+        100.0,
+        100.0
+      ],
+      "expected_blocks": 97,
+      "checked_blocks": [
+        {
+          "comp_overcut_max_mm": 0.001,
+          "comp_band_excess_max_mm": 1.001,
+          "comp_ok": true,
+          "coverage_worst_gap_mm": -0.0004,
+          "coverage_ok": true,
+          "hole0_points_at_offset": 97,
+          "hole0_overcut_max_mm": 0.0,
+          "hole0_coverage_worst_gap_mm": 0.0053,
+          "entry_min_dist_mm": 2.25,
+          "entry_max_dist_mm": 3.501,
+          "entry_safe": true,
+          "n_cut_points": 198,
+          "n_paths": 2,
+          "block_index": 0,
+          "block_z": 0.9
+        },
+        {
+          "comp_overcut_max_mm": 0.001,
+          "comp_band_excess_max_mm": 1.001,
+          "comp_ok": true,
+          "coverage_worst_gap_mm": -0.0004,
+          "coverage_ok": true,
+          "hole0_points_at_offset": 97,
+          "hole0_overcut_max_mm": 0.0,
+          "hole0_coverage_worst_gap_mm": 0.0053,
+          "entry_min_dist_mm": 2.25,
+          "entry_max_dist_mm": 3.501,
+          "entry_safe": true,
+          "n_cut_points": 198,
+          "n_paths": 2,
+          "block_index": 48,
+          "block_z": 10.5
+        },
+        {
+          "comp_overcut_max_mm": 0.001,
+          "comp_band_excess_max_mm": 1.001,
+          "comp_ok": true,
+          "coverage_worst_gap_mm": -0.0004,
+          "coverage_ok": true,
+          "hole0_points_at_offset": 97,
+          "hole0_overcut_max_mm": 0.0,
+          "hole0_coverage_worst_gap_mm": 0.0051,
+          "entry_min_dist_mm": 2.25,
+          "entry_max_dist_mm": 3.501,
+          "entry_safe": true,
+          "n_cut_points": 198,
+          "n_paths": 2,
+          "block_index": 96,
+          "block_z": 20.1
+        }
+      ],
+      "geometry_ok": true,
+      "printed_extents": [
+        [
+          90.159,
+          90.159
+        ],
+        [
+          109.841,
+          109.841
+        ]
+      ]
+    },
+    {
+      "run": "C1_mill_classic_F4b_narrowhole",
+      "model": "F4b_box30_narrow_2mm_hole.stl",
+      "expect_blocks": true,
+      "blocks_parsed": 97,
+      "bed_shift": [
+        85.0,
+        85.0
+      ],
+      "expected_blocks": 97,
+      "checked_blocks": [
+        {
+          "comp_overcut_max_mm": 0.0004,
+          "comp_band_excess_max_mm": 0.7498,
+          "comp_ok": true,
+          "coverage_worst_gap_mm": 0.0,
+          "coverage_ok": true,
+          "hole0_points_at_offset": 0,
+          "hole0_overcut_max_mm": 0.0,
+          "entry_min_dist_mm": 2.2501,
+          "entry_max_dist_mm": 2.2501,
+          "entry_safe": true,
+          "n_cut_points": 44,
+          "n_paths": 1,
+          "block_index": 0,
+          "block_z": 0.9
+        },
+        {
+          "comp_overcut_max_mm": 0.0004,
+          "comp_band_excess_max_mm": 0.7501,
+          "comp_ok": true,
+          "coverage_worst_gap_mm": 0.0,
+          "coverage_ok": true,
+          "hole0_points_at_offset": 0,
+          "hole0_overcut_max_mm": 0.0,
+          "entry_min_dist_mm": 2.2498,
+          "entry_max_dist_mm": 2.2498,
+          "entry_safe": true,
+          "n_cut_points": 44,
+          "n_paths": 1,
+          "block_index": 48,
+          "block_z": 10.5
+        },
+        {
+          "comp_overcut_max_mm": 0.0004,
+          "comp_band_excess_max_mm": 0.7498,
+          "comp_ok": true,
+          "coverage_worst_gap_mm": 0.0,
+          "coverage_ok": true,
+          "hole0_points_at_offset": 0,
+          "hole0_overcut_max_mm": 0.0,
+          "entry_min_dist_mm": 2.2501,
+          "entry_max_dist_mm": 2.2501,
+          "entry_safe": true,
+          "n_cut_points": 44,
+          "n_paths": 1,
+          "block_index": 96,
+          "block_z": 20.1
+        }
+      ],
+      "geometry_ok": true,
+      "printed_extents": [
+        [
+          85.158,
+          85.158
+        ],
+        [
+          114.842,
+          114.842
+        ]
+      ]
+    },
+    {
+      "run": "C1_mill_classic_F5_L_islands",
+      "model": "F5_L_bracket_plus_island.stl",
+      "expect_blocks": true,
+      "blocks_parsed": 97,
+      "bed_shift": [
+        75.0,
+        85.0
+      ],
+      "expected_blocks": 97,
+      "checked_blocks": [
+        {
+          "comp_overcut_max_mm": 0.0005,
+          "comp_band_excess_max_mm": 0.7501,
+          "comp_ok": true,
+          "coverage_worst_gap_mm": 0.6213,
+          "coverage_ok": true,
+          "entry_min_dist_mm": 2.2498,
+          "entry_max_dist_mm": 2.2501,
+          "entry_safe": true,
+          "n_cut_points": 98,
+          "n_paths": 2,
+          "block_index": 0,
+          "block_z": 0.9
+        },
+        {
+          "comp_overcut_max_mm": 0.0005,
+          "comp_band_excess_max_mm": 0.7501,
+          "comp_ok": true,
+          "coverage_worst_gap_mm": 0.6213,
+          "coverage_ok": true,
+          "entry_min_dist_mm": 2.2498,
+          "entry_max_dist_mm": 2.2501,
+          "entry_safe": true,
+          "n_cut_points": 98,
+          "n_paths": 2,
+          "block_index": 48,
+          "block_z": 10.5
+        },
+        {
+          "comp_overcut_max_mm": 0.0005,
+          "comp_band_excess_max_mm": 0.7501,
+          "comp_ok": true,
+          "coverage_worst_gap_mm": 0.6213,
+          "coverage_ok": true,
+          "entry_min_dist_mm": 2.2498,
+          "entry_max_dist_mm": 2.2501,
+          "entry_safe": true,
+          "n_cut_points": 98,
+          "n_paths": 2,
+          "block_index": 96,
+          "block_z": 20.1
+        }
+      ],
+      "geometry_ok": true,
+      "printed_extents": [
+        [
+          75.158,
+          85.158
+        ],
+        [
+          124.842,
+          114.842
+        ]
+      ]
+    },
+    {
+      "run": "C1_mill_classic_F6_overhang",
+      "model": "F6_steps_overhang_disk.stl",
+      "expect_blocks": true,
+      "blocks_parsed": 122,
+      "bed_shift": [
+        85.0,
+        85.0
+      ],
+      "expected_blocks": 122,
+      "checked_blocks": [
+        {
+          "comp_overcut_max_mm": 0.0004,
+          "comp_band_excess_max_mm": 0.7498,
+          "comp_ok": true,
+          "coverage_worst_gap_mm": 0.0,
+          "coverage_ok": true,
+          "entry_min_dist_mm": 2.2501,
+          "entry_max_dist_mm": 2.2501,
+          "entry_safe": true,
+          "n_cut_points": 44,
+          "n_paths": 1,
+          "block_index": 0,
+          "block_z": 0.9
+        },
+        {
+          "comp_overcut_max_mm": 0.0006,
+          "comp_band_excess_max_mm": 0.7501,
+          "comp_ok": true,
+          "coverage_worst_gap_mm": 0.0,
+          "coverage_ok": true,
+          "entry_min_dist_mm": 2.2498,
+          "entry_max_dist_mm": 2.2498,
+          "entry_safe": true,
+          "n_cut_points": 42,
+          "n_paths": 1,
+          "block_index": 61,
+          "block_z": 13.1
+        },
+        {
+          "comp_overcut_max_mm": 0.0006,
+          "comp_band_excess_max_mm": 0.7501,
+          "comp_ok": true,
+          "coverage_worst_gap_mm": 0.0,
+          "coverage_ok": true,
+          "entry_min_dist_mm": 2.2498,
+          "entry_max_dist_mm": 2.2498,
+          "entry_safe": true,
+          "n_cut_points": 42,
+          "n_paths": 1,
+          "block_index": 70,
+          "block_z": 14.9
+        },
+        {
+          "comp_overcut_max_mm": 0.0017,
+          "comp_band_excess_max_mm": 0.7478,
+          "comp_ok": true,
+          "coverage_worst_gap_mm": -0.0015,
+          "coverage_ok": true,
+          "entry_min_dist_mm": 2.25,
+          "entry_max_dist_mm": 2.25,
+          "entry_safe": true,
+          "n_cut_points": 67,
+          "n_paths": 1,
+          "block_index": 105,
+          "block_z": 21.9
+        },
+        {
+          "comp_overcut_max_mm": 0.0017,
+          "comp_band_excess_max_mm": 0.7478,
+          "comp_ok": true,
+          "coverage_worst_gap_mm": -0.0015,
+          "coverage_ok": true,
+          "entry_min_dist_mm": 2.25,
+          "entry_max_dist_mm": 2.25,
+          "entry_safe": true,
+          "n_cut_points": 67,
+          "n_paths": 1,
+          "block_index": 121,
+          "block_z": 25.1
+        }
+      ],
+      "geometry_ok": true,
+      "printed_extents": [
+        [
+          85.158,
+          85.158
+        ],
+        [
+          114.842,
+          114.842
+        ]
+      ]
+    },
+    {
+      "run": "C1c_ctrl_classic_F1_cube",
+      "model": "F1_cube_20mm.stl",
+      "expect_blocks": false,
+      "blocks_parsed": 0,
+      "geometry_ok": true
+    },
+    {
+      "run": "C1c_ctrl_classic_F2_cyl",
+      "model": "F2_cylinder_r10_h20.stl",
+      "expect_blocks": false,
+      "blocks_parsed": 0,
+      "geometry_ok": true
+    },
+    {
+      "run": "C1c_ctrl_classic_F3_tube",
+      "model": "F3_tube_r10_r5_h20.stl",
+      "expect_blocks": false,
+      "blocks_parsed": 0,
+      "geometry_ok": true
+    },
+    {
+      "run": "C1c_ctrl_classic_F4_thinwall",
+      "model": "F4_thinwall_tube_r10_r9_h20.stl",
+      "expect_blocks": false,
+      "blocks_parsed": 0,
+      "geometry_ok": true
+    },
+    {
+      "run": "C1c_ctrl_classic_F4b_narrowhole",
+      "model": "F4b_box30_narrow_2mm_hole.stl",
+      "expect_blocks": false,
+      "blocks_parsed": 0,
+      "geometry_ok": true
+    },
+    {
+      "run": "C1c_ctrl_classic_F5_L_islands",
+      "model": "F5_L_bracket_plus_island.stl",
+      "expect_blocks": false,
+      "blocks_parsed": 0,
+      "geometry_ok": true
+    },
+    {
+      "run": "C1c_ctrl_classic_F6_overhang",
+      "model": "F6_steps_overhang_disk.stl",
+      "expect_blocks": false,
+      "blocks_parsed": 0,
+      "geometry_ok": true
+    },
+    {
+      "run": "C2_mill_arachne_F1_cube",
+      "model": "F1_cube_20mm.stl",
+      "expect_blocks": true,
+      "blocks_parsed": 97,
+      "bed_shift": [
+        90.0,
+        90.0
+      ],
+      "expected_blocks": 97,
+      "checked_blocks": [
+        {
+          "comp_overcut_max_mm": 0.0006,
+          "comp_band_excess_max_mm": 0.7501,
+          "comp_ok": true,
+          "coverage_worst_gap_mm": 0.0,
+          "coverage_ok": true,
+          "entry_min_dist_mm": 2.2498,
+          "entry_max_dist_mm": 2.2498,
+          "entry_safe": true,
+          "n_cut_points": 42,
+          "n_paths": 1,
+          "block_index": 0,
+          "block_z": 0.9
+        },
+        {
+          "comp_overcut_max_mm": 0.0006,
+          "comp_band_excess_max_mm": 0.7501,
+          "comp_ok": true,
+          "coverage_worst_gap_mm": 0.0,
+          "coverage_ok": true,
+          "entry_min_dist_mm": 2.2498,
+          "entry_max_dist_mm": 2.2498,
+          "entry_safe": true,
+          "n_cut_points": 42,
+          "n_paths": 1,
+          "block_index": 48,
+          "block_z": 10.5
+        },
+        {
+          "comp_overcut_max_mm": 0.0006,
+          "comp_band_excess_max_mm": 0.7498,
+          "comp_ok": true,
+          "coverage_worst_gap_mm": 0.0,
+          "coverage_ok": true,
+          "entry_min_dist_mm": 2.2501,
+          "entry_max_dist_mm": 2.2501,
+          "entry_safe": true,
+          "n_cut_points": 42,
+          "n_paths": 1,
+          "block_index": 96,
+          "block_z": 20.1
+        }
+      ],
+      "geometry_ok": true,
+      "printed_extents": [
+        [
+          90.158,
+          90.158
+        ],
+        [
+          109.842,
+          109.842
+        ]
+      ]
+    },
+    {
+      "run": "C2_mill_arachne_F2_cyl",
+      "model": "F2_cylinder_r10_h20.stl",
+      "expect_blocks": true,
+      "blocks_parsed": 97,
+      "bed_shift": [
+        100.0,
+        100.0
+      ],
+      "expected_blocks": 97,
+      "checked_blocks": [
+        {
+          "comp_overcut_max_mm": 0.0018,
+          "comp_band_excess_max_mm": 0.7476,
+          "comp_ok": true,
+          "coverage_worst_gap_mm": -0.0014,
+          "coverage_ok": true,
+          "entry_min_dist_mm": 2.25,
+          "entry_max_dist_mm": 2.25,
+          "entry_safe": true,
+          "n_cut_points": 68,
+          "n_paths": 1,
+          "block_index": 0,
+          "block_z": 0.9
+        },
+        {
+          "comp_overcut_max_mm": 0.0018,
+          "comp_band_excess_max_mm": 0.7476,
+          "comp_ok": true,
+          "coverage_worst_gap_mm": -0.0014,
+          "coverage_ok": true,
+          "entry_min_dist_mm": 2.25,
+          "entry_max_dist_mm": 2.25,
+          "entry_safe": true,
+          "n_cut_points": 68,
+          "n_paths": 1,
+          "block_index": 48,
+          "block_z": 10.5
+        },
+        {
+          "comp_overcut_max_mm": 0.0018,
+          "comp_band_excess_max_mm": 0.7476,
+          "comp_ok": true,
+          "coverage_worst_gap_mm": -0.0014,
+          "coverage_ok": true,
+          "entry_min_dist_mm": 2.25,
+          "entry_max_dist_mm": 2.25,
+          "entry_safe": true,
+          "n_cut_points": 68,
+          "n_paths": 1,
+          "block_index": 96,
+          "block_z": 20.1
+        }
+      ],
+      "geometry_ok": true,
+      "printed_extents": [
+        [
+          90.182,
+          90.182
+        ],
+        [
+          109.818,
+          109.818
+        ]
+      ]
+    },
+    {
+      "run": "C2_mill_arachne_F3_tube",
+      "model": "F3_tube_r10_r5_h20.stl",
+      "expect_blocks": true,
+      "blocks_parsed": 97,
+      "bed_shift": [
+        100.0,
+        100.0
+      ],
+      "expected_blocks": 97,
+      "checked_blocks": [
+        {
+          "comp_overcut_max_mm": 0.0018,
+          "comp_band_excess_max_mm": 1.0029,
+          "comp_ok": true,
+          "coverage_worst_gap_mm": -0.0014,
+          "coverage_ok": true,
+          "hole0_points_at_offset": 65,
+          "hole0_overcut_max_mm": 0.0,
+          "hole0_coverage_worst_gap_mm": 0.0063,
+          "entry_min_dist_mm": 2.2476,
+          "entry_max_dist_mm": 7.5029,
+          "entry_safe": true,
+          "n_cut_points": 134,
+          "n_paths": 2,
+          "block_index": 0,
+          "block_z": 0.9
+        },
+        {
+          "comp_overcut_max_mm": 0.0018,
+          "comp_band_excess_max_mm": 1.0029,
+          "comp_ok": true,
+          "coverage_worst_gap_mm": -0.0014,
+          "coverage_ok": true,
+          "hole0_points_at_offset": 65,
+          "hole0_overcut_max_mm": 0.0,
+          "hole0_coverage_worst_gap_mm": 0.0063,
+          "entry_min_dist_mm": 2.2476,
+          "entry_max_dist_mm": 7.5029,
+          "entry_safe": true,
+          "n_cut_points": 134,
+          "n_paths": 2,
+          "block_index": 48,
+          "block_z": 10.5
+        },
+        {
+          "comp_overcut_max_mm": 0.0018,
+          "comp_band_excess_max_mm": 1.003,
+          "comp_ok": true,
+          "coverage_worst_gap_mm": -0.0014,
+          "coverage_ok": true,
+          "hole0_points_at_offset": 65,
+          "hole0_overcut_max_mm": 0.0,
+          "hole0_coverage_worst_gap_mm": 0.0063,
+          "entry_min_dist_mm": 2.25,
+          "entry_max_dist_mm": 7.5029,
+          "entry_safe": true,
+          "n_cut_points": 134,
+          "n_paths": 2,
+          "block_index": 96,
+          "block_z": 20.1
+        }
+      ],
+      "geometry_ok": true,
+      "printed_extents": [
+        [
+          90.159,
+          90.159
+        ],
+        [
+          109.836,
+          109.841
+        ]
+      ]
+    },
+    {
+      "run": "C2c_ctrl_arachne_F1_cube",
+      "model": "F1_cube_20mm.stl",
+      "expect_blocks": false,
+      "blocks_parsed": 0,
+      "geometry_ok": true
+    },
+    {
+      "run": "C2c_ctrl_arachne_F2_cyl",
+      "model": "F2_cylinder_r10_h20.stl",
+      "expect_blocks": false,
+      "blocks_parsed": 0,
+      "geometry_ok": true
+    },
+    {
+      "run": "C2c_ctrl_arachne_F3_tube",
+      "model": "F3_tube_r10_r5_h20.stl",
+      "expect_blocks": false,
+      "blocks_parsed": 0,
+      "geometry_ok": true
+    },
+    {
+      "run": "C3_mill_multiextr_F1_cube",
+      "model": "F1_cube_20mm.stl",
+      "expect_blocks": true,
+      "blocks_parsed": 97,
+      "bed_shift": [
+        90.0,
+        90.0
+      ],
+      "expected_blocks": 97,
+      "checked_blocks": [
+        {
+          "comp_overcut_max_mm": 0.0006,
+          "comp_band_excess_max_mm": 0.7501,
+          "comp_ok": true,
+          "coverage_worst_gap_mm": 0.0,
+          "coverage_ok": true,
+          "entry_min_dist_mm": 2.2498,
+          "entry_max_dist_mm": 2.2498,
+          "entry_safe": true,
+          "n_cut_points": 42,
+          "n_paths": 1,
+          "block_index": 0,
+          "block_z": 0.9
+        },
+        {
+          "comp_overcut_max_mm": 0.0006,
+          "comp_band_excess_max_mm": 0.7501,
+          "comp_ok": true,
+          "coverage_worst_gap_mm": 0.0,
+          "coverage_ok": true,
+          "entry_min_dist_mm": 2.2498,
+          "entry_max_dist_mm": 2.2498,
+          "entry_safe": true,
+          "n_cut_points": 42,
+          "n_paths": 1,
+          "block_index": 48,
+          "block_z": 10.5
+        },
+        {
+          "comp_overcut_max_mm": 0.0006,
+          "comp_band_excess_max_mm": 0.7501,
+          "comp_ok": true,
+          "coverage_worst_gap_mm": 0.0,
+          "coverage_ok": true,
+          "entry_min_dist_mm": 2.2498,
+          "entry_max_dist_mm": 2.2498,
+          "entry_safe": true,
+          "n_cut_points": 42,
+          "n_paths": 1,
+          "block_index": 96,
+          "block_z": 20.1
+        }
+      ],
+      "geometry_ok": true,
+      "printed_extents": [
+        [
+          90.158,
+          90.158
+        ],
+        [
+          109.842,
+          109.842
+        ]
+      ]
+    },
+    {
+      "run": "C3_mill_multiextr_F3_tube",
+      "model": "F3_tube_r10_r5_h20.stl",
+      "expect_blocks": true,
+      "blocks_parsed": 97,
+      "bed_shift": [
+        100.0,
+        100.0
+      ],
+      "expected_blocks": 97,
+      "checked_blocks": [
+        {
+          "comp_overcut_max_mm": 0.0018,
+          "comp_band_excess_max_mm": 1.003,
+          "comp_ok": true,
+          "coverage_worst_gap_mm": -0.0014,
+          "coverage_ok": true,
+          "hole0_points_at_offset": 65,
+          "hole0_overcut_max_mm": 0.0,
+          "hole0_coverage_worst_gap_mm": 0.0063,
+          "entry_min_dist_mm": 2.25,
+          "entry_max_dist_mm": 2.25,
+          "entry_safe": true,
+          "n_cut_points": 135,
+          "n_paths": 1,
+          "block_index": 0,
+          "block_z": 0.9
+        },
+        {
+          "comp_overcut_max_mm": 0.0018,
+          "comp_band_excess_max_mm": 1.003,
+          "comp_ok": true,
+          "coverage_worst_gap_mm": -0.0014,
+          "coverage_ok": true,
+          "hole0_points_at_offset": 65,
+          "hole0_overcut_max_mm": 0.0,
+          "hole0_coverage_worst_gap_mm": 0.0063,
+          "entry_min_dist_mm": 2.25,
+          "entry_max_dist_mm": 2.25,
+          "entry_safe": true,
+          "n_cut_points": 135,
+          "n_paths": 1,
+          "block_index": 48,
+          "block_z": 10.5
+        },
+        {
+          "comp_overcut_max_mm": 0.0018,
+          "comp_band_excess_max_mm": 1.003,
+          "comp_ok": true,
+          "coverage_worst_gap_mm": -0.0014,
+          "coverage_ok": true,
+          "hole0_points_at_offset": 65,
+          "hole0_overcut_max_mm": 0.0,
+          "hole0_coverage_worst_gap_mm": 0.0063,
+          "entry_min_dist_mm": 7.5029,
+          "entry_max_dist_mm": 7.5029,
+          "entry_safe": true,
+          "n_cut_points": 135,
+          "n_paths": 1,
+          "block_index": 96,
+          "block_z": 20.1
+        }
+      ],
+      "geometry_ok": true,
+      "printed_extents": [
+        [
+          90.159,
+          90.159
+        ],
+        [
+          109.841,
+          109.841
+        ]
+      ]
+    },
+    {
+      "run": "C3c_ctrl_multiextr_F1_cube",
+      "model": "F1_cube_20mm.stl",
+      "expect_blocks": false,
+      "blocks_parsed": 0,
+      "geometry_ok": true
+    },
+    {
+      "run": "C3c_ctrl_multiextr_F3_tube",
+      "model": "F3_tube_r10_r5_h20.stl",
+      "expect_blocks": false,
+      "blocks_parsed": 0,
+      "geometry_ok": true
+    },
+    {
+      "run": "C4_mill_laser_F3_tube",
+      "model": "F3_tube_r10_r5_h20.stl",
+      "expect_blocks": true,
+      "blocks_parsed": 97,
+      "bed_shift": [
+        100.0,
+        100.0
+      ],
+      "expected_blocks": 97,
+      "checked_blocks": [
+        {
+          "comp_overcut_max_mm": 0.0018,
+          "comp_band_excess_max_mm": 1.003,
+          "comp_ok": true,
+          "coverage_worst_gap_mm": -0.0014,
+          "coverage_ok": true,
+          "hole0_points_at_offset": 65,
+          "hole0_overcut_max_mm": 0.0,
+          "hole0_coverage_worst_gap_mm": 0.0063,
+          "entry_min_dist_mm": 2.25,
+          "entry_max_dist_mm": 7.5029,
+          "entry_safe": true,
+          "n_cut_points": 134,
+          "n_paths": 2,
+          "block_index": 0,
+          "block_z": 0.9
+        },
+        {
+          "comp_overcut_max_mm": 0.0018,
+          "comp_band_excess_max_mm": 1.0029,
+          "comp_ok": true,
+          "coverage_worst_gap_mm": -0.0014,
+          "coverage_ok": true,
+          "hole0_points_at_offset": 65,
+          "hole0_overcut_max_mm": 0.0,
+          "hole0_coverage_worst_gap_mm": 0.0063,
+          "entry_min_dist_mm": 2.2476,
+          "entry_max_dist_mm": 7.5029,
+          "entry_safe": true,
+          "n_cut_points": 134,
+          "n_paths": 2,
+          "block_index": 48,
+          "block_z": 10.5
+        },
+        {
+          "comp_overcut_max_mm": 0.0018,
+          "comp_band_excess_max_mm": 1.003,
+          "comp_ok": true,
+          "coverage_worst_gap_mm": -0.0014,
+          "coverage_ok": true,
+          "hole0_points_at_offset": 65,
+          "hole0_overcut_max_mm": 0.0,
+          "hole0_coverage_worst_gap_mm": 0.0063,
+          "entry_min_dist_mm": 2.25,
+          "entry_max_dist_mm": 7.5029,
+          "entry_safe": true,
+          "n_cut_points": 134,
+          "n_paths": 2,
+          "block_index": 96,
+          "block_z": 20.1
+        }
+      ],
+      "geometry_ok": true,
+      "printed_extents": [
+        [
+          90.159,
+          90.159
+        ],
+        [
+          109.841,
+          109.841
+        ]
+      ]
+    },
+    {
+      "run": "C4b_mill_laser_F6_overhang",
+      "model": "F6_steps_overhang_disk.stl",
+      "expect_blocks": true,
+      "blocks_parsed": 122,
+      "bed_shift": [
+        85.0,
+        85.0
+      ],
+      "expected_blocks": 122,
+      "checked_blocks": [
+        {
+          "comp_overcut_max_mm": 0.0004,
+          "comp_band_excess_max_mm": 0.7501,
+          "comp_ok": true,
+          "coverage_worst_gap_mm": 0.0,
+          "coverage_ok": true,
+          "entry_min_dist_mm": 2.2498,
+          "entry_max_dist_mm": 2.2498,
+          "entry_safe": true,
+          "n_cut_points": 44,
+          "n_paths": 1,
+          "block_index": 0,
+          "block_z": 0.9
+        },
+        {
+          "comp_overcut_max_mm": 0.0006,
+          "comp_band_excess_max_mm": 0.7501,
+          "comp_ok": true,
+          "coverage_worst_gap_mm": 0.0,
+          "coverage_ok": true,
+          "entry_min_dist_mm": 2.2498,
+          "entry_max_dist_mm": 2.2498,
+          "entry_safe": true,
+          "n_cut_points": 42,
+          "n_paths": 1,
+          "block_index": 61,
+          "block_z": 13.1
+        },
+        {
+          "comp_overcut_max_mm": 0.0006,
+          "comp_band_excess_max_mm": 0.7501,
+          "comp_ok": true,
+          "coverage_worst_gap_mm": 0.0,
+          "coverage_ok": true,
+          "entry_min_dist_mm": 2.2498,
+          "entry_max_dist_mm": 2.2498,
+          "entry_safe": true,
+          "n_cut_points": 42,
+          "n_paths": 1,
+          "block_index": 70,
+          "block_z": 14.9
+        },
+        {
+          "comp_overcut_max_mm": 0.0017,
+          "comp_band_excess_max_mm": 0.7478,
+          "comp_ok": true,
+          "coverage_worst_gap_mm": -0.0015,
+          "coverage_ok": true,
+          "entry_min_dist_mm": 2.25,
+          "entry_max_dist_mm": 2.25,
+          "entry_safe": true,
+          "n_cut_points": 67,
+          "n_paths": 1,
+          "block_index": 105,
+          "block_z": 21.9
+        },
+        {
+          "comp_overcut_max_mm": 0.0017,
+          "comp_band_excess_max_mm": 0.7478,
+          "comp_ok": true,
+          "coverage_worst_gap_mm": -0.0015,
+          "coverage_ok": true,
+          "entry_min_dist_mm": 2.25,
+          "entry_max_dist_mm": 2.25,
+          "entry_safe": true,
+          "n_cut_points": 67,
+          "n_paths": 1,
+          "block_index": 121,
+          "block_z": 25.1
+        }
+      ],
+      "geometry_ok": true,
+      "printed_extents": [
+        [
+          82.738,
+          82.73
+        ],
+        [
+          117.262,
+          117.27
+        ]
+      ]
+    },
+    {
+      "run": "C4c_ctrl_no_laser_F3_tube",
+      "model": "F3_tube_r10_r5_h20.stl",
+      "expect_blocks": false,
+      "blocks_parsed": 0,
+      "geometry_ok": true
+    },
+    {
+      "run": "C4d_ctrl_no_laser_F6_overhang",
+      "model": "F6_steps_overhang_disk.stl",
+      "expect_blocks": false,
+      "blocks_parsed": 0,
+      "geometry_ok": true
+    },
+    {
+      "run": "D1_zlift5_F1_cube",
+      "model": "F1_cube_20mm.stl",
+      "expect_blocks": true,
+      "blocks_parsed": 97,
+      "bed_shift": [
+        90.0,
+        90.0
+      ],
+      "expected_blocks": 97,
+      "checked_blocks": [
+        {
+          "comp_overcut_max_mm": 0.0006,
+          "comp_band_excess_max_mm": 0.7501,
+          "comp_ok": true,
+          "coverage_worst_gap_mm": 0.0,
+          "coverage_ok": true,
+          "entry_min_dist_mm": 2.2498,
+          "entry_max_dist_mm": 2.2498,
+          "entry_safe": true,
+          "n_cut_points": 42,
+          "n_paths": 1,
+          "block_index": 0,
+          "block_z": 0.9
+        },
+        {
+          "comp_overcut_max_mm": 0.0006,
+          "comp_band_excess_max_mm": 0.7501,
+          "comp_ok": true,
+          "coverage_worst_gap_mm": 0.0,
+          "coverage_ok": true,
+          "entry_min_dist_mm": 2.2498,
+          "entry_max_dist_mm": 2.2498,
+          "entry_safe": true,
+          "n_cut_points": 42,
+          "n_paths": 1,
+          "block_index": 48,
+          "block_z": 10.5
+        },
+        {
+          "comp_overcut_max_mm": 0.0006,
+          "comp_band_excess_max_mm": 0.7498,
+          "comp_ok": true,
+          "coverage_worst_gap_mm": 0.0,
+          "coverage_ok": true,
+          "entry_min_dist_mm": 2.2501,
+          "entry_max_dist_mm": 2.2501,
+          "entry_safe": true,
+          "n_cut_points": 42,
+          "n_paths": 1,
+          "block_index": 96,
+          "block_z": 20.1
+        }
+      ],
+      "geometry_ok": true,
+      "printed_extents": [
+        [
+          90.158,
+          90.158
+        ],
+        [
+          109.842,
+          109.842
+        ]
+      ]
+    },
+    {
+      "run": "D2_zoffset1_F1_cube",
+      "model": "F1_cube_20mm.stl",
+      "expect_blocks": true,
+      "blocks_parsed": 97,
+      "bed_shift": [
+        90.0,
+        90.0
+      ],
+      "expected_blocks": 97,
+      "checked_blocks": [
+        {
+          "comp_overcut_max_mm": 0.0006,
+          "comp_band_excess_max_mm": 0.7501,
+          "comp_ok": true,
+          "coverage_worst_gap_mm": 0.0,
+          "coverage_ok": true,
+          "entry_min_dist_mm": 2.2498,
+          "entry_max_dist_mm": 2.2498,
+          "entry_safe": true,
+          "n_cut_points": 42,
+          "n_paths": 1,
+          "block_index": 0,
+          "block_z": 0.9
+        },
+        {
+          "comp_overcut_max_mm": 0.0006,
+          "comp_band_excess_max_mm": 0.7501,
+          "comp_ok": true,
+          "coverage_worst_gap_mm": 0.0,
+          "coverage_ok": true,
+          "entry_min_dist_mm": 2.2498,
+          "entry_max_dist_mm": 2.2498,
+          "entry_safe": true,
+          "n_cut_points": 42,
+          "n_paths": 1,
+          "block_index": 48,
+          "block_z": 10.5
+        },
+        {
+          "comp_overcut_max_mm": 0.0006,
+          "comp_band_excess_max_mm": 0.7498,
+          "comp_ok": true,
+          "coverage_worst_gap_mm": 0.0,
+          "coverage_ok": true,
+          "entry_min_dist_mm": 2.2501,
+          "entry_max_dist_mm": 2.2501,
+          "entry_safe": true,
+          "n_cut_points": 42,
+          "n_paths": 1,
+          "block_index": 96,
+          "block_z": 20.1
+        }
+      ],
+      "geometry_ok": true,
+      "printed_extents": [
+        [
+          90.158,
+          90.158
+        ],
+        [
+          109.842,
+          109.842
+        ]
+      ]
+    },
+    {
+      "run": "D3_extrasize200_F1_cube",
+      "model": "F1_cube_20mm.stl",
+      "expect_blocks": true,
+      "blocks_parsed": 97,
+      "bed_shift": [
+        90.0,
+        90.0
+      ],
+      "expected_blocks": 97,
+      "checked_blocks": [
+        {
+          "comp_overcut_max_mm": 0.0006,
+          "comp_band_excess_max_mm": 0.7501,
+          "comp_ok": true,
+          "coverage_worst_gap_mm": 0.0,
+          "coverage_ok": true,
+          "entry_min_dist_mm": 2.2498,
+          "entry_max_dist_mm": 2.2498,
+          "entry_safe": true,
+          "n_cut_points": 42,
+          "n_paths": 1,
+          "block_index": 0,
+          "block_z": 0.9
+        },
+        {
+          "comp_overcut_max_mm": 0.0006,
+          "comp_band_excess_max_mm": 0.7501,
+          "comp_ok": true,
+          "coverage_worst_gap_mm": 0.0,
+          "coverage_ok": true,
+          "entry_min_dist_mm": 2.2498,
+          "entry_max_dist_mm": 2.2498,
+          "entry_safe": true,
+          "n_cut_points": 42,
+          "n_paths": 1,
+          "block_index": 48,
+          "block_z": 10.5
+        },
+        {
+          "comp_overcut_max_mm": 0.0006,
+          "comp_band_excess_max_mm": 0.7498,
+          "comp_ok": true,
+          "coverage_worst_gap_mm": 0.0,
+          "coverage_ok": true,
+          "entry_min_dist_mm": 2.2501,
+          "entry_max_dist_mm": 2.2501,
+          "entry_safe": true,
+          "n_cut_points": 42,
+          "n_paths": 1,
+          "block_index": 96,
+          "block_z": 20.1
+        }
+      ],
+      "geometry_ok": true,
+      "printed_extents": [
+        [
+          90.141,
+          90.141
+        ],
+        [
+          109.859,
+          109.859
+        ]
+      ]
+    },
+    {
+      "run": "R1_repeat_C1_F1_cube",
+      "model": "F1_cube_20mm.stl",
+      "expect_blocks": true,
+      "blocks_parsed": 97,
+      "bed_shift": [
+        90.0,
+        90.0
+      ],
+      "expected_blocks": 97,
+      "checked_blocks": [
+        {
+          "comp_overcut_max_mm": 0.0006,
+          "comp_band_excess_max_mm": 0.7501,
+          "comp_ok": true,
+          "coverage_worst_gap_mm": 0.0,
+          "coverage_ok": true,
+          "entry_min_dist_mm": 2.2498,
+          "entry_max_dist_mm": 2.2498,
+          "entry_safe": true,
+          "n_cut_points": 42,
+          "n_paths": 1,
+          "block_index": 0,
+          "block_z": 0.9
+        },
+        {
+          "comp_overcut_max_mm": 0.0006,
+          "comp_band_excess_max_mm": 0.7501,
+          "comp_ok": true,
+          "coverage_worst_gap_mm": 0.0,
+          "coverage_ok": true,
+          "entry_min_dist_mm": 2.2498,
+          "entry_max_dist_mm": 2.2498,
+          "entry_safe": true,
+          "n_cut_points": 42,
+          "n_paths": 1,
+          "block_index": 48,
+          "block_z": 10.5
+        },
+        {
+          "comp_overcut_max_mm": 0.0006,
+          "comp_band_excess_max_mm": 0.7498,
+          "comp_ok": true,
+          "coverage_worst_gap_mm": 0.0,
+          "coverage_ok": true,
+          "entry_min_dist_mm": 2.2501,
+          "entry_max_dist_mm": 2.2501,
+          "entry_safe": true,
+          "n_cut_points": 42,
+          "n_paths": 1,
+          "block_index": 96,
+          "block_z": 20.1
+        }
+      ],
+      "geometry_ok": true,
+      "printed_extents": [
+        [
+          90.158,
+          90.158
+        ],
+        [
+          109.842,
+          109.842
+        ]
+      ]
+    },
+    {
+      "run": "H1_labels_twoobj_3mf",
+      "model": "L:H1_twoobj_labelplate.3mf",
+      "expect_blocks": true,
+      "blocks_parsed": 97,
+      "h1_object_rects": {
+        "G2_pillar_2x2x20 id:1 copy 0": [
+          89.0,
+          99.0,
+          91.0,
+          101.0
+        ],
+        "G1_cube_20mm id:0 copy 0": [
+          91.0,
+          90.0,
+          111.0,
+          110.0
+        ]
+      },
+      "h1": {
+        "cube_points": 1746,
+        "pillar_points": 2328,
+        "cube_overcut_max_mm": 0.0003,
+        "cube_band_excess_max_mm": 0.0005,
+        "cube_coverage_worst_gap_mm": Infinity,
+        "pillar_overcut_max_mm": 0.0,
+        "pillar_band_excess_max_mm": 22.6728,
+        "pillar_coverage_worst_gap_mm": Infinity
+      },
+      "geometry_ok": false
+    }
+  ],
+  "stock_allowance": {
+    "C1_150pct": {
+      "printed_centerline_extent_mm": 9.842
+    },
+    "D3_200pct": {
+      "printed_centerline_extent_mm": 9.859
+    },
+    "spacing_vs_width_mm": 0.034,
+    "growth_150pct_mm": 0.051,
+    "growth_200pct_mm": 0.068,
+    "allowance_ok": true
+  },
+  "determinism": {
+    "identical_mod_header": false,
+    "n_diff_lines": 1,
+    "first_diffs": [
+      "line 1: A='; generated by A3dp-Slicer 2.7.62.0 on 2026-12-02 at 16:03:34 UTC' B='; generated by A3dp-Slicer 2.7.62.0 on 2026-12-02 at 16:04:55 UTC'"
+    ]
+  },
+  "baseline_comparisons": [
+    {
+      "run": "C1_mill_classic_F1_cube",
+      "identical_mod_header": false,
+      "n_diff_lines": 15658,
+      "first_diffs": [
+        "line 1: A='; generated by A3dp-Slicer 2.7.62.0 on 2026-12-02 at 13:19:00 UTC' B='; generated by A3dp-Slicer 2.7.62.0 on 2026-12-02 at 16:03:34 UTC'",
+        "line 707: A='; extrude lr->milling' B=';MILLING_START'",
+        "line 708: A='G1 Z2.9 F7800' B='; extrude lr->milling'",
+        "line 709: A='G1 X111.958 Y88.892' B='G1 Z2.9 F7800'",
+        "line 710: A='G1 Z.9' B='; printing object F1_cube_20mm_stl id:0 copy 0'",
+        "line count A=16287 B=16772"
+      ],
+      "retract_histogram_equal": true
+    },
+    {
+      "run": "C1_mill_classic_F2_cyl",
+      "identical_mod_header": false,
+      "n_diff_lines": 26957,
+      "first_diffs": [
+        "line 1: A='; generated by A3dp-Slicer 2.7.62.0 on 2026-12-02 at 13:19:01 UTC' B='; generated by A3dp-Slicer 2.7.62.0 on 2026-12-02 at 16:03:35 UTC'",
+        "line 1312: A='; extrude lr->milling' B=';MILLING_START'",
+        "line 1313: A='G1 Z2.9 F7800' B='; extrude lr->milling'",
+        "line 1314: A='G1 X100.016 Y87.75' B='G1 Z2.9 F7800'",
+        "line 1315: A='G1 Z.9' B='; printing object F2_cylinder_r10_h20_stl id:0 copy 0'",
+        "line count A=27818 B=28303"
+      ],
+      "retract_histogram_equal": true
+    },
+    {
+      "run": "C1_mill_classic_F3_tube",
+      "identical_mod_header": false,
+      "n_diff_lines": 53962,
+      "first_diffs": [
+        "line 1: A='; generated by A3dp-Slicer 2.7.62.0 on 2026-12-02 at 13:19:02 UTC' B='; generated by A3dp-Slicer 2.7.62.0 on 2026-12-02 at 16:03:36 UTC'",
+        "line 110: A='G1 X93.487 Y93.487 F7800' B='G1 X95.54 Y96.31 F7800'",
+        "line 115: A='G1 X94.157 Y92.88 E.05588' B='G1 X95.525 Y96.327 E.00144'",
+        "line 116: A='G1 X94.883 Y92.342 E.11175' B='G1 X95.186 Y96.784 E.03656'",
+        "line 117: A='G1 X95.658 Y91.877 E.16762' B='G1 X94.894 Y97.271 E.07168'",
+        "line count A=27818 B=54220"
+      ],
+      "retract_histogram_equal": false,
+      "retract_hist_after": [
+        2.0,
+        2.1,
+        2.2,
+        2.3,
+        10.5
+      ],
+      "retract_hist_before": [
+        2.0,
+        2.3,
+        2.6,
+        3.2,
+        26.3
+      ]
+    },
+    {
+      "run": "C1_mill_classic_F4_thinwall",
+      "identical_mod_header": false,
+      "n_diff_lines": 54033,
+      "first_diffs": [
+        "line 1: A='; generated by A3dp-Slicer 2.7.62.0 on 2026-12-02 at 13:19:02 UTC' B='; generated by A3dp-Slicer 2.7.62.0 on 2026-12-02 at 16:03:38 UTC'",
+        "line 101: A='G1 X93.075 Y93.927 F7800' B='G1 X93.023 Y93.881 F7800'",
+        "line 103: A=';TYPE:Perimeter' B=';TYPE:External perimeter'",
+        "line 106: A='G1 X93.487 Y93.487 E.03726' B='G1 X92.638 Y94.351 E.03754'",
+        "line 107: A='G1 X93.927 Y93.075 E.07452' B='G1 X92.284 Y94.844 E.07508'",
+        "line count A=37415 B=54167"
+      ],
+      "retract_histogram_equal": false,
+      "retract_hist_after": [
+        2.0,
+        6.9,
+        23.6
+      ],
+      "retract_hist_before": [
+        2.0,
+        2.6,
+        5.1,
+        23.9,
+        26.3
+      ]
+    },
+    {
+      "run": "C1_mill_classic_F4b_narrowhole",
+      "identical_mod_header": false,
+      "n_diff_lines": 21862,
+      "first_diffs": [
+        "line 1: A='; generated by A3dp-Slicer 2.7.62.0 on 2026-12-02 at 13:19:08 UTC' B='; generated by A3dp-Slicer 2.7.62.0 on 2026-12-02 at 16:03:43 UTC'",
+        "line 1237: A='; extrude lr->milling' B=';MILLING_START'",
+        "line 1238: A='G1 Z2.9 F7800' B='; extrude lr->milling'",
+        "line 1239: A='G1 X115.018 Y82.75' B='G1 Z2.9 F7800'",
+        "line 1240: A='G1 Z.9' B='; printing object F4b_box30_narrow_2mm_hole_stl id:0 copy 0'",
+        "line count A=23074 B=23559"
+      ],
+      "retract_histogram_equal": true
+    },
+    {
+      "run": "C1_mill_classic_F5_L_islands",
+      "identical_mod_header": false,
+      "n_diff_lines": 30535,
+      "first_diffs": [
+        "line 1: A='; generated by A3dp-Slicer 2.7.62.0 on 2026-12-02 at 13:19:28 UTC' B='; generated by A3dp-Slicer 2.7.62.0 on 2026-12-02 at 16:04:04 UTC'",
+        "line 1360: A='; extrude lr->milling' B=';MILLING_START'",
+        "line 1361: A='G1 Z2.9 F7800' B='; extrude lr->milling'",
+        "line 1362: A='G1 X125.018 Y87.75' B='G1 Z2.9 F7800'",
+        "line 1363: A='G1 Z.9' B='; printing object F5_L_bracket_plus_island_stl id:0 copy 0'",
+        "line count A=31725 B=32210"
+      ],
+      "retract_histogram_equal": true
+    },
+    {
+      "run": "C1_mill_classic_F6_overhang",
+      "identical_mod_header": false,
+      "n_diff_lines": 27831,
+      "first_diffs": [
+        "line 1: A='; generated by A3dp-Slicer 2.7.62.0 on 2026-12-02 at 13:19:33 UTC' B='; generated by A3dp-Slicer 2.7.62.0 on 2026-12-02 at 16:04:08 UTC'",
+        "line 927: A='; extrude lr->milling' B=';MILLING_START'",
+        "line 928: A='G1 Z2.9 F7800' B='; extrude lr->milling'",
+        "line 929: A='G1 X115.018 Y82.75' B='G1 Z2.9 F7800'",
+        "line 930: A='G1 Z.9' B='; printing object F6_steps_overhang_disk_stl id:0 copy 0'",
+        "line count A=28650 B=29260"
+      ],
+      "retract_histogram_equal": true
+    },
+    {
+      "run": "C1c_ctrl_classic_F1_cube",
+      "identical_mod_header": false,
+      "n_diff_lines": 1,
+      "first_diffs": [
+        "line 1: A='; generated by A3dp-Slicer 2.7.62.0 on 2026-12-02 at 13:19:33 UTC' B='; generated by A3dp-Slicer 2.7.62.0 on 2026-12-02 at 16:04:09 UTC'"
+      ],
+      "retract_histogram_equal": true
+    },
+    {
+      "run": "C1c_ctrl_classic_F2_cyl",
+      "identical_mod_header": false,
+      "n_diff_lines": 1,
+      "first_diffs": [
+        "line 1: A='; generated by A3dp-Slicer 2.7.62.0 on 2026-12-02 at 13:19:33 UTC' B='; generated by A3dp-Slicer 2.7.62.0 on 2026-12-02 at 16:04:09 UTC'"
+      ],
+      "retract_histogram_equal": true
+    },
+    {
+      "run": "C1c_ctrl_classic_F3_tube",
+      "identical_mod_header": false,
+      "n_diff_lines": 38918,
+      "first_diffs": [
+        "line 1: A='; generated by A3dp-Slicer 2.7.62.0 on 2026-12-02 at 13:19:34 UTC' B='; generated by A3dp-Slicer 2.7.62.0 on 2026-12-02 at 16:04:10 UTC'",
+        "line 108: A='G1 X93.487 Y93.487 F7800' B='G1 X95.54 Y96.31 F7800'",
+        "line 113: A='G1 X94.157 Y92.88 E.05588' B='G1 X95.525 Y96.327 E.00144'",
+        "line 114: A='G1 X94.883 Y92.342 E.11175' B='G1 X95.186 Y96.784 E.03656'",
+        "line 115: A='G1 X95.658 Y91.877 E.16762' B='G1 X94.894 Y97.271 E.07168'",
+        "line count A=19646 B=39077"
+      ],
+      "retract_histogram_equal": true
+    },
+    {
+      "run": "C1c_ctrl_classic_F4_thinwall",
+      "identical_mod_header": false,
+      "n_diff_lines": 32724,
+      "first_diffs": [
+        "line 1: A='; generated by A3dp-Slicer 2.7.62.0 on 2026-12-02 at 13:19:34 UTC' B='; generated by A3dp-Slicer 2.7.62.0 on 2026-12-02 at 16:04:11 UTC'",
+        "line 99: A='G1 X93.075 Y93.927 F7800' B='G1 X93.023 Y93.881 F7800'",
+        "line 101: A=';TYPE:Perimeter' B=';TYPE:External perimeter'",
+        "line 104: A='G1 X93.487 Y93.487 E.03726' B='G1 X92.638 Y94.351 E.03754'",
+        "line 105: A='G1 X93.927 Y93.075 E.07452' B='G1 X92.284 Y94.844 E.07508'",
+        "line count A=26121 B=32834"
+      ],
+      "retract_histogram_equal": true
+    },
+    {
+      "run": "C1c_ctrl_classic_F4b_narrowhole",
+      "identical_mod_header": false,
+      "n_diff_lines": 1,
+      "first_diffs": [
+        "line 1: A='; generated by A3dp-Slicer 2.7.62.0 on 2026-12-02 at 13:19:35 UTC' B='; generated by A3dp-Slicer 2.7.62.0 on 2026-12-02 at 16:04:12 UTC'"
+      ],
+      "retract_histogram_equal": true
+    },
+    {
+      "run": "C1c_ctrl_classic_F5_L_islands",
+      "identical_mod_header": false,
+      "n_diff_lines": 1,
+      "first_diffs": [
+        "line 1: A='; generated by A3dp-Slicer 2.7.62.0 on 2026-12-02 at 13:19:35 UTC' B='; generated by A3dp-Slicer 2.7.62.0 on 2026-12-02 at 16:04:12 UTC'"
+      ],
+      "retract_histogram_equal": true
+    },
+    {
+      "run": "C1c_ctrl_classic_F6_overhang",
+      "identical_mod_header": false,
+      "n_diff_lines": 1,
+      "first_diffs": [
+        "line 1: A='; generated by A3dp-Slicer 2.7.62.0 on 2026-12-02 at 13:19:35 UTC' B='; generated by A3dp-Slicer 2.7.62.0 on 2026-12-02 at 16:04:12 UTC'"
+      ],
+      "retract_histogram_equal": true
+    },
+    {
+      "run": "C2_mill_arachne_F1_cube",
+      "identical_mod_header": false,
+      "n_diff_lines": 16143,
+      "first_diffs": [
+        "line 1: A='; generated by A3dp-Slicer 2.7.62.0 on 2026-12-02 at 13:19:40 UTC' B='; generated by A3dp-Slicer 2.7.62.0 on 2026-12-02 at 16:04:17 UTC'",
+        "line 710: A='; extrude lr->milling' B=';MILLING_START'",
+        "line 711: A='G1 Z2.9 F7800' B='; extrude lr->milling'",
+        "line 712: A='G1 X111.958 Y88.892' B='G1 Z2.9 F7800'",
+        "line 713: A='G1 Z.9' B='; printing object F1_cube_20mm_stl id:0 copy 0'",
+        "line count A=16578 B=17063"
+      ],
+      "retract_histogram_equal": true
+    },
+    {
+      "run": "C2_mill_arachne_F2_cyl",
+      "identical_mod_header": false,
+      "n_diff_lines": 26958,
+      "first_diffs": [
+        "line 1: A='; generated by A3dp-Slicer 2.7.62.0 on 2026-12-02 at 13:19:41 UTC' B='; generated by A3dp-Slicer 2.7.62.0 on 2026-12-02 at 16:04:18 UTC'",
+        "line 1312: A='; extrude lr->milling' B=';MILLING_START'",
+        "line 1313: A='G1 Z2.9 F7800' B='; extrude lr->milling'",
+        "line 1314: A='G1 X100.016 Y87.75' B='G1 Z2.9 F7800'",
+        "line 1315: A='G1 Z.9' B='; printing object F2_cylinder_r10_h20_stl id:0 copy 0'",
+        "line count A=27818 B=28303"
+      ],
+      "retract_histogram_equal": true
+    },
+    {
+      "run": "C2_mill_arachne_F3_tube",
+      "identical_mod_header": false,
+      "n_diff_lines": 48212,
+      "first_diffs": [
+        "line 1: A='; generated by A3dp-Slicer 2.7.62.0 on 2026-12-02 at 13:19:42 UTC' B='; generated by A3dp-Slicer 2.7.62.0 on 2026-12-02 at 16:04:19 UTC'",
+        "line 110: A='G1 X93.184 Y93.822 F7800' B='G1 X93.487 Y93.487 F7800'",
+        "line 115: A='G1 X93.822 Y93.184 E.05581' B='G1 X94.157 Y92.88 E.05588'",
+        "line 116: A='G1 X94.52 Y92.611 E.11161' B='G1 X94.883 Y92.342 E.11175'",
+        "line 117: A='G1 X95.271 Y92.109 E.16742' B='G1 X95.658 Y91.877 E.16762'",
+        "line count A=27818 B=48373"
+      ],
+      "retract_histogram_equal": false,
+      "retract_hist_after": [
+        2.0,
+        2.1,
+        4.7,
+        10.5
+      ],
+      "retract_hist_before": [
+        2.0,
+        2.3,
+        2.6,
+        6.5,
+        26.3
+      ]
+    },
+    {
+      "run": "C2c_ctrl_arachne_F1_cube",
+      "identical_mod_header": false,
+      "n_diff_lines": 1,
+      "first_diffs": [
+        "line 1: A='; generated by A3dp-Slicer 2.7.62.0 on 2026-12-02 at 13:19:42 UTC' B='; generated by A3dp-Slicer 2.7.62.0 on 2026-12-02 at 16:04:19 UTC'"
+      ],
+      "retract_histogram_equal": true
+    },
+    {
+      "run": "C2c_ctrl_arachne_F2_cyl",
+      "identical_mod_header": false,
+      "n_diff_lines": 1,
+      "first_diffs": [
+        "line 1: A='; generated by A3dp-Slicer 2.7.62.0 on 2026-12-02 at 13:19:42 UTC' B='; generated by A3dp-Slicer 2.7.62.0 on 2026-12-02 at 16:04:20 UTC'"
+      ],
+      "retract_histogram_equal": true
+    },
+    {
+      "run": "C2c_ctrl_arachne_F3_tube",
+      "identical_mod_header": false,
+      "n_diff_lines": 32573,
+      "first_diffs": [
+        "line 1: A='; generated by A3dp-Slicer 2.7.62.0 on 2026-12-02 at 13:19:43 UTC' B='; generated by A3dp-Slicer 2.7.62.0 on 2026-12-02 at 16:04:21 UTC'",
+        "line 108: A='G1 X93.184 Y93.822 F7800' B='G1 X93.487 Y93.487 F7800'",
+        "line 113: A='G1 X93.822 Y93.184 E.05581' B='G1 X94.157 Y92.88 E.05588'",
+        "line 114: A='G1 X94.52 Y92.611 E.11161' B='G1 X94.883 Y92.342 E.11175'",
+        "line 115: A='G1 X95.271 Y92.109 E.16742' B='G1 X95.658 Y91.877 E.16762'",
+        "line count A=19740 B=32734"
+      ],
+      "retract_histogram_equal": true
+    },
+    {
+      "run": "C3_mill_multiextr_F1_cube",
+      "identical_mod_header": false,
+      "n_diff_lines": 17012,
+      "first_diffs": [
+        "line 1: A='; generated by A3dp-Slicer 2.7.62.0 on 2026-12-02 at 13:19:48 UTC' B='; generated by A3dp-Slicer 2.7.62.0 on 2026-12-02 at 16:04:25 UTC'",
+        "line 759: A='; extrude lr->milling' B=';MILLING_START'",
+        "line 760: A='G1 E-2 F2400' B='; extrude lr->milling'",
+        "line 761: A='G1 X111.958 Y88.892 F7800' B='G92 E0'",
+        "line 762: A='G1 E0 F2400' B='G1 E-2 F2400'",
+        "line count A=17520 B=18102"
+      ],
+      "retract_histogram_equal": true
+    },
+    {
+      "run": "C3_mill_multiextr_F3_tube",
+      "identical_mod_header": false,
+      "n_diff_lines": 55432,
+      "first_diffs": [
+        "line 1: A='; generated by A3dp-Slicer 2.7.62.0 on 2026-12-02 at 13:19:48 UTC' B='; generated by A3dp-Slicer 2.7.62.0 on 2026-12-02 at 16:04:27 UTC'",
+        "line 112: A='G1 X93.487 Y93.487 F7800' B='G1 X95.54 Y96.31 F7800'",
+        "line 117: A='G1 X94.157 Y92.88 E.05588' B='G1 X95.525 Y96.327 E.00144'",
+        "line 118: A='G1 X94.883 Y92.342 E.11175' B='G1 X95.186 Y96.784 E.03656'",
+        "line 119: A='G1 X95.658 Y91.877 E.16762' B='G1 X94.894 Y97.271 E.07168'",
+        "line count A=29007 B=55616"
+      ],
+      "retract_histogram_equal": true
+    },
+    {
+      "run": "C3c_ctrl_multiextr_F1_cube",
+      "identical_mod_header": false,
+      "n_diff_lines": 1,
+      "first_diffs": [
+        "line 1: A='; generated by A3dp-Slicer 2.7.62.0 on 2026-12-02 at 13:19:49 UTC' B='; generated by A3dp-Slicer 2.7.62.0 on 2026-12-02 at 16:04:27 UTC'"
+      ],
+      "retract_histogram_equal": true
+    },
+    {
+      "run": "C3c_ctrl_multiextr_F3_tube",
+      "identical_mod_header": false,
+      "n_diff_lines": 39740,
+      "first_diffs": [
+        "line 1: A='; generated by A3dp-Slicer 2.7.62.0 on 2026-12-02 at 13:19:49 UTC' B='; generated by A3dp-Slicer 2.7.62.0 on 2026-12-02 at 16:04:28 UTC'",
+        "line 112: A='G1 X93.487 Y93.487 F7800' B='G1 X95.54 Y96.31 F7800'",
+        "line 117: A='G1 X94.157 Y92.88 E.05588' B='G1 X95.525 Y96.327 E.00144'",
+        "line 118: A='G1 X94.883 Y92.342 E.11175' B='G1 X95.186 Y96.784 E.03656'",
+        "line 119: A='G1 X95.658 Y91.877 E.16762' B='G1 X94.894 Y97.271 E.07168'",
+        "line count A=20653 B=39892"
+      ],
+      "retract_histogram_equal": true
+    },
+    {
+      "run": "C4_mill_laser_F3_tube",
+      "identical_mod_header": false,
+      "n_diff_lines": 53962,
+      "first_diffs": [
+        "line 1: A='; generated by A3dp-Slicer 2.7.62.0 on 2026-12-02 at 13:19:50 UTC' B='; generated by A3dp-Slicer 2.7.62.0 on 2026-12-02 at 16:04:29 UTC'",
+        "line 112: A='G1 X93.487 Y93.487 F7800' B='G1 X95.54 Y96.31 F7800'",
+        "line 117: A='G1 X94.157 Y92.88 E.05588' B='G1 X95.525 Y96.327 E.00144'",
+        "line 118: A='G1 X94.883 Y92.342 E.11175' B='G1 X95.186 Y96.784 E.03656'",
+        "line 119: A='G1 X95.658 Y91.877 E.16762' B='G1 X94.894 Y97.271 E.07168'",
+        "line count A=27820 B=54222"
+      ],
+      "retract_histogram_equal": false,
+      "retract_hist_after": [
+        2.0,
+        2.1,
+        2.2,
+        2.3,
+        10.5
+      ],
+      "retract_hist_before": [
+        2.0,
+        2.3,
+        2.6,
+        3.2,
+        26.3
+      ]
+    },
+    {
+      "run": "C4b_mill_laser_F6_overhang",
+      "identical_mod_header": false,
+      "n_diff_lines": 38902,
+      "first_diffs": [
+        "line 1: A='; generated by A3dp-Slicer 2.7.62.0 on 2026-12-02 at 13:20:52 UTC' B='; generated by A3dp-Slicer 2.7.62.0 on 2026-12-02 at 16:04:34 UTC'",
+        "line 1282: A='; extrude lr->milling' B=';MILLING_START'",
+        "line 1283: A='G1 Z2.9 F7800' B='; extrude lr->milling'",
+        "line 1284: A='G1 X116.958 Y83.892' B='G1 Z2.9 F7800'",
+        "line 1285: A='G1 Z.9' B='; printing object F6_steps_overhang_disk_stl id:0 copy 0'",
+        "line count A=39882 B=40492"
+      ],
+      "retract_histogram_equal": true
+    },
+    {
+      "run": "C4c_ctrl_no_laser_F3_tube",
+      "identical_mod_header": false,
+      "n_diff_lines": 38918,
+      "first_diffs": [
+        "line 1: A='; generated by A3dp-Slicer 2.7.62.0 on 2026-12-02 at 13:19:51 UTC' B='; generated by A3dp-Slicer 2.7.62.0 on 2026-12-02 at 16:04:35 UTC'",
+        "line 110: A='G1 X93.487 Y93.487 F7800' B='G1 X95.54 Y96.31 F7800'",
+        "line 115: A='G1 X94.157 Y92.88 E.05588' B='G1 X95.525 Y96.327 E.00144'",
+        "line 116: A='G1 X94.883 Y92.342 E.11175' B='G1 X95.186 Y96.784 E.03656'",
+        "line 117: A='G1 X95.658 Y91.877 E.16762' B='G1 X94.894 Y97.271 E.07168'",
+        "line count A=19648 B=39079"
+      ],
+      "retract_histogram_equal": true
+    },
+    {
+      "run": "C4d_ctrl_no_laser_F6_overhang",
+      "identical_mod_header": false,
+      "n_diff_lines": 1,
+      "first_diffs": [
+        "line 1: A='; generated by A3dp-Slicer 2.7.62.0 on 2026-12-02 at 13:20:52 UTC' B='; generated by A3dp-Slicer 2.7.62.0 on 2026-12-02 at 16:04:36 UTC'"
+      ],
+      "retract_histogram_equal": true
+    },
+    {
+      "run": "D1_zlift5_F1_cube",
+      "identical_mod_header": false,
+      "n_diff_lines": 15658,
+      "first_diffs": [
+        "line 1: A='; generated by A3dp-Slicer 2.7.62.0 on 2026-12-02 at 13:22:41 UTC' B='; generated by A3dp-Slicer 2.7.62.0 on 2026-12-02 at 16:04:40 UTC'",
+        "line 707: A='; extrude lr->milling' B=';MILLING_START'",
+        "line 708: A='G1 Z5.9 F7800' B='; extrude lr->milling'",
+        "line 709: A='G1 X111.958 Y88.892' B='G1 Z5.9 F7800'",
+        "line 710: A='G1 Z.9' B='; printing object F1_cube_20mm_stl id:0 copy 0'",
+        "line count A=16287 B=16772"
+      ],
+      "retract_histogram_equal": true
+    },
+    {
+      "run": "D2_zoffset1_F1_cube",
+      "identical_mod_header": false,
+      "n_diff_lines": 15658,
+      "first_diffs": [
+        "line 1: A='; generated by A3dp-Slicer 2.7.62.0 on 2026-12-02 at 13:22:46 UTC' B='; generated by A3dp-Slicer 2.7.62.0 on 2026-12-02 at 16:04:45 UTC'",
+        "line 707: A='; extrude lr->milling' B=';MILLING_START'",
+        "line 708: A='G1 Z2.9 F7800' B='; extrude lr->milling'",
+        "line 709: A='G1 X111.958 Y88.892' B='G1 Z2.9 F7800'",
+        "line 710: A='G1 Z.9' B='; printing object F1_cube_20mm_stl id:0 copy 0'",
+        "line count A=16287 B=16772"
+      ],
+      "retract_histogram_equal": true
+    },
+    {
+      "run": "D3_extrasize200_F1_cube",
+      "before": "absent-in-baseline"
+    },
+    {
+      "run": "R1_repeat_C1_F1_cube",
+      "before": "absent-in-baseline"
+    },
+    {
+      "run": "H1_labels_twoobj_3mf",
+      "before": "absent-in-baseline"
+    }
+  ],
+  "stderr_diagnostics": {}
+}

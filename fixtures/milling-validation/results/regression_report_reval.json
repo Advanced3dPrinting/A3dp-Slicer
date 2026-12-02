@@ -1,0 +1,2754 @@
+{
+  "slicer": "/home/rob/benchroot5/bin/bench-slicer5",
+  "n_runs": 33,
+  "exit_vs_export": [
+    {
+      "run": "C1_mill_classic_F1_cube",
+      "exit_code": 0,
+      "timed_out": false,
+      "export_complete": true,
+      "detail": "stats=True M84=True"
+    },
+    {
+      "run": "C1_mill_classic_F2_cyl",
+      "exit_code": 0,
+      "timed_out": false,
+      "export_complete": true,
+      "detail": "stats=True M84=True"
+    },
+    {
+      "run": "C1_mill_classic_F3_tube",
+      "exit_code": 0,
+      "timed_out": false,
+      "export_complete": true,
+      "detail": "stats=True M84=True"
+    },
+    {
+      "run": "C1_mill_classic_F4_thinwall",
+      "exit_code": 0,
+      "timed_out": false,
+      "export_complete": true,
+      "detail": "stats=True M84=True"
+    },
+    {
+      "run": "C1_mill_classic_F4b_narrowhole",
+      "exit_code": 0,
+      "timed_out": false,
+      "export_complete": true,
+      "detail": "stats=True M84=True"
+    },
+    {
+      "run": "C1_mill_classic_F5_L_islands",
+      "exit_code": 0,
+      "timed_out": false,
+      "export_complete": true,
+      "detail": "stats=True M84=True"
+    },
+    {
+      "run": "C1_mill_classic_F6_overhang",
+      "exit_code": 0,
+      "timed_out": false,
+      "export_complete": true,
+      "detail": "stats=True M84=True"
+    },
+    {
+      "run": "C1c_ctrl_classic_F1_cube",
+      "exit_code": 0,
+      "timed_out": false,
+      "export_complete": true,
+      "detail": "stats=True M84=True"
+    },
+    {
+      "run": "C1c_ctrl_classic_F2_cyl",
+      "exit_code": 0,
+      "timed_out": false,
+      "export_complete": true,
+      "detail": "stats=True M84=True"
+    },
+    {
+      "run": "C1c_ctrl_classic_F3_tube",
+      "exit_code": 0,
+      "timed_out": false,
+      "export_complete": true,
+      "detail": "stats=True M84=True"
+    },
+    {
+      "run": "C1c_ctrl_classic_F4_thinwall",
+      "exit_code": 0,
+      "timed_out": false,
+      "export_complete": true,
+      "detail": "stats=True M84=True"
+    },
+    {
+      "run": "C1c_ctrl_classic_F4b_narrowhole",
+      "exit_code": 0,
+      "timed_out": false,
+      "export_complete": true,
+      "detail": "stats=True M84=True"
+    },
+    {
+      "run": "C1c_ctrl_classic_F5_L_islands",
+      "exit_code": 0,
+      "timed_out": false,
+      "export_complete": true,
+      "detail": "stats=True M84=True"
+    },
+    {
+      "run": "C1c_ctrl_classic_F6_overhang",
+      "exit_code": 0,
+      "timed_out": false,
+      "export_complete": true,
+      "detail": "stats=True M84=True"
+    },
+    {
+      "run": "C2_mill_arachne_F1_cube",
+      "exit_code": 0,
+      "timed_out": false,
+      "export_complete": true,
+      "detail": "stats=True M84=True"
+    },
+    {
+      "run": "C2_mill_arachne_F2_cyl",
+      "exit_code": 0,
+      "timed_out": false,
+      "export_complete": true,
+      "detail": "stats=True M84=True"
+    },
+    {
+      "run": "C2_mill_arachne_F3_tube",
+      "exit_code": 0,
+      "timed_out": false,
+      "export_complete": true,
+      "detail": "stats=True M84=True"
+    },
+    {
+      "run": "C2c_ctrl_arachne_F1_cube",
+      "exit_code": 0,
+      "timed_out": false,
+      "export_complete": true,
+      "detail": "stats=True M84=True"
+    },
+    {
+      "run": "C2c_ctrl_arachne_F2_cyl",
+      "exit_code": 0,
+      "timed_out": false,
+      "export_complete": true,
+      "detail": "stats=True M84=True"
+    },
+    {
+      "run": "C2c_ctrl_arachne_F3_tube",
+      "exit_code": 0,
+      "timed_out": false,
+      "export_complete": true,
+      "detail": "stats=True M84=True"
+    },
+    {
+      "run": "C3_mill_multiextr_F1_cube",
+      "exit_code": 0,
+      "timed_out": false,
+      "export_complete": true,
+      "detail": "stats=True M84=True"
+    },
+    {
+      "run": "C3_mill_multiextr_F3_tube",
+      "exit_code": 0,
+      "timed_out": false,
+      "export_complete": true,
+      "detail": "stats=True M84=True"
+    },
+    {
+      "run": "C3c_ctrl_multiextr_F1_cube",
+      "exit_code": 0,
+      "timed_out": false,
+      "export_complete": true,
+      "detail": "stats=True M84=True"
+    },
+    {
+      "run": "C3c_ctrl_multiextr_F3_tube",
+      "exit_code": 0,
+      "timed_out": false,
+      "export_complete": true,
+      "detail": "stats=True M84=True"
+    },
+    {
+      "run": "C4_mill_laser_F3_tube",
+      "exit_code": 0,
+      "timed_out": false,
+      "export_complete": true,
+      "detail": "stats=True M84=True"
+    },
+    {
+      "run": "C4b_mill_laser_F6_overhang",
+      "exit_code": 0,
+      "timed_out": false,
+      "export_complete": true,
+      "detail": "stats=True M84=True"
+    },
+    {
+      "run": "C4c_ctrl_no_laser_F3_tube",
+      "exit_code": 0,
+      "timed_out": false,
+      "export_complete": true,
+      "detail": "stats=True M84=True"
+    },
+    {
+      "run": "C4d_ctrl_no_laser_F6_overhang",
+      "exit_code": 0,
+      "timed_out": false,
+      "export_complete": true,
+      "detail": "stats=True M84=True"
+    },
+    {
+      "run": "D1_zlift5_F1_cube",
+      "exit_code": 0,
+      "timed_out": false,
+      "export_complete": true,
+      "detail": "stats=True M84=True"
+    },
+    {
+      "run": "D2_zoffset1_F1_cube",
+      "exit_code": 0,
+      "timed_out": false,
+      "export_complete": true,
+      "detail": "stats=True M84=True"
+    },
+    {
+      "run": "D3_extrasize200_F1_cube",
+      "exit_code": 0,
+      "timed_out": false,
+      "export_complete": true,
+      "detail": "stats=True M84=True"
+    },
+    {
+      "run": "R1_repeat_C1_F1_cube",
+      "exit_code": 0,
+      "timed_out": false,
+      "export_complete": true,
+      "detail": "stats=True M84=True"
+    },
+    {
+      "run": "H1_labels_twoobj_3mf",
+      "exit_code": 0,
+      "timed_out": false,
+      "export_complete": true,
+      "detail": "stats=True M84=True"
+    }
+  ],
+  "sequence_all_ok": true,
+  "sequence": [
+    {
+      "run": "C1_mill_classic_F1_cube",
+      "blocks": 97,
+      "errors": [],
+      "notes": [
+        "C1_mill_classic_F1_cube block 0 (line 703): cut_z=0.9 z_moves=[2.9, 0.9, 2.9]",
+        "C1_mill_classic_F1_cube block 1 (line 858): cut_z=1.1 z_moves=[3.1, 1.1, 3.1]",
+        "C1_mill_classic_F1_cube block 2 (line 1013): cut_z=1.3 z_moves=[3.3, 1.3, 3.3]",
+        "C1_mill_classic_F1_cube block 3 (line 1168): cut_z=1.5 z_moves=[3.5, 1.5, 3.5]"
+      ],
+      "max_global_retract": 35.375,
+      "retract_depth_histogram": [
+        2.0,
+        2.1,
+        21.4,
+        33.0,
+        35.4
+      ],
+      "toolchange_ids": [
+        0
+      ],
+      "toolchange_count": 1
+    },
+    {
+      "run": "C1_mill_classic_F2_cyl",
+      "blocks": 97,
+      "errors": [],
+      "notes": [
+        "C1_mill_classic_F2_cyl block 0 (line 1308): cut_z=0.9 z_moves=[2.9, 0.9, 2.9]",
+        "C1_mill_classic_F2_cyl block 1 (line 1577): cut_z=1.1 z_moves=[3.1, 1.1, 3.1]",
+        "C1_mill_classic_F2_cyl block 2 (line 1846): cut_z=1.3 z_moves=[3.3, 1.3, 3.3]",
+        "C1_mill_classic_F2_cyl block 3 (line 2115): cut_z=1.5 z_moves=[3.5, 1.5, 3.5]"
+      ],
+      "max_global_retract": 26.2778,
+      "retract_depth_histogram": [
+        2.0,
+        2.3,
+        2.6,
+        3.2,
+        26.3
+      ],
+      "toolchange_ids": [
+        0
+      ],
+      "toolchange_count": 1
+    },
+    {
+      "run": "C1_mill_classic_F3_tube",
+      "blocks": 97,
+      "errors": [],
+      "notes": [
+        "C1_mill_classic_F3_tube block 0 (line 2656): cut_z=0.9 z_moves=[2.9, 0.9, 2.9, 0.9, 2.9]",
+        "C1_mill_classic_F3_tube block 1 (line 3176): cut_z=1.1 z_moves=[3.1, 1.1, 3.1, 1.1, 3.1]",
+        "C1_mill_classic_F3_tube block 2 (line 3696): cut_z=1.3 z_moves=[3.3, 1.3, 3.3, 1.3, 3.3]",
+        "C1_mill_classic_F3_tube block 3 (line 4216): cut_z=1.5 z_moves=[3.5, 1.5, 3.5, 1.5, 3.5]"
+      ],
+      "max_global_retract": 10.467,
+      "retract_depth_histogram": [
+        2.0,
+        2.1,
+        2.2,
+        2.3,
+        10.5
+      ],
+      "toolchange_ids": [
+        0
+      ],
+      "toolchange_count": 1
+    },
+    {
+      "run": "C1_mill_classic_F4_thinwall",
+      "blocks": 97,
+      "errors": [],
+      "notes": [
+        "C1_mill_classic_F4_thinwall block 0 (line 1275): cut_z=0.9 z_moves=[2.9, 0.9, 2.9, 0.9, 2.9]",
+        "C1_mill_classic_F4_thinwall block 1 (line 1818): cut_z=1.1 z_moves=[3.1, 1.1, 3.1, 1.1, 3.1]",
+        "C1_mill_classic_F4_thinwall block 2 (line 2361): cut_z=1.3 z_moves=[3.3, 1.3, 3.3, 1.3, 3.3]",
+        "C1_mill_classic_F4_thinwall block 3 (line 2904): cut_z=1.5 z_moves=[3.5, 1.5, 3.5, 1.5, 3.5]"
+      ],
+      "max_global_retract": 23.6158,
+      "retract_depth_histogram": [
+        2.0,
+        6.9,
+        23.6
+      ],
+      "toolchange_ids": [
+        0
+      ],
+      "toolchange_count": 1
+    },
+    {
+      "run": "C1_mill_classic_F4b_narrowhole",
+      "blocks": 97,
+      "errors": [],
+      "notes": [
+        "C1_mill_classic_F4b_narrowhole block 0 (line 1233): cut_z=0.9 z_moves=[2.9, 0.9, 2.9]",
+        "C1_mill_classic_F4b_narrowhole block 1 (line 1449): cut_z=1.1 z_moves=[3.1, 1.1, 3.1]",
+        "C1_mill_classic_F4b_narrowhole block 2 (line 1665): cut_z=1.3 z_moves=[3.3, 1.3, 3.3]",
+        "C1_mill_classic_F4b_narrowhole block 3 (line 1881): cut_z=1.5 z_moves=[3.5, 1.5, 3.5]"
+      ],
+      "max_global_retract": 37.1223,
+      "retract_depth_histogram": [
+        2.0,
+        2.6,
+        11.3,
+        34.9,
+        37.1
+      ],
+      "toolchange_ids": [
+        0
+      ],
+      "toolchange_count": 1
+    },
+    {
+      "run": "C1_mill_classic_F5_L_islands",
+      "blocks": 97,
+      "errors": [],
+      "notes": [
+        "C1_mill_classic_F5_L_islands block 0 (line 1356): cut_z=0.9 z_moves=[2.9, 0.9, 2.9, 0.9, 2.9]",
+        "C1_mill_classic_F5_L_islands block 1 (line 1659): cut_z=1.1 z_moves=[3.1, 1.1, 3.1, 1.1, 3.1]",
+        "C1_mill_classic_F5_L_islands block 2 (line 1962): cut_z=1.3 z_moves=[3.3, 1.3, 3.3, 1.3, 3.3]",
+        "C1_mill_classic_F5_L_islands block 3 (line 2265): cut_z=1.5 z_moves=[3.5, 1.5, 3.5, 1.5, 3.5]"
+      ],
+      "max_global_retract": 10.3727,
+      "retract_depth_histogram": [
+        2.0,
+        2.4,
+        5.8,
+        9.2,
+        10.4
+      ],
+      "toolchange_ids": [
+        0
+      ],
+      "toolchange_count": 1
+    },
+    {
+      "run": "C1_mill_classic_F6_overhang",
+      "blocks": 122,
+      "errors": [],
+      "notes": [
+        "C1_mill_classic_F6_overhang block 0 (line 923): cut_z=0.9 z_moves=[2.9, 0.9, 2.9]",
+        "C1_mill_classic_F6_overhang block 1 (line 1104): cut_z=1.1 z_moves=[3.1, 1.1, 3.1]",
+        "C1_mill_classic_F6_overhang block 2 (line 1285): cut_z=1.3 z_moves=[3.3, 1.3, 3.3]",
+        "C1_mill_classic_F6_overhang block 3 (line 1466): cut_z=1.5 z_moves=[3.5, 1.5, 3.5]"
+      ],
+      "max_global_retract": 57.9612,
+      "retract_depth_histogram": [
+        0.1,
+        2.0,
+        2.1,
+        2.2,
+        2.8,
+        2.9,
+        3.0,
+        3.3,
+        3.4,
+        5.9,
+        7.9,
+        22.8,
+        58.0
+      ],
+      "toolchange_ids": [
+        0
+      ],
+      "toolchange_count": 1
+    },
+    {
+      "run": "C1c_ctrl_classic_F1_cube",
+      "blocks": 0,
+      "errors": [],
+      "notes": [],
+      "max_global_retract": 2.0,
+      "retract_depth_histogram": [
+        2.0
+      ],
+      "toolchange_ids": [],
+      "toolchange_count": 0
+    },
+    {
+      "run": "C1c_ctrl_classic_F2_cyl",
+      "blocks": 0,
+      "errors": [],
+      "notes": [],
+      "max_global_retract": 2.0,
+      "retract_depth_histogram": [
+        2.0
+      ],
+      "toolchange_ids": [],
+      "toolchange_count": 0
+    },
+    {
+      "run": "C1c_ctrl_classic_F3_tube",
+      "blocks": 0,
+      "errors": [],
+      "notes": [],
+      "max_global_retract": 2.0,
+      "retract_depth_histogram": [
+        2.0
+      ],
+      "toolchange_ids": [],
+      "toolchange_count": 0
+    },
+    {
+      "run": "C1c_ctrl_classic_F4_thinwall",
+      "blocks": 0,
+      "errors": [],
+      "notes": [],
+      "max_global_retract": 2.0,
+      "retract_depth_histogram": [
+        2.0
+      ],
+      "toolchange_ids": [],
+      "toolchange_count": 0
+    },
+    {
+      "run": "C1c_ctrl_classic_F4b_narrowhole",
+      "blocks": 0,
+      "errors": [],
+      "notes": [],
+      "max_global_retract": 2.0,
+      "retract_depth_histogram": [
+        2.0
+      ],
+      "toolchange_ids": [],
+      "toolchange_count": 0
+    },
+    {
+      "run": "C1c_ctrl_classic_F5_L_islands",
+      "blocks": 0,
+      "errors": [],
+      "notes": [],
+      "max_global_retract": 2.0,
+      "retract_depth_histogram": [
+        2.0
+      ],
+      "toolchange_ids": [],
+      "toolchange_count": 0
+    },
+    {
+      "run": "C1c_ctrl_classic_F6_overhang",
+      "blocks": 0,
+      "errors": [],
+      "notes": [],
+      "max_global_retract": 2.0,
+      "retract_depth_histogram": [
+        2.0
+      ],
+      "toolchange_ids": [],
+      "toolchange_count": 0
+    },
+    {
+      "run": "C2_mill_arachne_F1_cube",
+      "blocks": 97,
+      "errors": [],
+      "notes": [
+        "C2_mill_arachne_F1_cube block 0 (line 706): cut_z=0.9 z_moves=[2.9, 0.9, 2.9]",
+        "C2_mill_arachne_F1_cube block 1 (line 864): cut_z=1.1 z_moves=[3.1, 1.1, 3.1]",
+        "C2_mill_arachne_F1_cube block 2 (line 1022): cut_z=1.3 z_moves=[3.3, 1.3, 3.3]",
+        "C2_mill_arachne_F1_cube block 3 (line 1180): cut_z=1.5 z_moves=[3.5, 1.5, 3.5]"
+      ],
+      "max_global_retract": 35.375,
+      "retract_depth_histogram": [
+        2.0,
+        2.1,
+        21.4,
+        33.0,
+        35.4
+      ],
+      "toolchange_ids": [
+        0
+      ],
+      "toolchange_count": 1
+    },
+    {
+      "run": "C2_mill_arachne_F2_cyl",
+      "blocks": 97,
+      "errors": [],
+      "notes": [
+        "C2_mill_arachne_F2_cyl block 0 (line 1308): cut_z=0.9 z_moves=[2.9, 0.9, 2.9]",
+        "C2_mill_arachne_F2_cyl block 1 (line 1577): cut_z=1.1 z_moves=[3.1, 1.1, 3.1]",
+        "C2_mill_arachne_F2_cyl block 2 (line 1846): cut_z=1.3 z_moves=[3.3, 1.3, 3.3]",
+        "C2_mill_arachne_F2_cyl block 3 (line 2115): cut_z=1.5 z_moves=[3.5, 1.5, 3.5]"
+      ],
+      "max_global_retract": 26.2778,
+      "retract_depth_histogram": [
+        2.0,
+        2.3,
+        2.6,
+        6.5,
+        26.3
+      ],
+      "toolchange_ids": [
+        0
+      ],
+      "toolchange_count": 1
+    },
+    {
+      "run": "C2_mill_arachne_F3_tube",
+      "blocks": 97,
+      "errors": [],
+      "notes": [
+        "C2_mill_arachne_F3_tube block 0 (line 2419): cut_z=0.9 z_moves=[2.9, 0.9, 2.9, 0.9, 2.9]",
+        "C2_mill_arachne_F3_tube block 1 (line 2879): cut_z=1.1 z_moves=[3.1, 1.1, 3.1, 1.1, 3.1]",
+        "C2_mill_arachne_F3_tube block 2 (line 3339): cut_z=1.3 z_moves=[3.3, 1.3, 3.3, 1.3, 3.3]",
+        "C2_mill_arachne_F3_tube block 3 (line 3799): cut_z=1.5 z_moves=[3.5, 1.5, 3.5, 1.5, 3.5]"
+      ],
+      "max_global_retract": 10.4912,
+      "retract_depth_histogram": [
+        2.0,
+        2.1,
+        4.7,
+        10.5
+      ],
+      "toolchange_ids": [
+        0
+      ],
+      "toolchange_count": 1
+    },
+    {
+      "run": "C2c_ctrl_arachne_F1_cube",
+      "blocks": 0,
+      "errors": [],
+      "notes": [],
+      "max_global_retract": 2.0,
+      "retract_depth_histogram": [
+        2.0
+      ],
+      "toolchange_ids": [],
+      "toolchange_count": 0
+    },
+    {
+      "run": "C2c_ctrl_arachne_F2_cyl",
+      "blocks": 0,
+      "errors": [],
+      "notes": [],
+      "max_global_retract": 2.0,
+      "retract_depth_histogram": [
+        2.0
+      ],
+      "toolchange_ids": [],
+      "toolchange_count": 0
+    },
+    {
+      "run": "C2c_ctrl_arachne_F3_tube",
+      "blocks": 0,
+      "errors": [],
+      "notes": [],
+      "max_global_retract": 2.0,
+      "retract_depth_histogram": [
+        2.0
+      ],
+      "toolchange_ids": [],
+      "toolchange_count": 0
+    },
+    {
+      "run": "C3_mill_multiextr_F1_cube",
+      "blocks": 97,
+      "errors": [],
+      "notes": [
+        "C3_mill_multiextr_F1_cube block 0 (line 755): cut_z=0.9 z_moves=[2.9]",
+        "C3_mill_multiextr_F1_cube block 1 (line 922): cut_z=1.1 z_moves=[3.1]",
+        "C3_mill_multiextr_F1_cube block 2 (line 1088): cut_z=1.3 z_moves=[3.3]",
+        "C3_mill_multiextr_F1_cube block 3 (line 1255): cut_z=1.5 z_moves=[3.5]"
+      ],
+      "max_global_retract": 10.0,
+      "retract_depth_histogram": [
+        2.0,
+        10.0
+      ],
+      "toolchange_ids": [
+        0,
+        1
+      ],
+      "toolchange_count": 101
+    },
+    {
+      "run": "C3_mill_multiextr_F3_tube",
+      "blocks": 97,
+      "errors": [],
+      "notes": [
+        "C3_mill_multiextr_F3_tube block 0 (line 2736): cut_z=0.9 z_moves=[2.9]",
+        "C3_mill_multiextr_F3_tube block 1 (line 3268): cut_z=1.1 z_moves=[3.1]",
+        "C3_mill_multiextr_F3_tube block 2 (line 3799): cut_z=1.3 z_moves=[3.3]",
+        "C3_mill_multiextr_F3_tube block 3 (line 4331): cut_z=1.5 z_moves=[3.5]"
+      ],
+      "max_global_retract": 10.0,
+      "retract_depth_histogram": [
+        2.0,
+        10.0
+      ],
+      "toolchange_ids": [
+        0,
+        1
+      ],
+      "toolchange_count": 101
+    },
+    {
+      "run": "C3c_ctrl_multiextr_F1_cube",
+      "blocks": 0,
+      "errors": [],
+      "notes": [],
+      "max_global_retract": 10.0,
+      "retract_depth_histogram": [
+        2.0,
+        10.0
+      ],
+      "toolchange_ids": [
+        0,
+        1
+      ],
+      "toolchange_count": 101
+    },
+    {
+      "run": "C3c_ctrl_multiextr_F3_tube",
+      "blocks": 0,
+      "errors": [],
+      "notes": [],
+      "max_global_retract": 10.0,
+      "retract_depth_histogram": [
+        2.0,
+        10.0
+      ],
+      "toolchange_ids": [
+        0,
+        1
+      ],
+      "toolchange_count": 101
+    },
+    {
+      "run": "C4_mill_laser_F3_tube",
+      "blocks": 97,
+      "errors": [],
+      "notes": [
+        "C4_mill_laser_F3_tube block 0 (line 2658): cut_z=0.9 z_moves=[2.9, 0.9, 2.9, 0.9, 2.9]",
+        "C4_mill_laser_F3_tube block 1 (line 3178): cut_z=1.1 z_moves=[3.1, 1.1, 3.1, 1.1, 3.1]",
+        "C4_mill_laser_F3_tube block 2 (line 3698): cut_z=1.3 z_moves=[3.3, 1.3, 3.3, 1.3, 3.3]",
+        "C4_mill_laser_F3_tube block 3 (line 4218): cut_z=1.5 z_moves=[3.5, 1.5, 3.5, 1.5, 3.5]"
+      ],
+      "max_global_retract": 10.467,
+      "retract_depth_histogram": [
+        2.0,
+        2.1,
+        2.2,
+        2.3,
+        10.5
+      ],
+      "toolchange_ids": [
+        0
+      ],
+      "toolchange_count": 1
+    },
+    {
+      "run": "C4b_mill_laser_F6_overhang",
+      "blocks": 122,
+      "errors": [],
+      "notes": [
+        "C4b_mill_laser_F6_overhang block 0 (line 1278): cut_z=0.9 z_moves=[2.9, 0.9, 2.9]",
+        "C4b_mill_laser_F6_overhang block 1 (line 1459): cut_z=1.1 z_moves=[3.1, 1.1, 3.1]",
+        "C4b_mill_laser_F6_overhang block 2 (line 1709): cut_z=1.3 z_moves=[3.3, 1.3, 3.3]",
+        "C4b_mill_laser_F6_overhang block 3 (line 1959): cut_z=1.5 z_moves=[3.5, 1.5, 3.5]"
+      ],
+      "max_global_retract": 96.2147,
+      "retract_depth_histogram": [
+        0.0,
+        2.0,
+        2.1,
+        2.2,
+        2.8,
+        2.9,
+        3.0,
+        3.2,
+        3.3,
+        3.4,
+        3.6,
+        3.8,
+        3.9,
+        7.9,
+        17.7,
+        22.8,
+        40.9,
+        58.0,
+        96.2
+      ],
+      "toolchange_ids": [
+        0
+      ],
+      "toolchange_count": 1
+    },
+    {
+      "run": "C4c_ctrl_no_laser_F3_tube",
+      "blocks": 0,
+      "errors": [],
+      "notes": [],
+      "max_global_retract": 2.0,
+      "retract_depth_histogram": [
+        2.0
+      ],
+      "toolchange_ids": [],
+      "toolchange_count": 0
+    },
+    {
+      "run": "C4d_ctrl_no_laser_F6_overhang",
+      "blocks": 0,
+      "errors": [],
+      "notes": [],
+      "max_global_retract": 2.0,
+      "retract_depth_histogram": [
+        2.0
+      ],
+      "toolchange_ids": [],
+      "toolchange_count": 0
+    },
+    {
+      "run": "D1_zlift5_F1_cube",
+      "blocks": 97,
+      "errors": [],
+      "notes": [
+        "D1_zlift5_F1_cube block 0 (line 703): cut_z=0.9 z_moves=[5.9, 0.9, 5.9]",
+        "D1_zlift5_F1_cube block 1 (line 858): cut_z=1.1 z_moves=[6.1, 1.1, 6.1]",
+        "D1_zlift5_F1_cube block 2 (line 1013): cut_z=1.3 z_moves=[6.3, 1.3, 6.3]",
+        "D1_zlift5_F1_cube block 3 (line 1168): cut_z=1.5 z_moves=[6.5, 1.5, 6.5]"
+      ],
+      "max_global_retract": 35.375,
+      "retract_depth_histogram": [
+        2.0,
+        2.1,
+        21.4,
+        33.0,
+        35.4
+      ],
+      "toolchange_ids": [
+        0
+      ],
+      "toolchange_count": 1
+    },
+    {
+      "run": "D2_zoffset1_F1_cube",
+      "blocks": 97,
+      "errors": [],
+      "notes": [
+        "D2_zoffset1_F1_cube block 0 (line 703): cut_z=0.9 z_moves=[2.9, 0.9, 2.9]",
+        "D2_zoffset1_F1_cube block 1 (line 858): cut_z=1.1 z_moves=[3.1, 1.1, 3.1]",
+        "D2_zoffset1_F1_cube block 2 (line 1013): cut_z=1.3 z_moves=[3.3, 1.3, 3.3]",
+        "D2_zoffset1_F1_cube block 3 (line 1168): cut_z=1.5 z_moves=[3.5, 1.5, 3.5]"
+      ],
+      "max_global_retract": 35.375,
+      "retract_depth_histogram": [
+        2.0,
+        2.1,
+        21.4,
+        33.0,
+        35.4
+      ],
+      "toolchange_ids": [
+        0
+      ],
+      "toolchange_count": 1
+    },
+    {
+      "run": "D3_extrasize200_F1_cube",
+      "blocks": 97,
+      "errors": [],
+      "notes": [
+        "D3_extrasize200_F1_cube block 0 (line 703): cut_z=0.9 z_moves=[2.9, 0.9, 2.9]",
+        "D3_extrasize200_F1_cube block 1 (line 858): cut_z=1.1 z_moves=[3.1, 1.1, 3.1]",
+        "D3_extrasize200_F1_cube block 2 (line 1013): cut_z=1.3 z_moves=[3.3, 1.3, 3.3]",
+        "D3_extrasize200_F1_cube block 3 (line 1168): cut_z=1.5 z_moves=[3.5, 1.5, 3.5]"
+      ],
+      "max_global_retract": 35.4895,
+      "retract_depth_histogram": [
+        2.0,
+        2.1,
+        21.3,
+        33.1,
+        35.5
+      ],
+      "toolchange_ids": [
+        0
+      ],
+      "toolchange_count": 1
+    },
+    {
+      "run": "R1_repeat_C1_F1_cube",
+      "blocks": 97,
+      "errors": [],
+      "notes": [
+        "R1_repeat_C1_F1_cube block 0 (line 703): cut_z=0.9 z_moves=[2.9, 0.9, 2.9]",
+        "R1_repeat_C1_F1_cube block 1 (line 858): cut_z=1.1 z_moves=[3.1, 1.1, 3.1]",
+        "R1_repeat_C1_F1_cube block 2 (line 1013): cut_z=1.3 z_moves=[3.3, 1.3, 3.3]",
+        "R1_repeat_C1_F1_cube block 3 (line 1168): cut_z=1.5 z_moves=[3.5, 1.5, 3.5]"
+      ],
+      "max_global_retract": 35.375,
+      "retract_depth_histogram": [
+        2.0,
+        2.1,
+        21.4,
+        33.0,
+        35.4
+      ],
+      "toolchange_ids": [
+        0
+      ],
+      "toolchange_count": 1
+    },
+    {
+      "run": "H1_labels_twoobj_3mf",
+      "blocks": 97,
+      "errors": [],
+      "notes": [
+        "H1_labels_twoobj_3mf block 0 (line 817): cut_z=0.9 z_moves=[2.9, 0.9, 2.9]",
+        "H1_labels_twoobj_3mf block 1 (line 996): cut_z=1.1 z_moves=[3.1, 1.1, 3.1]",
+        "H1_labels_twoobj_3mf block 2 (line 1175): cut_z=1.3 z_moves=[3.3, 1.3, 3.3]",
+        "H1_labels_twoobj_3mf block 3 (line 1354): cut_z=1.5 z_moves=[3.5, 1.5, 3.5]"
+      ],
+      "max_global_retract": 2.3177,
+      "retract_depth_histogram": [
+        2.0,
+        2.3
+      ],
+      "toolchange_ids": [
+        0
+      ],
+      "toolchange_count": 1
+    }
+  ],
+  "label_balance_H1": {
+    "begins": 297,
+    "ends": 297,
+    "problems": []
+  },
+  "geometry_all_ok": true,
+  "geometry": [
+    {
+      "run": "C1_mill_classic_F1_cube",
+      "model": "F1_cube_20mm.stl",
+      "expect_blocks": true,
+      "blocks_parsed": 97,
+      "bed_shift": [
+        90.0,
+        90.0
+      ],
+      "expected_blocks": 97,
+      "checked_blocks": [
+        {
+          "comp_overcut_max_mm": 0.0006,
+          "comp_band_excess_max_mm": 0.7501,
+          "comp_ok": true,
+          "coverage_worst_gap_mm": 0.0,
+          "coverage_ok": true,
+          "entry_min_dist_mm": 2.2498,
+          "entry_max_dist_mm": 2.2498,
+          "entry_safe": true,
+          "n_cut_points": 42,
+          "n_paths": 1,
+          "block_index": 0,
+          "block_z": 0.9
+        },
+        {
+          "comp_overcut_max_mm": 0.0006,
+          "comp_band_excess_max_mm": 0.7501,
+          "comp_ok": true,
+          "coverage_worst_gap_mm": 0.0,
+          "coverage_ok": true,
+          "entry_min_dist_mm": 2.2498,
+          "entry_max_dist_mm": 2.2498,
+          "entry_safe": true,
+          "n_cut_points": 42,
+          "n_paths": 1,
+          "block_index": 48,
+          "block_z": 10.5
+        },
+        {
+          "comp_overcut_max_mm": 0.0006,
+          "comp_band_excess_max_mm": 0.7498,
+          "comp_ok": true,
+          "coverage_worst_gap_mm": 0.0,
+          "coverage_ok": true,
+          "entry_min_dist_mm": 2.2501,
+          "entry_max_dist_mm": 2.2501,
+          "entry_safe": true,
+          "n_cut_points": 42,
+          "n_paths": 1,
+          "block_index": 96,
+          "block_z": 20.1
+        }
+      ],
+      "geometry_ok": true,
+      "printed_extents": [
+        [
+          90.158,
+          90.158
+        ],
+        [
+          109.842,
+          109.842
+        ]
+      ]
+    },
+    {
+      "run": "C1_mill_classic_F2_cyl",
+      "model": "F2_cylinder_r10_h20.stl",
+      "expect_blocks": true,
+      "blocks_parsed": 97,
+      "bed_shift": [
+        100.0,
+        100.0
+      ],
+      "expected_blocks": 97,
+      "checked_blocks": [
+        {
+          "comp_overcut_max_mm": 0.0018,
+          "comp_band_excess_max_mm": 0.7476,
+          "comp_ok": true,
+          "coverage_worst_gap_mm": -0.0014,
+          "coverage_ok": true,
+          "entry_min_dist_mm": 2.25,
+          "entry_max_dist_mm": 2.25,
+          "entry_safe": true,
+          "n_cut_points": 68,
+          "n_paths": 1,
+          "block_index": 0,
+          "block_z": 0.9
+        },
+        {
+          "comp_overcut_max_mm": 0.0018,
+          "comp_band_excess_max_mm": 0.7476,
+          "comp_ok": true,
+          "coverage_worst_gap_mm": -0.0014,
+          "coverage_ok": true,
+          "entry_min_dist_mm": 2.25,
+          "entry_max_dist_mm": 2.25,
+          "entry_safe": true,
+          "n_cut_points": 68,
+          "n_paths": 1,
+          "block_index": 48,
+          "block_z": 10.5
+        },
+        {
+          "comp_overcut_max_mm": 0.0018,
+          "comp_band_excess_max_mm": 0.7476,
+          "comp_ok": true,
+          "coverage_worst_gap_mm": -0.0014,
+          "coverage_ok": true,
+          "entry_min_dist_mm": 2.25,
+          "entry_max_dist_mm": 2.25,
+          "entry_safe": true,
+          "n_cut_points": 68,
+          "n_paths": 1,
+          "block_index": 96,
+          "block_z": 20.1
+        }
+      ],
+      "geometry_ok": true,
+      "printed_extents": [
+        [
+          90.159,
+          90.159
+        ],
+        [
+          109.841,
+          109.841
+        ]
+      ]
+    },
+    {
+      "run": "C1_mill_classic_F3_tube",
+      "model": "F3_tube_r10_r5_h20.stl",
+      "expect_blocks": true,
+      "blocks_parsed": 97,
+      "bed_shift": [
+        100.0,
+        100.0
+      ],
+      "expected_blocks": 97,
+      "checked_blocks": [
+        {
+          "comp_overcut_max_mm": 0.0018,
+          "comp_band_excess_max_mm": 1.003,
+          "comp_ok": true,
+          "coverage_worst_gap_mm": -0.0014,
+          "coverage_ok": true,
+          "hole0_points_at_offset": 65,
+          "hole0_overcut_max_mm": 0.0,
+          "hole0_coverage_worst_gap_mm": 0.0063,
+          "entry_min_dist_mm": 2.25,
+          "entry_max_dist_mm": 7.5029,
+          "entry_safe": true,
+          "n_cut_points": 134,
+          "n_paths": 2,
+          "block_index": 0,
+          "block_z": 0.9
+        },
+        {
+          "comp_overcut_max_mm": 0.0018,
+          "comp_band_excess_max_mm": 1.0029,
+          "comp_ok": true,
+          "coverage_worst_gap_mm": -0.0014,
+          "coverage_ok": true,
+          "hole0_points_at_offset": 65,
+          "hole0_overcut_max_mm": 0.0,
+          "hole0_coverage_worst_gap_mm": 0.0063,
+          "entry_min_dist_mm": 2.2476,
+          "entry_max_dist_mm": 7.5029,
+          "entry_safe": true,
+          "n_cut_points": 134,
+          "n_paths": 2,
+          "block_index": 48,
+          "block_z": 10.5
+        },
+        {
+          "comp_overcut_max_mm": 0.0018,
+          "comp_band_excess_max_mm": 1.003,
+          "comp_ok": true,
+          "coverage_worst_gap_mm": -0.0014,
+          "coverage_ok": true,
+          "hole0_points_at_offset": 65,
+          "hole0_overcut_max_mm": 0.0,
+          "hole0_coverage_worst_gap_mm": 0.0063,
+          "entry_min_dist_mm": 2.25,
+          "entry_max_dist_mm": 7.5029,
+          "entry_safe": true,
+          "n_cut_points": 134,
+          "n_paths": 2,
+          "block_index": 96,
+          "block_z": 20.1
+        }
+      ],
+      "geometry_ok": true,
+      "printed_extents": [
+        [
+          90.159,
+          90.159
+        ],
+        [
+          109.841,
+          109.841
+        ]
+      ]
+    },
+    {
+      "run": "C1_mill_classic_F4_thinwall",
+      "model": "F4_thinwall_tube_r10_r9_h20.stl",
+      "expect_blocks": true,
+      "blocks_parsed": 97,
+      "bed_shift": [
+        100.0,
+        100.0
+      ],
+      "expected_blocks": 97,
+      "checked_blocks": [
+        {
+          "comp_overcut_max_mm": 0.001,
+          "comp_band_excess_max_mm": 1.001,
+          "comp_ok": true,
+          "coverage_worst_gap_mm": -0.0004,
+          "coverage_ok": true,
+          "hole0_points_at_offset": 97,
+          "hole0_overcut_max_mm": 0.0,
+          "hole0_coverage_worst_gap_mm": 0.0053,
+          "entry_min_dist_mm": 2.25,
+          "entry_max_dist_mm": 3.501,
+          "entry_safe": true,
+          "n_cut_points": 198,
+          "n_paths": 2,
+          "block_index": 0,
+          "block_z": 0.9
+        },
+        {
+          "comp_overcut_max_mm": 0.001,
+          "comp_band_excess_max_mm": 1.001,
+          "comp_ok": true,
+          "coverage_worst_gap_mm": -0.0004,
+          "coverage_ok": true,
+          "hole0_points_at_offset": 97,
+          "hole0_overcut_max_mm": 0.0,
+          "hole0_coverage_worst_gap_mm": 0.0053,
+          "entry_min_dist_mm": 2.25,
+          "entry_max_dist_mm": 3.501,
+          "entry_safe": true,
+          "n_cut_points": 198,
+          "n_paths": 2,
+          "block_index": 48,
+          "block_z": 10.5
+        },
+        {
+          "comp_overcut_max_mm": 0.001,
+          "comp_band_excess_max_mm": 1.001,
+          "comp_ok": true,
+          "coverage_worst_gap_mm": -0.0004,
+          "coverage_ok": true,
+          "hole0_points_at_offset": 97,
+          "hole0_overcut_max_mm": 0.0,
+          "hole0_coverage_worst_gap_mm": 0.0051,
+          "entry_min_dist_mm": 2.25,
+          "entry_max_dist_mm": 3.501,
+          "entry_safe": true,
+          "n_cut_points": 198,
+          "n_paths": 2,
+          "block_index": 96,
+          "block_z": 20.1
+        }
+      ],
+      "geometry_ok": true,
+      "printed_extents": [
+        [
+          90.159,
+          90.159
+        ],
+        [
+          109.841,
+          109.841
+        ]
+      ]
+    },
+    {
+      "run": "C1_mill_classic_F4b_narrowhole",
+      "model": "F4b_box30_narrow_2mm_hole.stl",
+      "expect_blocks": true,
+      "blocks_parsed": 97,
+      "bed_shift": [
+        85.0,
+        85.0
+      ],
+      "expected_blocks": 97,
+      "checked_blocks": [
+        {
+          "comp_overcut_max_mm": 0.0004,
+          "comp_band_excess_max_mm": 0.7498,
+          "comp_ok": true,
+          "coverage_worst_gap_mm": 0.0,
+          "coverage_ok": true,
+          "hole0_points_at_offset": 0,
+          "hole0_overcut_max_mm": 0.0,
+          "entry_min_dist_mm": 2.2501,
+          "entry_max_dist_mm": 2.2501,
+          "entry_safe": true,
+          "n_cut_points": 44,
+          "n_paths": 1,
+          "block_index": 0,
+          "block_z": 0.9
+        },
+        {
+          "comp_overcut_max_mm": 0.0004,
+          "comp_band_excess_max_mm": 0.7501,
+          "comp_ok": true,
+          "coverage_worst_gap_mm": 0.0,
+          "coverage_ok": true,
+          "hole0_points_at_offset": 0,
+          "hole0_overcut_max_mm": 0.0,
+          "entry_min_dist_mm": 2.2498,
+          "entry_max_dist_mm": 2.2498,
+          "entry_safe": true,
+          "n_cut_points": 44,
+          "n_paths": 1,
+          "block_index": 48,
+          "block_z": 10.5
+        },
+        {
+          "comp_overcut_max_mm": 0.0004,
+          "comp_band_excess_max_mm": 0.7498,
+          "comp_ok": true,
+          "coverage_worst_gap_mm": 0.0,
+          "coverage_ok": true,
+          "hole0_points_at_offset": 0,
+          "hole0_overcut_max_mm": 0.0,
+          "entry_min_dist_mm": 2.2501,
+          "entry_max_dist_mm": 2.2501,
+          "entry_safe": true,
+          "n_cut_points": 44,
+          "n_paths": 1,
+          "block_index": 96,
+          "block_z": 20.1
+        }
+      ],
+      "geometry_ok": true,
+      "printed_extents": [
+        [
+          85.158,
+          85.158
+        ],
+        [
+          114.842,
+          114.842
+        ]
+      ]
+    },
+    {
+      "run": "C1_mill_classic_F5_L_islands",
+      "model": "F5_L_bracket_plus_island.stl",
+      "expect_blocks": true,
+      "blocks_parsed": 97,
+      "bed_shift": [
+        75.0,
+        85.0
+      ],
+      "expected_blocks": 97,
+      "checked_blocks": [
+        {
+          "comp_overcut_max_mm": 0.0005,
+          "comp_band_excess_max_mm": 0.7501,
+          "comp_ok": true,
+          "coverage_worst_gap_mm": 0.6213,
+          "coverage_ok": true,
+          "entry_min_dist_mm": 2.2498,
+          "entry_max_dist_mm": 2.2501,
+          "entry_safe": true,
+          "n_cut_points": 98,
+          "n_paths": 2,
+          "block_index": 0,
+          "block_z": 0.9
+        },
+        {
+          "comp_overcut_max_mm": 0.0005,
+          "comp_band_excess_max_mm": 0.7501,
+          "comp_ok": true,
+          "coverage_worst_gap_mm": 0.6213,
+          "coverage_ok": true,
+          "entry_min_dist_mm": 2.2498,
+          "entry_max_dist_mm": 2.2501,
+          "entry_safe": true,
+          "n_cut_points": 98,
+          "n_paths": 2,
+          "block_index": 48,
+          "block_z": 10.5
+        },
+        {
+          "comp_overcut_max_mm": 0.0005,
+          "comp_band_excess_max_mm": 0.7501,
+          "comp_ok": true,
+          "coverage_worst_gap_mm": 0.6213,
+          "coverage_ok": true,
+          "entry_min_dist_mm": 2.2498,
+          "entry_max_dist_mm": 2.2501,
+          "entry_safe": true,
+          "n_cut_points": 98,
+          "n_paths": 2,
+          "block_index": 96,
+          "block_z": 20.1
+        }
+      ],
+      "geometry_ok": true,
+      "printed_extents": [
+        [
+          75.158,
+          85.158
+        ],
+        [
+          124.842,
+          114.842
+        ]
+      ]
+    },
+    {
+      "run": "C1_mill_classic_F6_overhang",
+      "model": "F6_steps_overhang_disk.stl",
+      "expect_blocks": true,
+      "blocks_parsed": 122,
+      "bed_shift": [
+        85.0,
+        85.0
+      ],
+      "expected_blocks": 122,
+      "checked_blocks": [
+        {
+          "comp_overcut_max_mm": 0.0004,
+          "comp_band_excess_max_mm": 0.7498,
+          "comp_ok": true,
+          "coverage_worst_gap_mm": 0.0,
+          "coverage_ok": true,
+          "entry_min_dist_mm": 2.2501,
+          "entry_max_dist_mm": 2.2501,
+          "entry_safe": true,
+          "n_cut_points": 44,
+          "n_paths": 1,
+          "block_index": 0,
+          "block_z": 0.9
+        },
+        {
+          "comp_overcut_max_mm": 0.0006,
+          "comp_band_excess_max_mm": 0.7501,
+          "comp_ok": true,
+          "coverage_worst_gap_mm": 0.0,
+          "coverage_ok": true,
+          "entry_min_dist_mm": 2.2498,
+          "entry_max_dist_mm": 2.2498,
+          "entry_safe": true,
+          "n_cut_points": 42,
+          "n_paths": 1,
+          "block_index": 61,
+          "block_z": 13.1
+        },
+        {
+          "comp_overcut_max_mm": 0.0006,
+          "comp_band_excess_max_mm": 0.7501,
+          "comp_ok": true,
+          "coverage_worst_gap_mm": 0.0,
+          "coverage_ok": true,
+          "entry_min_dist_mm": 2.2498,
+          "entry_max_dist_mm": 2.2498,
+          "entry_safe": true,
+          "n_cut_points": 42,
+          "n_paths": 1,
+          "block_index": 70,
+          "block_z": 14.9
+        },
+        {
+          "comp_overcut_max_mm": 0.0017,
+          "comp_band_excess_max_mm": 0.7478,
+          "comp_ok": true,
+          "coverage_worst_gap_mm": -0.0015,
+          "coverage_ok": true,
+          "entry_min_dist_mm": 2.25,
+          "entry_max_dist_mm": 2.25,
+          "entry_safe": true,
+          "n_cut_points": 67,
+          "n_paths": 1,
+          "block_index": 105,
+          "block_z": 21.9
+        },
+        {
+          "comp_overcut_max_mm": 0.0017,
+          "comp_band_excess_max_mm": 0.7478,
+          "comp_ok": true,
+          "coverage_worst_gap_mm": -0.0015,
+          "coverage_ok": true,
+          "entry_min_dist_mm": 2.25,
+          "entry_max_dist_mm": 2.25,
+          "entry_safe": true,
+          "n_cut_points": 67,
+          "n_paths": 1,
+          "block_index": 121,
+          "block_z": 25.1
+        }
+      ],
+      "geometry_ok": true,
+      "printed_extents": [
+        [
+          85.158,
+          85.158
+        ],
+        [
+          114.842,
+          114.842
+        ]
+      ]
+    },
+    {
+      "run": "C1c_ctrl_classic_F1_cube",
+      "model": "F1_cube_20mm.stl",
+      "expect_blocks": false,
+      "blocks_parsed": 0,
+      "geometry_ok": true
+    },
+    {
+      "run": "C1c_ctrl_classic_F2_cyl",
+      "model": "F2_cylinder_r10_h20.stl",
+      "expect_blocks": false,
+      "blocks_parsed": 0,
+      "geometry_ok": true
+    },
+    {
+      "run": "C1c_ctrl_classic_F3_tube",
+      "model": "F3_tube_r10_r5_h20.stl",
+      "expect_blocks": false,
+      "blocks_parsed": 0,
+      "geometry_ok": true
+    },
+    {
+      "run": "C1c_ctrl_classic_F4_thinwall",
+      "model": "F4_thinwall_tube_r10_r9_h20.stl",
+      "expect_blocks": false,
+      "blocks_parsed": 0,
+      "geometry_ok": true
+    },
+    {
+      "run": "C1c_ctrl_classic_F4b_narrowhole",
+      "model": "F4b_box30_narrow_2mm_hole.stl",
+      "expect_blocks": false,
+      "blocks_parsed": 0,
+      "geometry_ok": true
+    },
+    {
+      "run": "C1c_ctrl_classic_F5_L_islands",
+      "model": "F5_L_bracket_plus_island.stl",
+      "expect_blocks": false,
+      "blocks_parsed": 0,
+      "geometry_ok": true
+    },
+    {
+      "run": "C1c_ctrl_classic_F6_overhang",
+      "model": "F6_steps_overhang_disk.stl",
+      "expect_blocks": false,
+      "blocks_parsed": 0,
+      "geometry_ok": true
+    },
+    {
+      "run": "C2_mill_arachne_F1_cube",
+      "model": "F1_cube_20mm.stl",
+      "expect_blocks": true,
+      "blocks_parsed": 97,
+      "bed_shift": [
+        90.0,
+        90.0
+      ],
+      "expected_blocks": 97,
+      "checked_blocks": [
+        {
+          "comp_overcut_max_mm": 0.0006,
+          "comp_band_excess_max_mm": 0.7501,
+          "comp_ok": true,
+          "coverage_worst_gap_mm": 0.0,
+          "coverage_ok": true,
+          "entry_min_dist_mm": 2.2498,
+          "entry_max_dist_mm": 2.2498,
+          "entry_safe": true,
+          "n_cut_points": 42,
+          "n_paths": 1,
+          "block_index": 0,
+          "block_z": 0.9
+        },
+        {
+          "comp_overcut_max_mm": 0.0006,
+          "comp_band_excess_max_mm": 0.7501,
+          "comp_ok": true,
+          "coverage_worst_gap_mm": 0.0,
+          "coverage_ok": true,
+          "entry_min_dist_mm": 2.2498,
+          "entry_max_dist_mm": 2.2498,
+          "entry_safe": true,
+          "n_cut_points": 42,
+          "n_paths": 1,
+          "block_index": 48,
+          "block_z": 10.5
+        },
+        {
+          "comp_overcut_max_mm": 0.0006,
+          "comp_band_excess_max_mm": 0.7498,
+          "comp_ok": true,
+          "coverage_worst_gap_mm": 0.0,
+          "coverage_ok": true,
+          "entry_min_dist_mm": 2.2501,
+          "entry_max_dist_mm": 2.2501,
+          "entry_safe": true,
+          "n_cut_points": 42,
+          "n_paths": 1,
+          "block_index": 96,
+          "block_z": 20.1
+        }
+      ],
+      "geometry_ok": true,
+      "printed_extents": [
+        [
+          90.158,
+          90.158
+        ],
+        [
+          109.842,
+          109.842
+        ]
+      ]
+    },
+    {
+      "run": "C2_mill_arachne_F2_cyl",
+      "model": "F2_cylinder_r10_h20.stl",
+      "expect_blocks": true,
+      "blocks_parsed": 97,
+      "bed_shift": [
+        100.0,
+        100.0
+      ],
+      "expected_blocks": 97,
+      "checked_blocks": [
+        {
+          "comp_overcut_max_mm": 0.0018,
+          "comp_band_excess_max_mm": 0.7476,
+          "comp_ok": true,
+          "coverage_worst_gap_mm": -0.0014,
+          "coverage_ok": true,
+          "entry_min_dist_mm": 2.25,
+          "entry_max_dist_mm": 2.25,
+          "entry_safe": true,
+          "n_cut_points": 68,
+          "n_paths": 1,
+          "block_index": 0,
+          "block_z": 0.9
+        },
+        {
+          "comp_overcut_max_mm": 0.0018,
+          "comp_band_excess_max_mm": 0.7476,
+          "comp_ok": true,
+          "coverage_worst_gap_mm": -0.0014,
+          "coverage_ok": true,
+          "entry_min_dist_mm": 2.25,
+          "entry_max_dist_mm": 2.25,
+          "entry_safe": true,
+          "n_cut_points": 68,
+          "n_paths": 1,
+          "block_index": 48,
+          "block_z": 10.5
+        },
+        {
+          "comp_overcut_max_mm": 0.0018,
+          "comp_band_excess_max_mm": 0.7476,
+          "comp_ok": true,
+          "coverage_worst_gap_mm": -0.0014,
+          "coverage_ok": true,
+          "entry_min_dist_mm": 2.25,
+          "entry_max_dist_mm": 2.25,
+          "entry_safe": true,
+          "n_cut_points": 68,
+          "n_paths": 1,
+          "block_index": 96,
+          "block_z": 20.1
+        }
+      ],
+      "geometry_ok": true,
+      "printed_extents": [
+        [
+          90.182,
+          90.182
+        ],
+        [
+          109.818,
+          109.818
+        ]
+      ]
+    },
+    {
+      "run": "C2_mill_arachne_F3_tube",
+      "model": "F3_tube_r10_r5_h20.stl",
+      "expect_blocks": true,
+      "blocks_parsed": 97,
+      "bed_shift": [
+        100.0,
+        100.0
+      ],
+      "expected_blocks": 97,
+      "checked_blocks": [
+        {
+          "comp_overcut_max_mm": 0.0018,
+          "comp_band_excess_max_mm": 1.0029,
+          "comp_ok": true,
+          "coverage_worst_gap_mm": -0.0014,
+          "coverage_ok": true,
+          "hole0_points_at_offset": 65,
+          "hole0_overcut_max_mm": 0.0,
+          "hole0_coverage_worst_gap_mm": 0.0063,
+          "entry_min_dist_mm": 2.2476,
+          "entry_max_dist_mm": 7.5029,
+          "entry_safe": true,
+          "n_cut_points": 134,
+          "n_paths": 2,
+          "block_index": 0,
+          "block_z": 0.9
+        },
+        {
+          "comp_overcut_max_mm": 0.0018,
+          "comp_band_excess_max_mm": 1.0029,
+          "comp_ok": true,
+          "coverage_worst_gap_mm": -0.0014,
+          "coverage_ok": true,
+          "hole0_points_at_offset": 65,
+          "hole0_overcut_max_mm": 0.0,
+          "hole0_coverage_worst_gap_mm": 0.0063,
+          "entry_min_dist_mm": 2.2476,
+          "entry_max_dist_mm": 7.5029,
+          "entry_safe": true,
+          "n_cut_points": 134,
+          "n_paths": 2,
+          "block_index": 48,
+          "block_z": 10.5
+        },
+        {
+          "comp_overcut_max_mm": 0.0018,
+          "comp_band_excess_max_mm": 1.003,
+          "comp_ok": true,
+          "coverage_worst_gap_mm": -0.0014,
+          "coverage_ok": true,
+          "hole0_points_at_offset": 65,
+          "hole0_overcut_max_mm": 0.0,
+          "hole0_coverage_worst_gap_mm": 0.0063,
+          "entry_min_dist_mm": 2.25,
+          "entry_max_dist_mm": 7.5029,
+          "entry_safe": true,
+          "n_cut_points": 134,
+          "n_paths": 2,
+          "block_index": 96,
+          "block_z": 20.1
+        }
+      ],
+      "geometry_ok": true,
+      "printed_extents": [
+        [
+          90.159,
+          90.159
+        ],
+        [
+          109.836,
+          109.841
+        ]
+      ]
+    },
+    {
+      "run": "C2c_ctrl_arachne_F1_cube",
+      "model": "F1_cube_20mm.stl",
+      "expect_blocks": false,
+      "blocks_parsed": 0,
+      "geometry_ok": true
+    },
+    {
+      "run": "C2c_ctrl_arachne_F2_cyl",
+      "model": "F2_cylinder_r10_h20.stl",
+      "expect_blocks": false,
+      "blocks_parsed": 0,
+      "geometry_ok": true
+    },
+    {
+      "run": "C2c_ctrl_arachne_F3_tube",
+      "model": "F3_tube_r10_r5_h20.stl",
+      "expect_blocks": false,
+      "blocks_parsed": 0,
+      "geometry_ok": true
+    },
+    {
+      "run": "C3_mill_multiextr_F1_cube",
+      "model": "F1_cube_20mm.stl",
+      "expect_blocks": true,
+      "blocks_parsed": 97,
+      "bed_shift": [
+        90.0,
+        90.0
+      ],
+      "expected_blocks": 97,
+      "checked_blocks": [
+        {
+          "comp_overcut_max_mm": 0.0006,
+          "comp_band_excess_max_mm": 0.7501,
+          "comp_ok": true,
+          "coverage_worst_gap_mm": 0.0,
+          "coverage_ok": true,
+          "entry_min_dist_mm": 2.2498,
+          "entry_max_dist_mm": 2.2498,
+          "entry_safe": true,
+          "n_cut_points": 42,
+          "n_paths": 1,
+          "block_index": 0,
+          "block_z": 0.9
+        },
+        {
+          "comp_overcut_max_mm": 0.0006,
+          "comp_band_excess_max_mm": 0.7501,
+          "comp_ok": true,
+          "coverage_worst_gap_mm": 0.0,
+          "coverage_ok": true,
+          "entry_min_dist_mm": 2.2498,
+          "entry_max_dist_mm": 2.2498,
+          "entry_safe": true,
+          "n_cut_points": 42,
+          "n_paths": 1,
+          "block_index": 48,
+          "block_z": 10.5
+        },
+        {
+          "comp_overcut_max_mm": 0.0006,
+          "comp_band_excess_max_mm": 0.7501,
+          "comp_ok": true,
+          "coverage_worst_gap_mm": 0.0,
+          "coverage_ok": true,
+          "entry_min_dist_mm": 2.2498,
+          "entry_max_dist_mm": 2.2498,
+          "entry_safe": true,
+          "n_cut_points": 42,
+          "n_paths": 1,
+          "block_index": 96,
+          "block_z": 20.1
+        }
+      ],
+      "geometry_ok": true,
+      "printed_extents": [
+        [
+          90.158,
+          90.158
+        ],
+        [
+          109.842,
+          109.842
+        ]
+      ]
+    },
+    {
+      "run": "C3_mill_multiextr_F3_tube",
+      "model": "F3_tube_r10_r5_h20.stl",
+      "expect_blocks": true,
+      "blocks_parsed": 97,
+      "bed_shift": [
+        100.0,
+        100.0
+      ],
+      "expected_blocks": 97,
+      "checked_blocks": [
+        {
+          "comp_overcut_max_mm": 0.0018,
+          "comp_band_excess_max_mm": 1.003,
+          "comp_ok": true,
+          "coverage_worst_gap_mm": -0.0014,
+          "coverage_ok": true,
+          "hole0_points_at_offset": 65,
+          "hole0_overcut_max_mm": 0.0,
+          "hole0_coverage_worst_gap_mm": 0.0063,
+          "entry_min_dist_mm": 2.25,
+          "entry_max_dist_mm": 2.25,
+          "entry_safe": true,
+          "n_cut_points": 135,
+          "n_paths": 1,
+          "block_index": 0,
+          "block_z": 0.9
+        },
+        {
+          "comp_overcut_max_mm": 0.0018,
+          "comp_band_excess_max_mm": 1.003,
+          "comp_ok": true,
+          "coverage_worst_gap_mm": -0.0014,
+          "coverage_ok": true,
+          "hole0_points_at_offset": 65,
+          "hole0_overcut_max_mm": 0.0,
+          "hole0_coverage_worst_gap_mm": 0.0063,
+          "entry_min_dist_mm": 2.25,
+          "entry_max_dist_mm": 2.25,
+          "entry_safe": true,
+          "n_cut_points": 135,
+          "n_paths": 1,
+          "block_index": 48,
+          "block_z": 10.5
+        },
+        {
+          "comp_overcut_max_mm": 0.0018,
+          "comp_band_excess_max_mm": 1.003,
+          "comp_ok": true,
+          "coverage_worst_gap_mm": -0.0014,
+          "coverage_ok": true,
+          "hole0_points_at_offset": 65,
+          "hole0_overcut_max_mm": 0.0,
+          "hole0_coverage_worst_gap_mm": 0.0063,
+          "entry_min_dist_mm": 7.5029,
+          "entry_max_dist_mm": 7.5029,
+          "entry_safe": true,
+          "n_cut_points": 135,
+          "n_paths": 1,
+          "block_index": 96,
+          "block_z": 20.1
+        }
+      ],
+      "geometry_ok": true,
+      "printed_extents": [
+        [
+          90.159,
+          90.159
+        ],
+        [
+          109.841,
+          109.841
+        ]
+      ]
+    },
+    {
+      "run": "C3c_ctrl_multiextr_F1_cube",
+      "model": "F1_cube_20mm.stl",
+      "expect_blocks": false,
+      "blocks_parsed": 0,
+      "geometry_ok": true
+    },
+    {
+      "run": "C3c_ctrl_multiextr_F3_tube",
+      "model": "F3_tube_r10_r5_h20.stl",
+      "expect_blocks": false,
+      "blocks_parsed": 0,
+      "geometry_ok": true
+    },
+    {
+      "run": "C4_mill_laser_F3_tube",
+      "model": "F3_tube_r10_r5_h20.stl",
+      "expect_blocks": true,
+      "blocks_parsed": 97,
+      "bed_shift": [
+        100.0,
+        100.0
+      ],
+      "expected_blocks": 97,
+      "checked_blocks": [
+        {
+          "comp_overcut_max_mm": 0.0018,
+          "comp_band_excess_max_mm": 1.003,
+          "comp_ok": true,
+          "coverage_worst_gap_mm": -0.0014,
+          "coverage_ok": true,
+          "hole0_points_at_offset": 65,
+          "hole0_overcut_max_mm": 0.0,
+          "hole0_coverage_worst_gap_mm": 0.0063,
+          "entry_min_dist_mm": 2.25,
+          "entry_max_dist_mm": 7.5029,
+          "entry_safe": true,
+          "n_cut_points": 134,
+          "n_paths": 2,
+          "block_index": 0,
+          "block_z": 0.9
+        },
+        {
+          "comp_overcut_max_mm": 0.0018,
+          "comp_band_excess_max_mm": 1.0029,
+          "comp_ok": true,
+          "coverage_worst_gap_mm": -0.0014,
+          "coverage_ok": true,
+          "hole0_points_at_offset": 65,
+          "hole0_overcut_max_mm": 0.0,
+          "hole0_coverage_worst_gap_mm": 0.0063,
+          "entry_min_dist_mm": 2.2476,
+          "entry_max_dist_mm": 7.5029,
+          "entry_safe": true,
+          "n_cut_points": 134,
+          "n_paths": 2,
+          "block_index": 48,
+          "block_z": 10.5
+        },
+        {
+          "comp_overcut_max_mm": 0.0018,
+          "comp_band_excess_max_mm": 1.003,
+          "comp_ok": true,
+          "coverage_worst_gap_mm": -0.0014,
+          "coverage_ok": true,
+          "hole0_points_at_offset": 65,
+          "hole0_overcut_max_mm": 0.0,
+          "hole0_coverage_worst_gap_mm": 0.0063,
+          "entry_min_dist_mm": 2.25,
+          "entry_max_dist_mm": 7.5029,
+          "entry_safe": true,
+          "n_cut_points": 134,
+          "n_paths": 2,
+          "block_index": 96,
+          "block_z": 20.1
+        }
+      ],
+      "geometry_ok": true,
+      "printed_extents": [
+        [
+          90.159,
+          90.159
+        ],
+        [
+          109.841,
+          109.841
+        ]
+      ]
+    },
+    {
+      "run": "C4b_mill_laser_F6_overhang",
+      "model": "F6_steps_overhang_disk.stl",
+      "expect_blocks": true,
+      "blocks_parsed": 122,
+      "bed_shift": [
+        85.0,
+        85.0
+      ],
+      "expected_blocks": 122,
+      "checked_blocks": [
+        {
+          "comp_overcut_max_mm": 0.0004,
+          "comp_band_excess_max_mm": 0.7501,
+          "comp_ok": true,
+          "coverage_worst_gap_mm": 0.0,
+          "coverage_ok": true,
+          "entry_min_dist_mm": 2.2498,
+          "entry_max_dist_mm": 2.2498,
+          "entry_safe": true,
+          "n_cut_points": 44,
+          "n_paths": 1,
+          "block_index": 0,
+          "block_z": 0.9
+        },
+        {
+          "comp_overcut_max_mm": 0.0006,
+          "comp_band_excess_max_mm": 0.7501,
+          "comp_ok": true,
+          "coverage_worst_gap_mm": 0.0,
+          "coverage_ok": true,
+          "entry_min_dist_mm": 2.2498,
+          "entry_max_dist_mm": 2.2498,
+          "entry_safe": true,
+          "n_cut_points": 42,
+          "n_paths": 1,
+          "block_index": 61,
+          "block_z": 13.1
+        },
+        {
+          "comp_overcut_max_mm": 0.0006,
+          "comp_band_excess_max_mm": 0.7501,
+          "comp_ok": true,
+          "coverage_worst_gap_mm": 0.0,
+          "coverage_ok": true,
+          "entry_min_dist_mm": 2.2498,
+          "entry_max_dist_mm": 2.2498,
+          "entry_safe": true,
+          "n_cut_points": 42,
+          "n_paths": 1,
+          "block_index": 70,
+          "block_z": 14.9
+        },
+        {
+          "comp_overcut_max_mm": 0.0017,
+          "comp_band_excess_max_mm": 0.7478,
+          "comp_ok": true,
+          "coverage_worst_gap_mm": -0.0015,
+          "coverage_ok": true,
+          "entry_min_dist_mm": 2.25,
+          "entry_max_dist_mm": 2.25,
+          "entry_safe": true,
+          "n_cut_points": 67,
+          "n_paths": 1,
+          "block_index": 105,
+          "block_z": 21.9
+        },
+        {
+          "comp_overcut_max_mm": 0.0017,
+          "comp_band_excess_max_mm": 0.7478,
+          "comp_ok": true,
+          "coverage_worst_gap_mm": -0.0015,
+          "coverage_ok": true,
+          "entry_min_dist_mm": 2.25,
+          "entry_max_dist_mm": 2.25,
+          "entry_safe": true,
+          "n_cut_points": 67,
+          "n_paths": 1,
+          "block_index": 121,
+          "block_z": 25.1
+        }
+      ],
+      "geometry_ok": true,
+      "printed_extents": [
+        [
+          82.738,
+          82.73
+        ],
+        [
+          117.262,
+          117.27
+        ]
+      ]
+    },
+    {
+      "run": "C4c_ctrl_no_laser_F3_tube",
+      "model": "F3_tube_r10_r5_h20.stl",
+      "expect_blocks": false,
+      "blocks_parsed": 0,
+      "geometry_ok": true
+    },
+    {
+      "run": "C4d_ctrl_no_laser_F6_overhang",
+      "model": "F6_steps_overhang_disk.stl",
+      "expect_blocks": false,
+      "blocks_parsed": 0,
+      "geometry_ok": true
+    },
+    {
+      "run": "D1_zlift5_F1_cube",
+      "model": "F1_cube_20mm.stl",
+      "expect_blocks": true,
+      "blocks_parsed": 97,
+      "bed_shift": [
+        90.0,
+        90.0
+      ],
+      "expected_blocks": 97,
+      "checked_blocks": [
+        {
+          "comp_overcut_max_mm": 0.0006,
+          "comp_band_excess_max_mm": 0.7501,
+          "comp_ok": true,
+          "coverage_worst_gap_mm": 0.0,
+          "coverage_ok": true,
+          "entry_min_dist_mm": 2.2498,
+          "entry_max_dist_mm": 2.2498,
+          "entry_safe": true,
+          "n_cut_points": 42,
+          "n_paths": 1,
+          "block_index": 0,
+          "block_z": 0.9
+        },
+        {
+          "comp_overcut_max_mm": 0.0006,
+          "comp_band_excess_max_mm": 0.7501,
+          "comp_ok": true,
+          "coverage_worst_gap_mm": 0.0,
+          "coverage_ok": true,
+          "entry_min_dist_mm": 2.2498,
+          "entry_max_dist_mm": 2.2498,
+          "entry_safe": true,
+          "n_cut_points": 42,
+          "n_paths": 1,
+          "block_index": 48,
+          "block_z": 10.5
+        },
+        {
+          "comp_overcut_max_mm": 0.0006,
+          "comp_band_excess_max_mm": 0.7498,
+          "comp_ok": true,
+          "coverage_worst_gap_mm": 0.0,
+          "coverage_ok": true,
+          "entry_min_dist_mm": 2.2501,
+          "entry_max_dist_mm": 2.2501,
+          "entry_safe": true,
+          "n_cut_points": 42,
+          "n_paths": 1,
+          "block_index": 96,
+          "block_z": 20.1
+        }
+      ],
+      "geometry_ok": true,
+      "printed_extents": [
+        [
+          90.158,
+          90.158
+        ],
+        [
+          109.842,
+          109.842
+        ]
+      ]
+    },
+    {
+      "run": "D2_zoffset1_F1_cube",
+      "model": "F1_cube_20mm.stl",
+      "expect_blocks": true,
+      "blocks_parsed": 97,
+      "bed_shift": [
+        90.0,
+        90.0
+      ],
+      "expected_blocks": 97,
+      "checked_blocks": [
+        {
+          "comp_overcut_max_mm": 0.0006,
+          "comp_band_excess_max_mm": 0.7501,
+          "comp_ok": true,
+          "coverage_worst_gap_mm": 0.0,
+          "coverage_ok": true,
+          "entry_min_dist_mm": 2.2498,
+          "entry_max_dist_mm": 2.2498,
+          "entry_safe": true,
+          "n_cut_points": 42,
+          "n_paths": 1,
+          "block_index": 0,
+          "block_z": 0.9
+        },
+        {
+          "comp_overcut_max_mm": 0.0006,
+          "comp_band_excess_max_mm": 0.7501,
+          "comp_ok": true,
+          "coverage_worst_gap_mm": 0.0,
+          "coverage_ok": true,
+          "entry_min_dist_mm": 2.2498,
+          "entry_max_dist_mm": 2.2498,
+          "entry_safe": true,
+          "n_cut_points": 42,
+          "n_paths": 1,
+          "block_index": 48,
+          "block_z": 10.5
+        },
+        {
+          "comp_overcut_max_mm": 0.0006,
+          "comp_band_excess_max_mm": 0.7498,
+          "comp_ok": true,
+          "coverage_worst_gap_mm": 0.0,
+          "coverage_ok": true,
+          "entry_min_dist_mm": 2.2501,
+          "entry_max_dist_mm": 2.2501,
+          "entry_safe": true,
+          "n_cut_points": 42,
+          "n_paths": 1,
+          "block_index": 96,
+          "block_z": 20.1
+        }
+      ],
+      "geometry_ok": true,
+      "printed_extents": [
+        [
+          90.158,
+          90.158
+        ],
+        [
+          109.842,
+          109.842
+        ]
+      ]
+    },
+    {
+      "run": "D3_extrasize200_F1_cube",
+      "model": "F1_cube_20mm.stl",
+      "expect_blocks": true,
+      "blocks_parsed": 97,
+      "bed_shift": [
+        90.0,
+        90.0
+      ],
+      "expected_blocks": 97,
+      "checked_blocks": [
+        {
+          "comp_overcut_max_mm": 0.0006,
+          "comp_band_excess_max_mm": 0.7501,
+          "comp_ok": true,
+          "coverage_worst_gap_mm": 0.0,
+          "coverage_ok": true,
+          "entry_min_dist_mm": 2.2498,
+          "entry_max_dist_mm": 2.2498,
+          "entry_safe": true,
+          "n_cut_points": 42,
+          "n_paths": 1,
+          "block_index": 0,
+          "block_z": 0.9
+        },
+        {
+          "comp_overcut_max_mm": 0.0006,
+          "comp_band_excess_max_mm": 0.7501,
+          "comp_ok": true,
+          "coverage_worst_gap_mm": 0.0,
+          "coverage_ok": true,
+          "entry_min_dist_mm": 2.2498,
+          "entry_max_dist_mm": 2.2498,
+          "entry_safe": true,
+          "n_cut_points": 42,
+          "n_paths": 1,
+          "block_index": 48,
+          "block_z": 10.5
+        },
+        {
+          "comp_overcut_max_mm": 0.0006,
+          "comp_band_excess_max_mm": 0.7498,
+          "comp_ok": true,
+          "coverage_worst_gap_mm": 0.0,
+          "coverage_ok": true,
+          "entry_min_dist_mm": 2.2501,
+          "entry_max_dist_mm": 2.2501,
+          "entry_safe": true,
+          "n_cut_points": 42,
+          "n_paths": 1,
+          "block_index": 96,
+          "block_z": 20.1
+        }
+      ],
+      "geometry_ok": true,
+      "printed_extents": [
+        [
+          90.141,
+          90.141
+        ],
+        [
+          109.859,
+          109.859
+        ]
+      ]
+    },
+    {
+      "run": "R1_repeat_C1_F1_cube",
+      "model": "F1_cube_20mm.stl",
+      "expect_blocks": true,
+      "blocks_parsed": 97,
+      "bed_shift": [
+        90.0,
+        90.0
+      ],
+      "expected_blocks": 97,
+      "checked_blocks": [
+        {
+          "comp_overcut_max_mm": 0.0006,
+          "comp_band_excess_max_mm": 0.7501,
+          "comp_ok": true,
+          "coverage_worst_gap_mm": 0.0,
+          "coverage_ok": true,
+          "entry_min_dist_mm": 2.2498,
+          "entry_max_dist_mm": 2.2498,
+          "entry_safe": true,
+          "n_cut_points": 42,
+          "n_paths": 1,
+          "block_index": 0,
+          "block_z": 0.9
+        },
+        {
+          "comp_overcut_max_mm": 0.0006,
+          "comp_band_excess_max_mm": 0.7501,
+          "comp_ok": true,
+          "coverage_worst_gap_mm": 0.0,
+          "coverage_ok": true,
+          "entry_min_dist_mm": 2.2498,
+          "entry_max_dist_mm": 2.2498,
+          "entry_safe": true,
+          "n_cut_points": 42,
+          "n_paths": 1,
+          "block_index": 48,
+          "block_z": 10.5
+        },
+        {
+          "comp_overcut_max_mm": 0.0006,
+          "comp_band_excess_max_mm": 0.7498,
+          "comp_ok": true,
+          "coverage_worst_gap_mm": 0.0,
+          "coverage_ok": true,
+          "entry_min_dist_mm": 2.2501,
+          "entry_max_dist_mm": 2.2501,
+          "entry_safe": true,
+          "n_cut_points": 42,
+          "n_paths": 1,
+          "block_index": 96,
+          "block_z": 20.1
+        }
+      ],
+      "geometry_ok": true,
+      "printed_extents": [
+        [
+          90.158,
+          90.158
+        ],
+        [
+          109.842,
+          109.842
+        ]
+      ]
+    },
+    {
+      "run": "H1_labels_twoobj_3mf",
+      "model": "L:H1_twoobj_labelplate.3mf",
+      "expect_blocks": true,
+      "blocks_parsed": 97,
+      "h1_object_rects": {
+        "G2_pillar_2x2x20 id:1 copy 0": [
+          89.0,
+          99.0,
+          91.0,
+          101.0
+        ],
+        "G1_cube_20mm id:0 copy 0": [
+          91.0,
+          90.0,
+          111.0,
+          110.0
+        ]
+      },
+      "h1": {
+        "cube_points": 4074,
+        "pillar_inner_points": 0,
+        "cube_overcut_max_mm": 0.0006,
+        "cube_band_excess_max_mm": 0.7498,
+        "cube_coverage_worst_gap_mm": 0.0
+      },
+      "geometry_ok": true
+    }
+  ],
+  "stock_allowance": {
+    "C1_150pct": {
+      "printed_centerline_extent_mm": 9.842
+    },
+    "D3_200pct": {
+      "printed_centerline_extent_mm": 9.859
+    },
+    "spacing_vs_width_mm": 0.034,
+    "growth_150pct_mm": 0.051,
+    "growth_200pct_mm": 0.068,
+    "allowance_ok": true
+  },
+  "determinism": {
+    "identical_mod_header": true,
+    "n_diff_lines": 0,
+    "first_diffs": []
+  },
+  "dead_option_probe": {
+    "probe": "milling_z_offset = 1",
+    "identical_to_C1_mod_header": false,
+    "n_diff_lines": 1,
+    "first_diffs": [
+      "line 16486: A='; milling_z_offset = 0' B='; milling_z_offset = 1'"
+    ]
+  },
+  "baseline_comparisons": [
+    {
+      "run": "C1_mill_classic_F1_cube",
+      "identical_mod_header": false,
+      "n_diff_lines": 15657,
+      "first_diffs": [
+        "line 706: A='; extrude lr->milling' B=';MILLING_START'",
+        "line 707: A='G1 Z2.9 F7800' B='; extrude lr->milling'",
+        "line 708: A='G1 X111.958 Y88.892' B='G1 Z2.9 F7800'",
+        "line 709: A='G1 Z.9' B='; printing object F1_cube_20mm_stl id:0 copy 0'",
+        "line 710: A=';TYPE:Milling' B='G1 X111.958 Y88.892 F7800'",
+        "line count A=16286 B=16771"
+      ],
+      "retract_histogram_equal": true
+    },
+    {
+      "run": "C1_mill_classic_F2_cyl",
+      "identical_mod_header": false,
+      "n_diff_lines": 26956,
+      "first_diffs": [
+        "line 1311: A='; extrude lr->milling' B=';MILLING_START'",
+        "line 1312: A='G1 Z2.9 F7800' B='; extrude lr->milling'",
+        "line 1313: A='G1 X100.016 Y87.75' B='G1 Z2.9 F7800'",
+        "line 1314: A='G1 Z.9' B='; printing object F2_cylinder_r10_h20_stl id:0 copy 0'",
+        "line 1315: A=';TYPE:Milling' B='G1 X100.016 Y87.75 F7800'",
+        "line count A=27817 B=28302"
+      ],
+      "retract_histogram_equal": true
+    },
+    {
+      "run": "C1_mill_classic_F3_tube",
+      "identical_mod_header": false,
+      "n_diff_lines": 53961,
+      "first_diffs": [
+        "line 109: A='G1 X93.487 Y93.487 F7800' B='G1 X95.54 Y96.31 F7800'",
+        "line 114: A='G1 X94.157 Y92.88 E.05588' B='G1 X95.525 Y96.327 E.00144'",
+        "line 115: A='G1 X94.883 Y92.342 E.11175' B='G1 X95.186 Y96.784 E.03656'",
+        "line 116: A='G1 X95.658 Y91.877 E.16762' B='G1 X94.894 Y97.271 E.07168'",
+        "line 117: A='G1 X96.475 Y91.491 E.2235' B='G1 X94.651 Y97.784 E.1068'",
+        "line count A=27817 B=54219"
+      ],
+      "retract_histogram_equal": false,
+      "retract_hist_after": [
+        2.0,
+        2.1,
+        2.2,
+        2.3,
+        10.5
+      ],
+      "retract_hist_before": [
+        2.0,
+        2.3,
+        2.6,
+        3.2,
+        26.3
+      ]
+    },
+    {
+      "run": "C1_mill_classic_F4_thinwall",
+      "identical_mod_header": false,
+      "n_diff_lines": 54032,
+      "first_diffs": [
+        "line 100: A='G1 X93.075 Y93.927 F7800' B='G1 X93.023 Y93.881 F7800'",
+        "line 102: A=';TYPE:Perimeter' B=';TYPE:External perimeter'",
+        "line 105: A='G1 X93.487 Y93.487 E.03726' B='G1 X92.638 Y94.351 E.03754'",
+        "line 106: A='G1 X93.927 Y93.075 E.07452' B='G1 X92.284 Y94.844 E.07508'",
+        "line 107: A='G1 X94.393 Y92.692 E.11178' B='G1 X91.963 Y95.36 E.11262'",
+        "line count A=37414 B=54166"
+      ],
+      "retract_histogram_equal": false,
+      "retract_hist_after": [
+        2.0,
+        6.9,
+        23.6
+      ],
+      "retract_hist_before": [
+        2.0,
+        2.6,
+        5.1,
+        23.9,
+        26.3
+      ]
+    },
+    {
+      "run": "C1_mill_classic_F4b_narrowhole",
+      "identical_mod_header": false,
+      "n_diff_lines": 21861,
+      "first_diffs": [
+        "line 1236: A='; extrude lr->milling' B=';MILLING_START'",
+        "line 1237: A='G1 Z2.9 F7800' B='; extrude lr->milling'",
+        "line 1238: A='G1 X115.018 Y82.75' B='G1 Z2.9 F7800'",
+        "line 1239: A='G1 Z.9' B='; printing object F4b_box30_narrow_2mm_hole_stl id:0 copy 0'",
+        "line 1240: A=';TYPE:Milling' B='G1 X115.018 Y82.75 F7800'",
+        "line count A=23073 B=23558"
+      ],
+      "retract_histogram_equal": true
+    },
+    {
+      "run": "C1_mill_classic_F5_L_islands",
+      "identical_mod_header": false,
+      "n_diff_lines": 30534,
+      "first_diffs": [
+        "line 1359: A='; extrude lr->milling' B=';MILLING_START'",
+        "line 1360: A='G1 Z2.9 F7800' B='; extrude lr->milling'",
+        "line 1361: A='G1 X125.018 Y87.75' B='G1 Z2.9 F7800'",
+        "line 1362: A='G1 Z.9' B='; printing object F5_L_bracket_plus_island_stl id:0 copy 0'",
+        "line 1363: A=';TYPE:Milling' B='G1 X125.018 Y87.75 F7800'",
+        "line count A=31724 B=32209"
+      ],
+      "retract_histogram_equal": true
+    },
+    {
+      "run": "C1_mill_classic_F6_overhang",
+      "identical_mod_header": false,
+      "n_diff_lines": 27830,
+      "first_diffs": [
+        "line 926: A='; extrude lr->milling' B=';MILLING_START'",
+        "line 927: A='G1 Z2.9 F7800' B='; extrude lr->milling'",
+        "line 928: A='G1 X115.018 Y82.75' B='G1 Z2.9 F7800'",
+        "line 929: A='G1 Z.9' B='; printing object F6_steps_overhang_disk_stl id:0 copy 0'",
+        "line 930: A=';TYPE:Milling' B='G1 X115.018 Y82.75 F7800'",
+        "line count A=28649 B=29259"
+      ],
+      "retract_histogram_equal": true
+    },
+    {
+      "run": "C1c_ctrl_classic_F1_cube",
+      "identical_mod_header": true,
+      "n_diff_lines": 0,
+      "first_diffs": []
+    },
+    {
+      "run": "C1c_ctrl_classic_F2_cyl",
+      "identical_mod_header": true,
+      "n_diff_lines": 0,
+      "first_diffs": []
+    },
+    {
+      "run": "C1c_ctrl_classic_F3_tube",
+      "identical_mod_header": false,
+      "n_diff_lines": 38917,
+      "first_diffs": [
+        "line 107: A='G1 X93.487 Y93.487 F7800' B='G1 X95.54 Y96.31 F7800'",
+        "line 112: A='G1 X94.157 Y92.88 E.05588' B='G1 X95.525 Y96.327 E.00144'",
+        "line 113: A='G1 X94.883 Y92.342 E.11175' B='G1 X95.186 Y96.784 E.03656'",
+        "line 114: A='G1 X95.658 Y91.877 E.16762' B='G1 X94.894 Y97.271 E.07168'",
+        "line 115: A='G1 X96.475 Y91.491 E.2235' B='G1 X94.651 Y97.784 E.1068'",
+        "line count A=19645 B=39076"
+      ],
+      "retract_histogram_equal": true
+    },
+    {
+      "run": "C1c_ctrl_classic_F4_thinwall",
+      "identical_mod_header": false,
+      "n_diff_lines": 32723,
+      "first_diffs": [
+        "line 98: A='G1 X93.075 Y93.927 F7800' B='G1 X93.023 Y93.881 F7800'",
+        "line 100: A=';TYPE:Perimeter' B=';TYPE:External perimeter'",
+        "line 103: A='G1 X93.487 Y93.487 E.03726' B='G1 X92.638 Y94.351 E.03754'",
+        "line 104: A='G1 X93.927 Y93.075 E.07452' B='G1 X92.284 Y94.844 E.07508'",
+        "line 105: A='G1 X94.393 Y92.692 E.11178' B='G1 X91.963 Y95.36 E.11262'",
+        "line count A=26120 B=32833"
+      ],
+      "retract_histogram_equal": true
+    },
+    {
+      "run": "C1c_ctrl_classic_F4b_narrowhole",
+      "identical_mod_header": true,
+      "n_diff_lines": 0,
+      "first_diffs": []
+    },
+    {
+      "run": "C1c_ctrl_classic_F5_L_islands",
+      "identical_mod_header": true,
+      "n_diff_lines": 0,
+      "first_diffs": []
+    },
+    {
+      "run": "C1c_ctrl_classic_F6_overhang",
+      "identical_mod_header": true,
+      "n_diff_lines": 0,
+      "first_diffs": []
+    },
+    {
+      "run": "C2_mill_arachne_F1_cube",
+      "identical_mod_header": false,
+      "n_diff_lines": 16142,
+      "first_diffs": [
+        "line 709: A='; extrude lr->milling' B=';MILLING_START'",
+        "line 710: A='G1 Z2.9 F7800' B='; extrude lr->milling'",
+        "line 711: A='G1 X111.958 Y88.892' B='G1 Z2.9 F7800'",
+        "line 712: A='G1 Z.9' B='; printing object F1_cube_20mm_stl id:0 copy 0'",
+        "line 713: A=';TYPE:Milling' B='G1 X111.958 Y88.892 F7800'",
+        "line count A=16577 B=17062"
+      ],
+      "retract_histogram_equal": true
+    },
+    {
+      "run": "C2_mill_arachne_F2_cyl",
+      "identical_mod_header": false,
+      "n_diff_lines": 26957,
+      "first_diffs": [
+        "line 1311: A='; extrude lr->milling' B=';MILLING_START'",
+        "line 1312: A='G1 Z2.9 F7800' B='; extrude lr->milling'",
+        "line 1313: A='G1 X100.016 Y87.75' B='G1 Z2.9 F7800'",
+        "line 1314: A='G1 Z.9' B='; printing object F2_cylinder_r10_h20_stl id:0 copy 0'",
+        "line 1315: A=';TYPE:Milling' B='G1 X100.016 Y87.75 F7800'",
+        "line count A=27817 B=28302"
+      ],
+      "retract_histogram_equal": true
+    },
+    {
+      "run": "C2_mill_arachne_F3_tube",
+      "identical_mod_header": false,
+      "n_diff_lines": 48211,
+      "first_diffs": [
+        "line 109: A='G1 X93.184 Y93.822 F7800' B='G1 X93.487 Y93.487 F7800'",
+        "line 114: A='G1 X93.822 Y93.184 E.05581' B='G1 X94.157 Y92.88 E.05588'",
+        "line 115: A='G1 X94.52 Y92.611 E.11161' B='G1 X94.883 Y92.342 E.11175'",
+        "line 116: A='G1 X95.271 Y92.109 E.16742' B='G1 X95.658 Y91.877 E.16762'",
+        "line 117: A='G1 X96.067 Y91.684 E.22323' B='G1 X96.475 Y91.491 E.2235'",
+        "line count A=27817 B=48372"
+      ],
+      "retract_histogram_equal": false,
+      "retract_hist_after": [
+        2.0,
+        2.1,
+        4.7,
+        10.5
+      ],
+      "retract_hist_before": [
+        2.0,
+        2.3,
+        2.6,
+        6.5,
+        26.3
+      ]
+    },
+    {
+      "run": "C2c_ctrl_arachne_F1_cube",
+      "identical_mod_header": true,
+      "n_diff_lines": 0,
+      "first_diffs": []
+    },
+    {
+      "run": "C2c_ctrl_arachne_F2_cyl",
+      "identical_mod_header": true,
+      "n_diff_lines": 0,
+      "first_diffs": []
+    },
+    {
+      "run": "C2c_ctrl_arachne_F3_tube",
+      "identical_mod_header": false,
+      "n_diff_lines": 32572,
+      "first_diffs": [
+        "line 107: A='G1 X93.184 Y93.822 F7800' B='G1 X93.487 Y93.487 F7800'",
+        "line 112: A='G1 X93.822 Y93.184 E.05581' B='G1 X94.157 Y92.88 E.05588'",
+        "line 113: A='G1 X94.52 Y92.611 E.11161' B='G1 X94.883 Y92.342 E.11175'",
+        "line 114: A='G1 X95.271 Y92.109 E.16742' B='G1 X95.658 Y91.877 E.16762'",
+        "line 115: A='G1 X96.067 Y91.684 E.22323' B='G1 X96.475 Y91.491 E.2235'",
+        "line count A=19739 B=32733"
+      ],
+      "retract_histogram_equal": true
+    },
+    {
+      "run": "C3_mill_multiextr_F1_cube",
+      "identical_mod_header": false,
+      "n_diff_lines": 17011,
+      "first_diffs": [
+        "line 758: A='; extrude lr->milling' B=';MILLING_START'",
+        "line 759: A='G1 E-2 F2400' B='; extrude lr->milling'",
+        "line 760: A='G1 X111.958 Y88.892 F7800' B='G92 E0'",
+        "line 761: A='G1 E0 F2400' B='G1 E-2 F2400'",
+        "line 762: A=';TYPE:Milling' B='; printing object F1_cube_20mm_stl id:0 copy 0'",
+        "line count A=17519 B=18101"
+      ],
+      "retract_histogram_equal": true
+    },
+    {
+      "run": "C3_mill_multiextr_F3_tube",
+      "identical_mod_header": false,
+      "n_diff_lines": 55431,
+      "first_diffs": [
+        "line 111: A='G1 X93.487 Y93.487 F7800' B='G1 X95.54 Y96.31 F7800'",
+        "line 116: A='G1 X94.157 Y92.88 E.05588' B='G1 X95.525 Y96.327 E.00144'",
+        "line 117: A='G1 X94.883 Y92.342 E.11175' B='G1 X95.186 Y96.784 E.03656'",
+        "line 118: A='G1 X95.658 Y91.877 E.16762' B='G1 X94.894 Y97.271 E.07168'",
+        "line 119: A='G1 X96.475 Y91.491 E.2235' B='G1 X94.651 Y97.784 E.1068'",
+        "line count A=29006 B=55615"
+      ],
+      "retract_histogram_equal": true
+    },
+    {
+      "run": "C3c_ctrl_multiextr_F1_cube",
+      "identical_mod_header": true,
+      "n_diff_lines": 0,
+      "first_diffs": []
+    },
+    {
+      "run": "C3c_ctrl_multiextr_F3_tube",
+      "identical_mod_header": false,
+      "n_diff_lines": 39739,
+      "first_diffs": [
+        "line 111: A='G1 X93.487 Y93.487 F7800' B='G1 X95.54 Y96.31 F7800'",
+        "line 116: A='G1 X94.157 Y92.88 E.05588' B='G1 X95.525 Y96.327 E.00144'",
+        "line 117: A='G1 X94.883 Y92.342 E.11175' B='G1 X95.186 Y96.784 E.03656'",
+        "line 118: A='G1 X95.658 Y91.877 E.16762' B='G1 X94.894 Y97.271 E.07168'",
+        "line 119: A='G1 X96.475 Y91.491 E.2235' B='G1 X94.651 Y97.784 E.1068'",
+        "line count A=20652 B=39891"
+      ],
+      "retract_histogram_equal": true
+    },
+    {
+      "run": "C4_mill_laser_F3_tube",
+      "identical_mod_header": false,
+      "n_diff_lines": 53961,
+      "first_diffs": [
+        "line 111: A='G1 X93.487 Y93.487 F7800' B='G1 X95.54 Y96.31 F7800'",
+        "line 116: A='G1 X94.157 Y92.88 E.05588' B='G1 X95.525 Y96.327 E.00144'",
+        "line 117: A='G1 X94.883 Y92.342 E.11175' B='G1 X95.186 Y96.784 E.03656'",
+        "line 118: A='G1 X95.658 Y91.877 E.16762' B='G1 X94.894 Y97.271 E.07168'",
+        "line 119: A='G1 X96.475 Y91.491 E.2235' B='G1 X94.651 Y97.784 E.1068'",
+        "line count A=27819 B=54221"
+      ],
+      "retract_histogram_equal": false,
+      "retract_hist_after": [
+        2.0,
+        2.1,
+        2.2,
+        2.3,
+        10.5
+      ],
+      "retract_hist_before": [
+        2.0,
+        2.3,
+        2.6,
+        3.2,
+        26.3
+      ]
+    },
+    {
+      "run": "C4b_mill_laser_F6_overhang",
+      "identical_mod_header": false,
+      "n_diff_lines": 38901,
+      "first_diffs": [
+        "line 1281: A='; extrude lr->milling' B=';MILLING_START'",
+        "line 1282: A='G1 Z2.9 F7800' B='; extrude lr->milling'",
+        "line 1283: A='G1 X116.958 Y83.892' B='G1 Z2.9 F7800'",
+        "line 1284: A='G1 Z.9' B='; printing object F6_steps_overhang_disk_stl id:0 copy 0'",
+        "line 1285: A=';TYPE:Milling' B='G1 X116.958 Y83.892 F7800'",
+        "line count A=39881 B=40491"
+      ],
+      "retract_histogram_equal": true
+    },
+    {
+      "run": "C4c_ctrl_no_laser_F3_tube",
+      "identical_mod_header": false,
+      "n_diff_lines": 38917,
+      "first_diffs": [
+        "line 109: A='G1 X93.487 Y93.487 F7800' B='G1 X95.54 Y96.31 F7800'",
+        "line 114: A='G1 X94.157 Y92.88 E.05588' B='G1 X95.525 Y96.327 E.00144'",
+        "line 115: A='G1 X94.883 Y92.342 E.11175' B='G1 X95.186 Y96.784 E.03656'",
+        "line 116: A='G1 X95.658 Y91.877 E.16762' B='G1 X94.894 Y97.271 E.07168'",
+        "line 117: A='G1 X96.475 Y91.491 E.2235' B='G1 X94.651 Y97.784 E.1068'",
+        "line count A=19647 B=39078"
+      ],
+      "retract_histogram_equal": true
+    },
+    {
+      "run": "C4d_ctrl_no_laser_F6_overhang",
+      "identical_mod_header": true,
+      "n_diff_lines": 0,
+      "first_diffs": []
+    },
+    {
+      "run": "D1_zlift5_F1_cube",
+      "identical_mod_header": false,
+      "n_diff_lines": 15657,
+      "first_diffs": [
+        "line 706: A='; extrude lr->milling' B=';MILLING_START'",
+        "line 707: A='G1 Z5.9 F7800' B='; extrude lr->milling'",
+        "line 708: A='G1 X111.958 Y88.892' B='G1 Z5.9 F7800'",
+        "line 709: A='G1 Z.9' B='; printing object F1_cube_20mm_stl id:0 copy 0'",
+        "line 710: A=';TYPE:Milling' B='G1 X111.958 Y88.892 F7800'",
+        "line count A=16286 B=16771"
+      ],
+      "retract_histogram_equal": true
+    },
+    {
+      "run": "D2_zoffset1_F1_cube",
+      "identical_mod_header": false,
+      "n_diff_lines": 15657,
+      "first_diffs": [
+        "line 706: A='; extrude lr->milling' B=';MILLING_START'",
+        "line 707: A='G1 Z2.9 F7800' B='; extrude lr->milling'",
+        "line 708: A='G1 X111.958 Y88.892' B='G1 Z2.9 F7800'",
+        "line 709: A='G1 Z.9' B='; printing object F1_cube_20mm_stl id:0 copy 0'",
+        "line 710: A=';TYPE:Milling' B='G1 X111.958 Y88.892 F7800'",
+        "line count A=16286 B=16771"
+      ],
+      "retract_histogram_equal": true
+    },
+    {
+      "run": "D3_extrasize200_F1_cube",
+      "before": "absent-in-baseline"
+    },
+    {
+      "run": "R1_repeat_C1_F1_cube",
+      "before": "absent-in-baseline"
+    },
+    {
+      "run": "H1_labels_twoobj_3mf",
+      "before": "absent-in-baseline"
+    }
+  ],
+  "stderr_diagnostics": {
+    "C1_mill_classic_F4b_narrowhole": {
+      "narrower_than_cutter": 97,
+      "no_safe_entry": 0,
+      "no_tool_with_id": 0,
+      "macro_empty_warning": 0
+    },
+    "C3_mill_multiextr_F1_cube": {
+      "narrower_than_cutter": 0,
+      "no_safe_entry": 0,
+      "no_tool_with_id": 97,
+      "macro_empty_warning": 0
+    },
+    "C3_mill_multiextr_F3_tube": {
+      "narrower_than_cutter": 0,
+      "no_safe_entry": 0,
+      "no_tool_with_id": 97,
+      "macro_empty_warning": 0
+    }
+  }
+}
