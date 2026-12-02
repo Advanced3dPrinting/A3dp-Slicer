@@ -550,8 +550,12 @@ std::string GCodeWriter::toolchange(uint16_t tool_id)
         for (Tool& mill : m_millers) {
             if (tool_id == mill.id()) {
                 m_tool = &mill;
-                found = true;
-                break;
+                // Milling/laser tool change: by design (upstream commit 2b9bda07d6) NO built-in
+                // toolchange command is emitted for a milling tool - the physical tool change and
+                // spindle control are owned by the custom milling gcode macros. Return an empty
+                // string so that the internal state switch can never leak a meaningless T<n> /
+                // ACTIVATE_EXTRUDER command for a non-extruder tool.
+                return "";
             }
         }
     }
@@ -582,6 +586,13 @@ std::string GCodeWriter::toolchange(uint16_t tool_id)
             gcode << (this->m_config.single_extruder_multi_material.value ? " ; change filament" : " ; change extruder");
         gcode << "\n";
         gcode << this->reset_e(true);
+    } else {
+        // tool_id matched no registered extruder and no registered mill (F-7: possible with a
+        // foreign config whose filament vectors have a different length than nozzle_diameter).
+        // The internal tool is NOT switched; emitting a toolchange command for a tool that does
+        // not exist would silently mill/print under the wrong tool object. Refuse loudly instead.
+        BOOST_LOG_TRIVIAL(error) << "GCodeWriter::toolchange: no tool with id " << tool_id
+                                 << " is registered; the tool is NOT switched and no toolchange command is emitted.";
     }
     return gcode.str();
 }

@@ -578,6 +578,8 @@ private:
     std::string m_gcode_label_objects_end;
     bool m_gcode_label_objects_in_session = false;
     ObjectID m_gcode_label_objects_last_object_id = -1;
+    // Warn only once per export that the milling toolchange start gcode is empty.
+    bool m_milling_macro_warning_emitted = false;
     void _add_object_change_labels(std::string &gcode);
     void ensure_end_object_change_labels(std::string &gcode);
 

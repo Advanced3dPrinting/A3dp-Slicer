@@ -4022,8 +4022,26 @@ void GCodeGenerator::emit_milling_commands(std::string& gcode, const ObjectsLaye
             gcode += "; milling ok\n";
             uint32_t current_extruder_filament = m_writer.tool()->id();
             uint32_t milling_extruder_id = uint32_t(config().nozzle_diameter.size());
+            // Toolchange contract (upstream 2b9bda07d6, kept): the built-in T command is NEVER
+            // emitted for the milling tool - GCodeWriter::toolchange() only switches the internal
+            // tool state and returns an empty string for a mill. The physical tool change and the
+            // spindle control are owned by milling_toolchange_start_gcode / milling_toolchange_end_gcode.
             m_writer.toolchange(milling_extruder_id);
             this->placeholder_parser().set("current_extruder", milling_extruder_id);
+            // Warn once per export when no start macro is configured: nothing will physically
+            // activate the milling tool. Never silently fall back to a built-in T command here:
+            // on single-extruder machines (milling head on the printer head) T<extruder count>
+            // would select a tool that does not exist.
+            if (!m_milling_macro_warning_emitted) {
+                m_milling_macro_warning_emitted = true;
+                if (m_config.milling_toolchange_start_gcode.get_at(0).empty()) {
+                    gcode += "; WARNING: milling is enabled but 'milling_toolchange_start_gcode' is empty.\n"
+                             "; No toolchange / spindle-start command will be emitted for the milling tool.\n"
+                             "; Configure the macro if your machine needs one (a built-in T command is never emitted for milling).\n";
+                    BOOST_LOG_TRIVIAL(warning) << "Milling is enabled but milling_toolchange_start_gcode is empty: "
+                        "no physical toolchange/spindle-start command will be emitted for the milling tool.";
+                }
+            }
             // Append the filament start G-code.
             const std::string& start_mill_gcode = m_config.milling_toolchange_start_gcode.get_at(0);
             coordf_t previous_print_z = m_layer != nullptr ? m_layer->print_z : 0;
@@ -4039,10 +4057,18 @@ void GCodeGenerator::emit_milling_commands(std::string& gcode, const ObjectsLaye
             }
 
             gcode += "\n; began milling:\n";
+            // Tell the G-code viewer that the following E-less moves are milling, not travel.
+            gcode += ";" + GCodeProcessor::reserved_tag(GCodeProcessor::ETags::Milling_Start) + "\n";
             for (const ObjectLayerToPrint& ltp : layers) {
                 if (ltp.object_layer != nullptr) {
                     for (const PrintInstance& print_instance : ltp.object()->instances()) {
                         this->set_origin(unscale(print_instance.shift));
+                        // Label the milling moves per object instance (same mechanism as normal
+                        // extrusion), so they show up in the per-object preview and can be skipped
+                        // by skip-object scripts. The extrusion machinery writes the start label at
+                        // the right place; close the session explicitly after this instance.
+                        m_gcode_label_objects_start = m_label_objects.start_object(print_instance, GCode::LabelObjects::IncludeName::No);
+                        m_gcode_label_objects_last_object_id = ltp.object()->id();
                         for (const LayerRegion* lr : ltp.object_layer->regions()) {
                             if (!lr->millings().empty()) {
                                 //EXTRUDE MOVES
@@ -4050,6 +4076,8 @@ void GCodeGenerator::emit_milling_commands(std::string& gcode, const ObjectsLaye
                                 gcode += this->extrude_entity({lr->millings(), false}, "; milling post-process");
                             }
                         }
+                        m_gcode_label_objects_end = m_label_objects.stop_object(print_instance);
+                        _add_object_change_labels(gcode);
                     }
                 }
             }
@@ -4064,9 +4092,24 @@ void GCodeGenerator::emit_milling_commands(std::string& gcode, const ObjectsLaye
                 config.set_key_value("next_extruder", new ConfigOptionInt((int)current_extruder_filament));
                 config.set_key_value("previous_layer_z", new ConfigOptionFloat(previous_print_z));
                 // Process the end_mill_gcode for the new filament.
-                gcode += this->placeholder_parser_process("milling_toolchange_start_gcode", end_mill_gcode,
+                // Fix: process it under its own template name (it used to be reported as
+                // "milling_toolchange_start_gcode", sending parse errors to the wrong macro).
+                gcode += this->placeholder_parser_process("milling_toolchange_end_gcode", end_mill_gcode,
                                                           current_extruder_filament, &config);
                 check_add_eol(gcode);
+            }
+            // End of the milling block for the G-code viewer: the safe-withdrawal lift below and
+            // the travels back to the print are non-cutting moves and must classify as travel.
+            gcode += ";" + GCodeProcessor::reserved_tag(GCodeProcessor::ETags::Milling_End) + "\n";
+            // Safe withdrawal: lift the milling tool above the just-milled layer before handing
+            // control back to the printing extruder. Keep the writer's lift bookkeeping consistent
+            // (set_lift) so the next layer change folds this lift into its own unlift instead of
+            // double-counting it.
+            const double mill_withdraw_lift = m_config.milling_z_lift.get_at(0);
+            if (mill_withdraw_lift > 0) {
+                gcode += m_writer.get_travel_to_z_gcode(m_writer.get_position().z() + mill_withdraw_lift,
+                                                        "milling done, safe withdrawal lift");
+                m_writer.set_lift(mill_withdraw_lift);
             }
             gcode += "; will go back to normal extruder\n";
             m_writer.toolchange(current_extruder_filament);
@@ -7007,7 +7050,13 @@ double_t GCodeGenerator::_compute_speed_mm_per_sec(const ExtrusionPath& path, co
         if (comment) *comment = "previous speed";
     }
     const std::string comment_auto_speed = "(from autospeed)";
-    if (speed == 0 && m_writer.tool()->id() >= 0 && m_volumetric_speed_mm3_per_s[m_writer.tool()->id()] != 0.) {
+    // Guard the autospeed branch: the Mill tool's id equals the extruder count, i.e. one past the
+    // end of m_volumetric_speed_mm3_per_s (sized by nozzle count), and milling paths carry
+    // mm3_per_mm == 0 - both would read out of bounds / divide by zero when milling_speed == 0.
+    if (speed == 0 && m_writer.tool()->id() >= 0
+        && size_t(m_writer.tool()->id()) < m_volumetric_speed_mm3_per_s.size()
+        && path.mm3_per_mm() > 0.
+        && m_volumetric_speed_mm3_per_s[m_writer.tool()->id()] != 0.) {
         //if m_volumetric_speed_mm3_per_s, use the max size for thinwall & gapfill, to avoid variations
         double vol_speed = m_volumetric_speed_mm3_per_s[m_writer.tool()->id()] / path.mm3_per_mm();
         double max_print_speed = m_config.get_computed_value("max_print_speed");
