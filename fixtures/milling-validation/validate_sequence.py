@@ -142,7 +142,8 @@ def parse(path):
                 delta = new_e - e
                 if delta < -1e-9:
                     if in_mill and cur is not None:
-                        cur["retracts_in_block"].append({"line": i, "depth": round(-delta, 4)})
+                        cur["retracts_in_block"].append({"line": i, "depth": round(-delta, 4),
+                                                         "e_start": round(e, 6)})
                     else:
                         global_retracts.append((i, round(-delta, 4)))
             e = new_e
@@ -154,11 +155,17 @@ def parse(path):
             else:
                 last_print_e_outside = (i, e)
         if cur is not None and in_mill:
-            if cuts_active and me is None and mz is None and has_xy:
+            # Cut = XY move after the plunge with no E, no Z, and no explicit
+            # feed change (the generator emits cut moves as bare `G1 X.. Y..`
+            # under the modal `G1 F<cutfeed>`; contour-to-contour travels and
+            # entry moves always carry an explicit F). Moves that carry an
+            # explicit feed other than the milling feed are travels and are
+            # cross-checked in S3 via travel_feeds.
+            if cuts_active and me is None and mz is None and has_xy and mf is None:
                 cur["cut_lines"].append(i)
                 cur["cut_zs"].add(round(z, 3))
                 cur["cut_feeds"].append(modal_f)
-            elif mf and not me:
+            elif mf and not me and has_xy:
                 cur["travel_feeds"].append(modal_f)
     return blocks, toolchanges, global_retracts, last_print_e_outside
 
@@ -199,7 +206,8 @@ def check_run(name, path, retract_length, milling_speed):
         tf = set(b["travel_feeds"])
         bad_tf = [f for f in tf if f != 7800.0]
         if bad_tf:
-            notes.append(f"{tag}: travel feeds {sorted(tf)} (expected 7800 = travel_speed 130)")
+            errs.append(f"{tag}: unexpected travel feeds inside block {sorted(tf)} "
+                        f"(expected only 7800 = travel_speed 130)")
         # S4 Z handling
         cut_zs = sorted(b["cut_zs"])
         if len(cut_zs) != 1:
@@ -214,20 +222,22 @@ def check_run(name, path, retract_length, milling_speed):
                 if abs(zs[-1] - (cz + z_lift)) > 1e-3:
                     errs.append(f"{tag}: final Z {zs[-1]} != cut Z + withdrawal lift ({cz}+{z_lift})")
                 notes.append(f"{tag}: cut_z={cz} z_moves={zs[:6]}{'...' if len(zs) > 6 else ''}")
-        # S5 in-block retracts
+        # S5 in-block retracts: each must start from the E=0 reference (set by
+        # G92 E0 at block start or restored by the preceding unretract) and be
+        # exactly retract_length deep. Contour-to-contour retracts in
+        # multi-extruder blocks legitimately repeat without a second G92.
         n_g92 = len(b["g92_events"])
         for r in b["retracts_in_block"]:
             if abs(r["depth"] - retract_length) > 0.05:
                 errs.append(f"{tag}: in-block retract depth {r['depth']} != {retract_length} "
                             f"(line {r['line']})")
-        if b["retracts_in_block"]:
-            if n_g92 != len(b["retracts_in_block"]):
-                errs.append(f"{tag}: {len(b['retracts_in_block'])} in-block retracts but "
-                            f"{n_g92} G92 events (expected 1:1, G92 E0 first)")
-            else:
-                g92_lines = [g["line"] for g in b["g92_events"]]
-                if any(gl > r["line"] for gl, r in zip(g92_lines, b["retracts_in_block"])):
-                    errs.append(f"{tag}: G92 E0 does not precede the in-block retract")
+            if abs(r["e_start"]) > 1e-6:
+                errs.append(f"{tag}: in-block retract at line {r['line']} starts from E={r['e_start']} "
+                            f"(expected E=0 reference)")
+        if b["retracts_in_block"] and b["g92_events"]:
+            g92_lines = [g["line"] for g in b["g92_events"]]
+            if g92_lines[0] > b["retracts_in_block"][0]["line"]:
+                errs.append(f"{tag}: G92 E0 does not precede the first in-block retract")
     # S7 global: retract depth census (layer-change retracts are ABSOLUTE 'G1 E-2'
     # in this slicer, so their depth depends on the layer's last E - pre-existing
     # behavior, identical in the Phase 2 baseline; the regression comparison vs

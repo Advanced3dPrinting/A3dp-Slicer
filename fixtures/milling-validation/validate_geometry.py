@@ -378,6 +378,20 @@ def check_run_geometry(run_name, gcode_path, model, d_mill=3.0, expect_blocks=Tr
     shift = bed_shift(fixture["bbox"])
     details["bed_shift"] = [round(v, 3) for v in shift]
 
+    # expected block count from the Phase 2 baseline (layers above the
+    # milling_after_z gate); F6 = 122 (h=25 fixture), all h=20 fixtures = 97
+    expected_blocks = 122 if fx_key == "F6_steps_overhang_disk" else 97
+    details["expected_blocks"] = expected_blocks
+    if len(blocks) != expected_blocks:
+        details["error"] = f"block count {len(blocks)} != expected {expected_blocks}"
+        details["geometry_ok"] = False
+        return False, details
+    # first milled layer: gate = milling_after_z 200% x 0.3 first layer -> Z 0.9
+    if abs(blocks[0]["z"] - 0.9) > 1e-3:
+        details["error"] = f"first milling block at Z {blocks[0]['z']}, expected 0.9"
+        details["geometry_ok"] = False
+        return False, details
+
     if not blocks:
         details["error"] = "expected milling blocks, found none"
         return False, details
@@ -438,26 +452,31 @@ def check_h1_offsets(gcode_path, blocks, d_mill, details):
         details["geometry_ok"] = False
         return False, details
 
-    cube_pts, pillar_pts = [], []
-    for b in blocks:
-        for path in b["paths"]:
-            for (x, y) in path:
-                (cube_pts if x < 100 else pillar_pts).append((x, y))
-    res: dict = {"cube_points": len(cube_pts), "pillar_points": len(pillar_pts)}
-    ok = bool(cube_pts) and bool(pillar_pts)
-    for name, pts, model_rect in (("cube", cube_pts, cube_rect), ("pillar", pillar_pts, pillar_rect)):
-        if not pts:
-            ok = False
-            continue
+    # The pillar is unmillable (2 mm < cutter 3 mm) and carries per-object
+    # milling_post_process=0: the slicer must NOT mill it. Every cut point
+    # belongs to the cube contour.
+    cube_pts = [(x, y) for b in blocks for path in b["paths"] for (x, y) in path]
+    # no milled contour may exist strictly inside the pillar footprint
+    pillar_inner = [(x, y) for (x, y) in cube_pts
+                    if pillar_rect[0] + 0.5 < x < pillar_rect[2] - 0.5
+                    and pillar_rect[1] + 0.5 < y < pillar_rect[3] - 0.5]
+    res: dict = {"cube_points": len(cube_pts), "pillar_inner_points": len(pillar_inner)}
+    ok = bool(cube_pts) and not pillar_inner
+    if pillar_inner:
+        res["pillar_error"] = f"{len(pillar_inner)} cut points inside the 2mm pillar"
+        details["h1"] = res
+        details["geometry_ok"] = False
+        return False, details
+    name, pts, model_rect = "cube", cube_pts, cube_rect
+    if pts:
         pl = boundary_polylines(rect(*model_rect), (0.0, 0.0))
         dev_low = max(target - dist_to_polylines(px, py, pl) for px, py in pts)
         dev_high = max(dist_to_polylines(px, py, pl) - target for px, py in pts)
         res[f"{name}_overcut_max_mm"] = round(max(dev_low, 0.0), 4)
         res[f"{name}_band_excess_max_mm"] = round(max(dev_high, 0.0), 4)
         ok &= dev_low <= TOL_COMP and dev_high <= d_mill / 3.0 + TOL_COMP
-        obj_paths = [p for b in blocks for p in b["paths"]
-                     if all((x < 100) == (name == "cube") for x, y in p)]
-        cut_segs = [(a[0], a[1], c[0], c[1]) for path in obj_paths
+        cut_segs = [(a[0], a[1], c[0], c[1]) for path in
+                    [p for b in blocks for p in b["paths"]]
                     for a, c in zip(path, path[1:])]
         worst = worst_sample_gap(sample_boundary(pl), cut_segs, target + TOL_COV)
         res[f"{name}_coverage_worst_gap_mm"] = round(worst - target, 4)
