@@ -694,6 +694,13 @@ void ConfigManipulation::update_printer_fff_config(DynamicPrintConfig *config,
                                                    const bool          is_global_config)
 {
     const std::vector<double> &nozzle_sizes = config->option<ConfigOptionFloats>("nozzle_diameter")->get_values();
+    // Invalid nozzle diameters (0, negative, absurd, non-finite) must never be
+    // applied. If one arrives anyway (e.g. from a loaded config), the derived
+    // layer-height limits collapse to 0 and the dialogs below would re-fire on
+    // every update() until the UI hangs; skip the fix-ups instead.
+    for (double nozzle_size : nozzle_sizes)
+        if (!is_valid_nozzle_diameter(nozzle_size))
+            return;
     double min_step_size = config->option("z_step")->get_float();
     //for each extruder
     for (size_t extruder_idx = 0; extruder_idx < nozzle_sizes.size(); ++extruder_idx) {
