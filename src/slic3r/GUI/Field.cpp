@@ -637,6 +637,23 @@ void TextField::get_value_by_opt_type(wxString &str, const bool check_value /* =
         }
     case coPercent:
     case coFloat: {
+        // nozzle_diameter is edited per extruder (idx >= 0). An invalid diameter
+        // (0, negative, absurd, non-finite) must not be applied: reject it, show
+        // the error and restore the previous valid value instead of propagating it.
+        const bool is_nozzle_diameter = m_opt_key_idx.key == "nozzle_diameter" && m_opt_key_idx.idx >= 0;
+        auto       previous_nozzle_diameter = [this]() -> double {
+            // 0.4 mm is the PrintConfig default nozzle_diameter.
+            double previous = 0.4;
+            if (!m_value.empty()) {
+                try {
+                    double prev = boost::any_cast<double>(m_value);
+                    if (is_valid_nozzle_diameter(prev))
+                        previous = prev;
+                } catch (const std::exception &) {}
+            }
+            return previous;
+        };
+
         if (m_opt.type == coPercent && !str.IsEmpty() && str.Last() == '%')
             str.RemoveLast();
         else if (!str.IsEmpty() && str.Last() == '%') {
@@ -667,11 +684,18 @@ void TextField::get_value_by_opt_type(wxString &str, const bool check_value /* =
                     m_value.clear();
                     break;
                 }
+                if (is_nozzle_diameter) {
+                    val = previous_nozzle_diameter();
+                    show_error(m_parent, _L("Invalid nozzle diameter. The previous value will be restored."));
+                    set_text_value(double_to_string(val, m_opt.precision).ToStdString(), true);
+                    m_value = val;
+                    break;
+                }
                 val = m_opt.min == INT_MIN ? std::max(0., m_opt.max) : m_opt.min;
                 show_error(m_parent, _(L("Invalid numeric input.")));
                 set_text_value(double_to_string(val, m_opt.precision).ToStdString(), true);
             }
-            if (m_opt.min > val || val > m_opt.max) {
+            if (!is_nozzle_diameter && (m_opt.min > val || val > m_opt.max)) {
                 if (!check_value) {
                     m_value.clear();
                     break;
@@ -706,6 +730,15 @@ void TextField::get_value_by_opt_type(wxString &str, const bool check_value /* =
                     set_text_value(double_to_string(val, m_opt.precision).ToStdString(), true);
                 }
             }
+        }
+        if (is_nozzle_diameter && !is_valid_nozzle_diameter(val)) {
+            if (!check_value) {
+                m_value.clear();
+                break;
+            }
+            val = previous_nozzle_diameter();
+            show_error(m_parent, _L("Invalid nozzle diameter. The previous value will be restored."));
+            set_text_value(double_to_string(val, m_opt.precision).ToStdString(), true);
         }
         m_value = val;
         break;
