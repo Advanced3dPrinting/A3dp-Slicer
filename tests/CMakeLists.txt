@@ -31,6 +31,7 @@ endif()
 set_property(GLOBAL PROPERTY USE_FOLDERS ON)
 
 add_subdirectory(arrange)
+add_subdirectory(ai_detection)
 add_subdirectory(thumbnails)
 add_subdirectory(libslic3r)
 add_subdirectory(superslicerlibslic3r)
