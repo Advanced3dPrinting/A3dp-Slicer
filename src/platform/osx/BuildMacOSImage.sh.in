@@ -173,6 +173,44 @@ done
             otool -L pack/@SLIC3R_APP_KEY@/@SLIC3R_APP_KEY@.app/Contents/MacOS/@SLIC3R_APP_KEY@
             echo "END otool"
         fi
+
+        # Bundle ONNX Runtime (AI detection): libslic3r links onnxruntime::onnxruntime
+        # from deps/+ONNXRuntime. The prebuilt universal2 dylib's LC_ID_DYLIB is
+        # @rpath/libonnxruntime.<version>.dylib, so the linked binary carries that
+        # @rpath load command; without a copy in Contents/Frameworks plus a rewritten
+        # load command the packaged .app fails in dyld at launch ("Library not
+        # loaded") on a user Mac. Same pattern as libzstd above: ship the dylib in
+        # Contents/Frameworks and rewrite to an @executable_path-relative path.
+        ORT_LIB_DIR=../deps/build/destdir/usr/local/lib
+        ORT_DYLIB=$(ls -v "${ORT_LIB_DIR}"/libonnxruntime.[0-9]*.dylib 2>/dev/null | tail -n 1)
+        if [ -z "${ORT_DYLIB}" ] || [ ! -f "${ORT_DYLIB}" ]
+        then
+            echo "ERROR: libonnxruntime.<version>.dylib not found in ${ORT_LIB_DIR}" >&2
+            exit 1
+        fi
+        ORT_FILE=$(basename "${ORT_DYLIB}")
+        ORT_DEST=pack/@SLIC3R_APP_KEY@/@SLIC3R_APP_KEY@.app/Contents/Frameworks/${ORT_FILE}
+        BIN_PATH=pack/@SLIC3R_APP_KEY@/@SLIC3R_APP_KEY@.app/Contents/MacOS/@SLIC3R_APP_KEY@
+        echo "copying ONNX Runtime dylib: ${ORT_DYLIB} -> ${ORT_DEST}"
+        cp -f "${ORT_DYLIB}" "${ORT_DEST}"
+        chmod u+w "${ORT_DEST}"
+        install_name_tool -id "@executable_path/../Frameworks/${ORT_FILE}" "${ORT_DEST}"
+        install_name_tool -change "@rpath/${ORT_FILE}" "@executable_path/../Frameworks/${ORT_FILE}" "${BIN_PATH}"
+        echo "otool -D onnxruntime dylib:"
+        otool -D "${ORT_DEST}"
+        echo "otool -L exefile (onnxruntime):"
+        otool -L "${BIN_PATH}" | grep -i onnxruntime
+        if ! otool -L "${BIN_PATH}" | grep -qF "@executable_path/../Frameworks/${ORT_FILE}"
+        then
+            echo "ERROR: ${BIN_PATH} does not load ${ORT_FILE} from @executable_path/../Frameworks/" >&2
+            otool -L "${BIN_PATH}" >&2
+            exit 1
+        fi
+        if otool -L "${BIN_PATH}" | grep -qF "@rpath/${ORT_FILE}"
+        then
+            echo "ERROR: ${BIN_PATH} still references @rpath/${ORT_FILE}" >&2
+            exit 1
+        fi
 #     } &> $ROOT/Build.log # Capture all command output
     echo -e "\n ... done\n"
 
