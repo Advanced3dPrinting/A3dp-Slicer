@@ -45,7 +45,6 @@ endif()
 set(_ort_url
   "https://github.com/microsoft/onnxruntime/releases/download/v${ONNXRUNTIME_VERSION}/${_ort_archive_name}.${_ort_archive_ext}")
 set(_ort_source_root "${CMAKE_CURRENT_BINARY_DIR}/src/ONNXRuntime")
-set(_ort_archive_root "${_ort_source_root}/${_ort_archive_name}")
 
 ExternalProject_Add(dep_ONNXRuntime
   EXCLUDE_FROM_ALL ON
@@ -58,7 +57,7 @@ ExternalProject_Add(dep_ONNXRuntime
   INSTALL_COMMAND ${CMAKE_COMMAND}
       "-DONNXRUNTIME_PLATFORM=${_ort_platform}"
       "-DONNXRUNTIME_VERSION=${ONNXRUNTIME_VERSION}"
-      "-DONNXRUNTIME_SOURCE_DIR=${_ort_archive_root}"
+      "-DONNXRUNTIME_SOURCE_DIR=${_ort_source_root}"
       "-DONNXRUNTIME_INSTALL_DIR=${${PROJECT_NAME}_DEP_INSTALL_PREFIX}"
       -P "${CMAKE_CURRENT_LIST_DIR}/ONNXRuntimeInstall.cmake"
   BUILD_ALWAYS FALSE

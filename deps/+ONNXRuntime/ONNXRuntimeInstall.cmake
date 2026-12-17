@@ -9,6 +9,16 @@
 if(NOT ONNXRUNTIME_PLATFORM OR NOT ONNXRUNTIME_VERSION OR NOT ONNXRUNTIME_SOURCE_DIR OR NOT ONNXRUNTIME_INSTALL_DIR)
   message(FATAL_ERROR "ONNXRuntimeInstall: missing required -D arguments")
 endif()
+# ExternalProject extracts the archive into SOURCE_DIR (stripping the single top-level
+# onnxruntime-<plat>-<ver>/ directory on current CMake). Tolerate either layout.
+if(NOT EXISTS "${ONNXRUNTIME_SOURCE_DIR}/include")
+  file(GLOB _candidates "${ONNXRUNTIME_SOURCE_DIR}/*/include")
+  list(LENGTH _candidates _n)
+  if(_n GREATER 0)
+    list(GET _candidates 0 _inc)
+    get_filename_component(ONNXRUNTIME_SOURCE_DIR "${_inc}" DIRECTORY)
+  endif()
+endif()
 if(NOT EXISTS "${ONNXRUNTIME_SOURCE_DIR}/include")
   message(FATAL_ERROR "ONNXRuntimeInstall: archive not extracted at ${ONNXRUNTIME_SOURCE_DIR}")
 endif()
