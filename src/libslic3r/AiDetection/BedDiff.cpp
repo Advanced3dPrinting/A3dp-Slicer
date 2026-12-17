@@ -119,7 +119,12 @@ BedDiffResult BedDiff::evaluate(const GrayImage& frame, const GrayImage& ref)
         r.reason = "hysteresis_pending";
     } else {
         r.state  = BedState::LowConfidence;
-        r.reason = conf < m_params.min_confidence ? "low_confidence" : "hysteresis_pending";
+        // Dead-band frame (not clear-eligible) whose confidence is below the gate -> low_confidence;
+        // otherwise the streak simply has not completed yet.
+        if (frac > m_params.area_clear && conf < m_params.min_confidence)
+            r.reason = "low_confidence";
+        else
+            r.reason = "hysteresis_pending";
     }
     return r;
 }
