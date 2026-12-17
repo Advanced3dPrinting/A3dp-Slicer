@@ -63,6 +63,23 @@ std::string normalize_host_base(const std::string& raw)
 
 } // namespace
 
+bool is_moonraker_family(PrintHostType host_type)
+{
+    if (host_type == htMoonraker)
+        return true;
+#ifdef A3DP_HAVE_HT_SNAPMAKER
+    // Snapmaker U1 runs stock Moonraker underneath (Utils/Snapmaker.hpp:45 on feature/snapmaker-u1).
+    if (host_type == htSnapmaker)
+        return true;
+#endif
+    return false;
+}
+
+bool is_octoprint_family(PrintHostType host_type)
+{
+    return host_type == htOctoPrint || host_type == htKlipper;
+}
+
 std::vector<ProbeCandidate> build_probe_candidates(const ProbeInputs& in)
 {
     std::vector<ProbeCandidate> out;
@@ -79,23 +96,21 @@ std::vector<ProbeCandidate> build_probe_candidates(const ProbeInputs& in)
     if (host.empty())
         return out;
 
-    switch (in.host_type) {
-    case htMoonraker:
-        // (b) Moonraker family: webcam list API (auth) first, then the Mainsail/Fluidd nginx route.
+    if (is_moonraker_family(in.host_type)) {
+        // (b) Moonraker family (Moonraker, Snapmaker U1): webcam list API (auth) first, then the
+        //     Mainsail/Fluidd nginx route.
         out.push_back({ ProbeCandidateKind::WebcamList, host + "/server/webcams/list", true });
         out.push_back({ ProbeCandidateKind::Snapshot,   host + "/webcam/?action=snapshot", false });
-        break;
-    case htOctoPrint:
-    case htKlipper: // Klipper host type is an OctoPrint subclass in Utils/Klipper.hpp
-        // (c) OctoPrint family: webcam snapshot route, then the host root.
+        return out;
+    }
+    if (is_octoprint_family(in.host_type)) {
+        // (c) OctoPrint family (OctoPrint, Klipper): webcam snapshot route, then the host root.
         out.push_back({ ProbeCandidateKind::Snapshot, host + "/webcam/?action=snapshot", false });
         out.push_back({ ProbeCandidateKind::Snapshot, host + "/", false });
-        break;
-    default:
-        // (d) Bambu / Snapmaker / Duet / FlashAir / AstroBox / Repetier / PrusaLink / PrusaConnect /
-        //     MPMDv2 / MKS / MiniDeltaLCD: no camera candidate in this pass (design §1.3).
-        break;
+        return out;
     }
+    // (d) Bambu / Duet / FlashAir / AstroBox / Repetier / PrusaLink / PrusaConnect / MPMDv2 /
+    //     MKS / MiniDeltaLCD: no HTTP camera candidate (design §1.3; P7 Bambu design note).
     return out;
 }
 

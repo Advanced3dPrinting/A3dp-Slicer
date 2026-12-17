@@ -62,10 +62,12 @@ std::string auto_paused_message(int consecutive, const std::string& cls_name, fl
 class MonitorHost {
 public:
     virtual ~MonitorHost() = default;
-    // Moonraker-family hostile? True for Moonraker (and Moonraker-based Snapmaker U1 once that
-    // host type is merged): gates auto_pause and the alert dialog's "Pause print" button.
+    // True when the host family has a verified pause write path: Moonraker family (Moonraker, and
+    // Snapmaker U1 once feature/snapmaker-u1 merges) and OctoPrint family (OctoPrint, Klipper —
+    // POST /api/job pause, P7). Gates auto_pause and the alert dialog's "Pause print" button.
     virtual bool      pause_supported() const = 0;
-    // GET /printer/objects/query?print_stats (single object).
+    // Host print-state query: Moonraker GET /printer/objects/query?print_stats, or OctoPrint
+    // GET /api/job (single-object on Moonraker hosts).
     virtual HostPoll  query_print_state() = 0;
     // GET /printer/objects/query?heater_bed before pausing (pre-pause bed target).
     virtual bool      query_bed_target(double& target_c) = 0;

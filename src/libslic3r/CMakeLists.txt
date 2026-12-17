@@ -55,6 +55,8 @@ set(SLIC3R_SOURCES
     AiDetection/ImageIo.hpp
     AiDetection/MoonrakerQuery.cpp
     AiDetection/MoonrakerQuery.hpp
+    AiDetection/OctoPrintQuery.cpp
+    AiDetection/OctoPrintQuery.hpp
     AiDetection/PrintStartGate.cpp
     AiDetection/PrintStartGate.hpp
     AiDetection/Sha1.cpp
@@ -571,6 +573,19 @@ set(SLIC3R_SOURCES
 )
 
 add_library(libslic3r STATIC ${SLIC3R_SOURCES})
+
+# PrintHostType feature detection for the AI-detection host-coverage guards (P7). htSnapmaker
+# exists only on feature/snapmaker-u1 and htBambu only on feature/bambu-network; neither branch
+# is merged into test yet. Detect the enum members from the header at configure time so the
+# CameraProbe / AiDetectionService guards compile on every branch combination (and light up
+# automatically once those branches merge).
+file(READ "${CMAKE_CURRENT_SOURCE_DIR}/PrintConfig.hpp" _a3dp_print_config_hpp)
+if("${_a3dp_print_config_hpp}" MATCHES "htSnapmaker")
+    target_compile_definitions(libslic3r PUBLIC A3DP_HAVE_HT_SNAPMAKER=1)
+endif()
+if("${_a3dp_print_config_hpp}" MATCHES "htBambu")
+    target_compile_definitions(libslic3r PUBLIC A3DP_HAVE_HT_BAMBU=1)
+endif()
 
 if (WIN32)
     target_compile_definitions(libslic3r PUBLIC NOMINMAX)

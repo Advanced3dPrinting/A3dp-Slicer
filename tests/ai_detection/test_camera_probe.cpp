@@ -67,6 +67,8 @@ SCENARIO("Camera probe candidate URLs per host type", "[ai][probe]")
 
     WHEN("the printer is a Moonraker host") {
         in.host_type = htMoonraker;
+        REQUIRE(is_moonraker_family(htMoonraker));
+        REQUIRE_FALSE(is_octoprint_family(htMoonraker));
         const auto cands = build_probe_candidates(in);
         REQUIRE(cands.size() == 2);
         REQUIRE(cands[0].kind == ProbeCandidateKind::WebcamList);
@@ -76,9 +78,28 @@ SCENARIO("Camera probe candidate URLs per host type", "[ai][probe]")
         REQUIRE(cands[1].url == "http://192.168.50.219/webcam/?action=snapshot");
         REQUIRE_FALSE(cands[1].needs_auth);
     }
+#ifdef A3DP_HAVE_HT_SNAPMAKER
+    WHEN("the printer is a Snapmaker U1 (stock Moonraker underneath)") {
+        // feature/snapmaker-u1 adds htSnapmaker; configure-time detection defines
+        // A3DP_HAVE_HT_SNAPMAKER so the Moonraker-family path matches the Moonraker host.
+        in.host_type = htSnapmaker;
+        REQUIRE(is_moonraker_family(htSnapmaker));
+        REQUIRE_FALSE(is_octoprint_family(htSnapmaker));
+        const auto cands = build_probe_candidates(in);
+        REQUIRE(cands.size() == 2);
+        REQUIRE(cands[0].kind == ProbeCandidateKind::WebcamList);
+        REQUIRE(cands[0].url == "http://192.168.50.219/server/webcams/list");
+        REQUIRE(cands[0].needs_auth);
+        REQUIRE(cands[1].kind == ProbeCandidateKind::Snapshot);
+        REQUIRE(cands[1].url == "http://192.168.50.219/webcam/?action=snapshot");
+        REQUIRE_FALSE(cands[1].needs_auth);
+    }
+#endif
     WHEN("the printer is OctoPrint or Klipper (OctoPrint family)") {
         for (PrintHostType ht : { htOctoPrint, htKlipper }) {
             in.host_type = ht;
+            REQUIRE(is_octoprint_family(ht));
+            REQUIRE_FALSE(is_moonraker_family(ht));
             const auto cands = build_probe_candidates(in);
             REQUIRE(cands.size() == 2);
             REQUIRE(cands[0].kind == ProbeCandidateKind::Snapshot);
@@ -86,9 +107,19 @@ SCENARIO("Camera probe candidate URLs per host type", "[ai][probe]")
             REQUIRE(cands[1].url == "http://192.168.50.219/");
         }
     }
+#ifdef A3DP_HAVE_HT_BAMBU
+    WHEN("the printer is a Bambu host (no HTTP camera endpoint; P7 design note)") {
+        in.host_type = htBambu;
+        REQUIRE_FALSE(is_moonraker_family(htBambu));
+        REQUIRE_FALSE(is_octoprint_family(htBambu));
+        REQUIRE(build_probe_candidates(in).empty());
+    }
+#endif
     WHEN("the host type has no HTTP camera endpoint (Bambu-like / other first-pass hosts)") {
         for (PrintHostType ht : { htPrusaLink, htPrusaConnect, htDuet, htFlashAir, htAstroBox, htRepetier, htMPMDv2, htMKS, htMiniDeltaLCD }) {
             in.host_type = ht;
+            REQUIRE_FALSE(is_moonraker_family(ht));
+            REQUIRE_FALSE(is_octoprint_family(ht));
             REQUIRE(build_probe_candidates(in).empty());
         }
     }

@@ -62,12 +62,30 @@ struct ProbeInputs {
     std::string   snapshot_url;   // ai_camera_snapshot_url (explicit override; empty = auto-probe)
 };
 
+// Host families (design §1.3, §2.6). Shared by the probe candidate list and the print-fail
+// monitor host selection so both agree on which hosts get the Moonraker/OctoPrint paths.
+//
+// Moonraker family: a stock Moonraker API underneath, so /server/webcams/list +
+// /webcam/?action=snapshot probing and the single-object print_stats/heater_bed/pause_resume
+// monitor path apply. Moonraker plus Snapmaker U1 (htSnapmaker exists only on
+// feature/snapmaker-u1 until it merges; the enum member is compile-guarded with
+// A3DP_HAVE_HT_SNAPMAKER, detected from PrintConfig.hpp at configure time, so this file
+// compiles on both branches).
+bool is_moonraker_family(PrintHostType host_type);
+// OctoPrint family: OctoPrint REST API (/api/job, /api/printer, /api/printer/command).
+// htKlipper is an OctoPrint subclass in Utils/Klipper.hpp (same API, same X-Api-Key auth).
+bool is_octoprint_family(PrintHostType host_type);
+
 // Candidate URL list for a printer (design §1.3 step 1):
 //   (a) ai_camera_snapshot_url if set (it overrides auto-probing)
-//   (b) Moonraker family: GET <host>/server/webcams/list first; snapshot_url/stream_url from the
-//       list are tried in order, then <host>/webcam/?action=snapshot
-//   (c) OctoPrint family (htOctoPrint, htKlipper): <host>/webcam/?action=snapshot, then the host root
-//   (d) Bambu / Snapmaker / other host types: no candidate in this pass
+//   (b) Moonraker family (is_moonraker_family: Moonraker, Snapmaker U1): GET
+//       <host>/server/webcams/list first; snapshot_url/stream_url from the list are tried in
+//       order, then <host>/webcam/?action=snapshot
+//   (c) OctoPrint family (is_octoprint_family: htOctoPrint, htKlipper): <host>/webcam/?action=snapshot,
+//       then the host root
+//   (d) Bambu and all other host types: no HTTP camera candidate (P7 Bambu design note: the X1
+//       chamber camera is an RTSPS :322 stream, A1/P1 a JPEG-over-TLS :6000 stream — neither is
+//       an HTTP snapshot endpoint, and the Bambu host class lives on feature/bambu-network)
 std::vector<ProbeCandidate> build_probe_candidates(const ProbeInputs& in);
 // Same, with explicit webcam-list URLs already resolved (snapshot URLs first, then stream URLs).
 std::vector<std::string> parse_webcam_list_urls(const std::string& json);

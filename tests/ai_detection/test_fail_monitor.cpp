@@ -12,6 +12,7 @@
 #include "libslic3r/AiDetection/GrayImage.hpp"
 #include "libslic3r/AiDetection/ImageIo.hpp"
 #include "libslic3r/AiDetection/MoonrakerQuery.hpp"
+#include "libslic3r/AiDetection/OctoPrintQuery.hpp"
 #include "libslic3r/AiDetection/Sha256.hpp"
 #include "libslic3r/AiDetection/YoloSession.hpp"
 
@@ -301,6 +302,122 @@ TEST_CASE("MoonrakerQuery: single-object URLs and response parsing", "[ai][monit
     CHECK(parse_heater_bed_target("{\"result\":{\"status\":{\"heater_bed\":{\"temperature\":58.5,\"target\":60.0}}}}", target));
     CHECK(target == Approx(60.0));
     CHECK_FALSE(parse_heater_bed_target("{\"result\":{\"status\":{\"heater_bed\":{\"target\":\"hot\"}}}}", target));
+}
+
+// ---- P7 host coverage: OctoPrint query helpers + monitor harness ---------------------------
+
+TEST_CASE("OctoPrintQuery: REST URLs, request bodies, /api/job + /api/printer parsing", "[ai][monitor][octoprint]")
+{
+    CHECK(octoprint_base_url("192.168.50.150") == "http://192.168.50.150");
+    CHECK(octoprint_base_url("  http://printer.local/  ") == "http://printer.local");
+    CHECK(octoprint_base_url("https://printer.local///") == "https://printer.local");
+    CHECK(octoprint_base_url("").empty());
+
+    CHECK(octoprint_job_url("127.0.0.1:5000") == "http://127.0.0.1:5000/api/job");
+    CHECK(octoprint_printer_url("127.0.0.1:5000") == "http://127.0.0.1:5000/api/printer");
+    CHECK(octoprint_command_url("127.0.0.1:5000") == "http://127.0.0.1:5000/api/printer/command");
+    CHECK(octoprint_job_url("").empty());
+
+    CHECK(octoprint_pause_body() == "{\"action\":\"pause\",\"command\":\"pause\"}");
+    CHECK(octoprint_resume_body() == "{\"action\":\"resume\",\"command\":\"pause\"}");
+    CHECK(octoprint_gcode_body("M140 S60") == "{\"commands\":[\"M140 S60\"]}");
+    CHECK(octoprint_bed_target_body(60.0) == "{\"command\":\"target\",\"target\":60}");
+    CHECK(octoprint_bed_target_body(60.5) == "{\"command\":\"target\",\"target\":60.5}");
+
+    // OctoPrint GET /api/job
+    {
+        const OctoPrintJobQuery q = parse_octoprint_job(
+            "{\"job\":{\"file\":{\"name\":\"cube.gcode\"}},\"progress\":{\"completion\":12.5},\"state\":\"Printing\"}");
+        CHECK(q.ok);
+        CHECK(q.state == "Printing");
+        CHECK(classify_octoprint_state(q.state) == HostPrintState::Printing);
+        CHECK(classify_octoprint_state("Printing") == HostPrintState::Printing);
+        CHECK(classify_octoprint_state("printing") == HostPrintState::Printing);
+        CHECK(classify_octoprint_state("Resuming") == HostPrintState::Printing);
+        CHECK(classify_octoprint_state("Paused") == HostPrintState::Paused);
+        CHECK(classify_octoprint_state("pausing") == HostPrintState::Paused);
+        for (const char* other : { "Operational", "Finishing", "Cancelling", "Error", "Offline", "Starting", "" })
+            CHECK(classify_octoprint_state(other) == HostPrintState::Other);
+    }
+    CHECK_FALSE(parse_octoprint_job("{\"progress\":{}}").ok); // state missing
+    CHECK_FALSE(parse_octoprint_job("[1,2]").ok);
+    CHECK_FALSE(parse_octoprint_job("not json").ok);
+    {
+        const OctoPrintJobQuery q = parse_octoprint_job("{\"state\":\"\"}");
+        CHECK_FALSE(q.ok);
+        CHECK(q.error.find("state missing") != std::string::npos);
+    }
+
+    // OctoPrint GET /api/printer -> temperature.bed.target
+    double target = 0.0;
+    CHECK(parse_octoprint_printer_bed_target(
+        "{\"temperature\":{\"bed\":{\"actual\":59.8,\"offset\":0,\"target\":60.0},\"tool0\":{\"actual\":210.0,\"target\":210.0}}}", target));
+    CHECK(target == Approx(60.0));
+    // key without temperature permission / bed heater off (null target) / garbage -> unknown target
+    CHECK_FALSE(parse_octoprint_printer_bed_target("{\"temperature\":{}}", target));
+    CHECK_FALSE(parse_octoprint_printer_bed_target("{\"temperature\":{\"bed\":{\"target\":null}}}", target));
+    CHECK_FALSE(parse_octoprint_printer_bed_target("{\"temperature\":{\"bed\":{\"target\":\"60\"}}}", target));
+    CHECK_FALSE(parse_octoprint_printer_bed_target("not json", target));
+}
+
+TEST_CASE("OctoPrint host: /api/job state gate + opt-in pause through the monitor harness", "[ai][monitor][octoprint]")
+{
+    TempDir tmp("octoprint_pause");
+    FailMonitorConfig mc = make_cfg(tmp.str());
+    mc.settings.auto_pause = true;
+    mc.settings.auto_pause_consecutive = 3;
+    mc.host_label = "octoprint";
+    FailMonitor mon(mc);
+
+    FakeHost host;
+    host.default_poll = HostPoll{HostPrintState::Printing, "Printing", ""};
+    FakeCamera cam;
+    FakeDetector det;
+    det.dflt = flagged(0, 0.94f);
+
+    const MonitorStep s1 = mon.step(host, cam, det, 100.0);
+    const MonitorStep s2 = mon.step(host, cam, det, 110.0);
+    CHECK_FALSE(s1.has_alert);
+    CHECK_FALSE(s2.has_alert);
+    CHECK(host.post_count() == 0); // never pauses from a single frame
+
+    const MonitorStep s3 = mon.step(host, cam, det, 120.0);
+    CHECK(s3.has_alert);
+    CHECK(s3.has_pause);
+    CHECK(s3.pause.confirmed);
+    CHECK(s3.pause.auto_pause);
+    CHECK(s3.pause.bed_target_known);
+    CHECK(s3.pause.bed_target_c == Approx(60.0));
+    CHECK(s3.pause.bed_reasserted);
+    CHECK(s3.pause.log_line.find("pause_source: slicer_yolo") != std::string::npos);
+    CHECK(s3.alert.offer_pause == false); // already auto-pausing
+    CHECK(host.send_pause_calls == 1);
+    CHECK(host.verify_calls == 1);
+    CHECK(host.last_verify_timeout == 10);
+    REQUIRE(host.gcode_scripts.size() == 1);
+    CHECK(host.gcode_scripts[0] == "M140 S60");
+
+    // OctoPrint reports "Paused" after the pause (not Printing): 2 polls end the loop silently.
+    host.default_poll = HostPoll{HostPrintState::Paused, "Paused", ""};
+    const MonitorStep s4 = mon.step(host, cam, det, 130.0);
+    CHECK_FALSE(s4.ended);
+    const MonitorStep s5 = mon.step(host, cam, det, 140.0);
+    CHECK(s5.ended);
+    CHECK(s5.end_reason == LoopEndReason::HostNotPrinting);
+    CHECK_FALSE(s5.has_alert);
+    CHECK(host.post_count() == 2); // the one PAUSE + the one M140 re-assert, nothing else
+
+    // "Operational" (finished) also ends the loop after 2 polls, no user output.
+    TempDir tmp2("octoprint_done");
+    FailMonitor mon2(make_cfg(tmp2.str()));
+    FakeHost  host2;
+    host2.default_poll = HostPoll{HostPrintState::Other, "Operational", ""};
+    CHECK_FALSE(mon2.step(host2, cam, det, 100.0).ended);
+    const MonitorStep done = mon2.step(host2, cam, det, 110.0);
+    CHECK(done.ended);
+    CHECK(done.end_reason == LoopEndReason::HostNotPrinting);
+    CHECK(done.status_lines.empty());
+    CHECK(host2.post_count() == 0);
 }
 
 // ---- fail_after_30s: three flagged frames -> exactly one alert ------------------------------
