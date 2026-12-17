@@ -170,7 +170,7 @@ struct YoloSession::Impl {
     {
         options.SetIntraOpNumThreads(intra_op_threads < 1 ? 1 : intra_op_threads);
         options.SetInterOpNumThreads(inter_op_threads < 1 ? 1 : inter_op_threads);
-        options.SetSessionGraphOptimizationLevel(GraphOptimizationLevel::ORT_ENABLE_ALL);
+        options.SetGraphOptimizationLevel(GraphOptimizationLevel::ORT_ENABLE_ALL);
 
         try {
             const auto path = ort_path_from_utf8(model_path);
