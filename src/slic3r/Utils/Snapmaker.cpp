@@ -360,17 +360,6 @@ std::string array_string(const pt::ptree &node, size_t idx)
     return std::string();
 }
 
-// Safely read an integer element of a parallel slot array (0 when absent/malformed).
-int array_int(const pt::ptree &node, size_t idx)
-{
-    const std::string value = array_string(node, idx);
-    try {
-        return std::stoi(value);
-    } catch (const std::exception &) {
-        return 0;
-    }
-}
-
 } // anonymous namespace
 
 wxString SnapmakerU1::get_test_ok_msg() const
