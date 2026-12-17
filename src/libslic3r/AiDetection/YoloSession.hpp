@@ -35,9 +35,10 @@ bool parse_yolo_manifest_file(const std::string& path, YoloModelManifest& out, s
 // (and the exact byte count when the manifest declares one). Returns false + reason otherwise.
 bool verify_yolo_model_file(const std::string& model_path, const YoloModelManifest& manifest, std::string& err);
 
-// ONNX Runtime CPU session around the YOLO11n failure detector (design §2.1: Ort::Env once,
-// Ort::Session per model, CPU EP only, intra_op=1 / inter_op=1 by default, graph optimization
-// default). Pimpl keeps the ORT headers out of libslic3r's public headers.
+// ONNX Runtime CPU session around the YOLO11n failure detector (design §2.1: one Ort::Env +
+// Ort::Session per instance, CPU EP only, intra_op=1 / inter_op=1, ORT_ENABLE_ALL graph
+// optimization; the model's only provider is the default CPU EP). Pimpl keeps the ORT headers
+// out of libslic3r's public headers.
 //
 // Construction throws std::runtime_error on any failure (missing/corrupt file, ORT error,
 // unexpected input/output tensor layout); callers wrap it in try/catch and degrade (design §2.7).
