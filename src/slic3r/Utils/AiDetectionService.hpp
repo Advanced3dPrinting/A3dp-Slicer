@@ -5,6 +5,7 @@
 #ifndef slic3r_AiDetectionService_hpp_
 #define slic3r_AiDetectionService_hpp_
 
+#include <condition_variable>
 #include <cstdint>
 #include <deque>
 #include <functional>

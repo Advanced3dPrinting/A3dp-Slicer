@@ -6,6 +6,7 @@
 
 #include "Http.hpp"
 #include "libslic3r/AiDetection/MoonrakerQuery.hpp"
+#include "libslic3r/AiDetection/OctoPrintQuery.hpp"
 #include "libslic3r/AiDetection/YoloSession.hpp"
 #include "libslic3r/PrintConfig.hpp"
 
@@ -112,6 +113,117 @@ public:
 private:
     AiProbeRequest m_req;
 };
+
+// OctoPrint-family monitor host (design §1.3, §2.6, P7 host coverage). Same OctoPrint REST API
+// as Utils/OctoPrint.cpp: /api/job for print state and pause, /api/printer for the pre-pause bed
+// target, /api/printer/command for the M140 re-assert; X-Api-Key auth from printhost_apikey.
+// OctoPrint answers successful POSTs with 204 No Content, so any 2xx counts as success.
+class OctoPrintMonitorHost : public ai::MonitorHost
+{
+public:
+    explicit OctoPrintMonitorHost(const AiProbeRequest& req) : m_req(req) {}
+
+    bool pause_supported() const override { return true; } // OctoPrint POST /api/job pause
+
+    ai::HostPoll query_print_state() override
+    {
+        ai::HostPoll poll;
+        const AiDetectionService::HttpReply r = AiDetectionService::http_get(
+            ai::octoprint_job_url(m_req.inputs.print_host), m_req.apikey, m_req.cafile, true);
+        if (r.status != 200) {
+            poll.state = ai::HostPrintState::Unreachable;
+            poll.error = r.error.empty() ? ("http " + std::to_string(r.status)) : r.error;
+            return poll;
+        }
+        const ai::OctoPrintJobQuery q = ai::parse_octoprint_job(r.body);
+        if (!q.ok) {
+            poll.state = ai::HostPrintState::Unreachable;
+            poll.error = q.error;
+            return poll;
+        }
+        poll.raw_state = q.state;
+        poll.state     = ai::classify_octoprint_state(q.state);
+        return poll;
+    }
+
+    bool query_bed_target(double& target_c) override
+    {
+        const AiDetectionService::HttpReply r = AiDetectionService::http_get(
+            ai::octoprint_printer_url(m_req.inputs.print_host), m_req.apikey, m_req.cafile, true);
+        if (r.status != 200)
+            return false;
+        if (!ai::parse_octoprint_printer_bed_target(r.body, target_c))
+            return false;
+        // target 0 = bed heater off: nothing to re-assert (same fail-open as an unknown target).
+        return target_c > 0.0;
+    }
+
+    bool send_pause() override
+    {
+        const AiDetectionService::HttpReply r = AiDetectionService::http_post_json(
+            ai::octoprint_job_url(m_req.inputs.print_host), m_req.apikey, m_req.cafile, ai::octoprint_pause_body());
+        if (r.status < 200 || r.status >= 300) {
+            BOOST_LOG_TRIVIAL(warning) << "AI detection monitor: OctoPrint PAUSE POST failed status=" << r.status
+                                       << " err=" << r.error;
+            return false;
+        }
+        return true;
+    }
+
+    bool verify_paused(int timeout_s) override
+    {
+        const auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(timeout_s < 1 ? 1 : timeout_s);
+        for (;;) {
+            const AiDetectionService::HttpReply r = AiDetectionService::http_get(
+                ai::octoprint_job_url(m_req.inputs.print_host), m_req.apikey, m_req.cafile, true);
+            if (r.status == 200) {
+                const ai::OctoPrintJobQuery q = ai::parse_octoprint_job(r.body);
+                if (q.ok && ai::classify_octoprint_state(q.state) == ai::HostPrintState::Paused)
+                    return true;
+            }
+            if (std::chrono::steady_clock::now() >= deadline)
+                return false;
+            std::this_thread::sleep_for(std::chrono::milliseconds(500));
+        }
+    }
+
+    bool send_gcode(const std::string& script) override
+    {
+        const AiDetectionService::HttpReply r = AiDetectionService::http_post_json(
+            ai::octoprint_command_url(m_req.inputs.print_host), m_req.apikey, m_req.cafile, ai::octoprint_gcode_body(script));
+        return r.status >= 200 && r.status < 300;
+    }
+
+private:
+    AiProbeRequest m_req;
+};
+
+// Monitor host adapter for an armed printer (design §2.6 host rules, P7): Moonraker family ->
+// MoonrakerMonitorHost (single-object print_stats/pause_resume/heater_bed + gcode/script),
+// OctoPrint family -> OctoPrintMonitorHost. Other host types never reach here: the arming path
+// rejects them fail-closed (no monitor, never crashes).
+std::unique_ptr<ai::MonitorHost> make_monitor_host(const AiProbeRequest& req)
+{
+    if (ai::is_octoprint_family(req.inputs.host_type))
+        return std::make_unique<OctoPrintMonitorHost>(req);
+    return std::make_unique<MoonrakerMonitorHost>(req);
+}
+
+const char* monitor_host_label(PrintHostType host_type)
+{
+    if (ai::is_octoprint_family(host_type))
+        return "octoprint";
+#ifdef A3DP_HAVE_HT_SNAPMAKER
+    if (host_type == htSnapmaker)
+        return "snapmaker_u1";
+#endif
+    return "moonraker";
+}
+
+bool host_has_monitor_support(PrintHostType host_type)
+{
+    return ai::is_moonraker_family(host_type) || ai::is_octoprint_family(host_type);
+}
 
 // Monitor snapshot source: reuse the probe fetch policy (cached Ready URL when fresh, else walk
 // the candidates and refresh the cache) — one code path with the P4 capture job / P5 bed check.
@@ -476,10 +588,12 @@ void AiDetectionService::start_monitor_on_worker(const FailMonitorArmConfig& cfg
         BOOST_LOG_TRIVIAL(warning) << "AI detection monitor: empty host_key — not armed";
         return;
     }
-    // P6 scope: Moonraker-family hosts only (OctoPrint / Bambu / other hosts are P7).
-    if (cfg.probe.inputs.host_type != htMoonraker) {
+    // P7 host coverage: Moonraker family (Moonraker + Snapmaker U1 once that branch merges) and
+    // OctoPrint family (OctoPrint, Klipper). Every other host type (Bambu, PrusaLink, Duet, ...)
+    // logs and stays disarmed — fail-closed, no monitor, never crashes (design §2.6 host rules).
+    if (!host_has_monitor_support(cfg.probe.inputs.host_type)) {
         BOOST_LOG_TRIVIAL(info) << "AI detection monitor: host type " << int(cfg.probe.inputs.host_type)
-                                << " not supported in P6 (Moonraker-family only) — not armed";
+                                << " has no monitor support (Moonraker/OctoPrint families only) — not armed";
         return;
     }
 
@@ -520,9 +634,9 @@ void AiDetectionService::start_monitor_on_worker(const FailMonitorArmConfig& cfg
     mc.alarm_classes = ai::alarm_class_ids(cfg.settings.alarm_classes);
     mc.host_key      = cfg.probe.host_key;
     mc.frames_root   = (std::filesystem::path(cfg.data_dir) / "ai" / "frames").string();
-    mc.host_label    = "moonraker";
+    mc.host_label    = monitor_host_label(cfg.probe.inputs.host_type);
     rt->monitor   = std::make_unique<ai::FailMonitor>(mc);
-    rt->host      = std::make_unique<MoonrakerMonitorHost>(cfg.probe);
+    rt->host      = make_monitor_host(cfg.probe);
     rt->camera    = std::make_unique<ServiceMonitorCamera>(this, cfg.probe);
     rt->detector  = std::make_unique<ai::YoloMonitorDetector>(std::move(session),
                                                               float(cfg.settings.conf_threshold),
@@ -576,10 +690,12 @@ void AiDetectionService::manual_pause_on_worker()
     }
     if (!armed || req.host_key.empty())
         return;
-    MoonrakerMonitorHost host(req);
+    if (!host_has_monitor_support(req.inputs.host_type))
+        return;
+    std::unique_ptr<ai::MonitorHost> host = make_monitor_host(req);
     ai::MonitorStep      step;
     step.has_pause = true;
-    step.pause     = ai::perform_monitor_pause(host, false, std::string(), 0, 0.0f);
+    step.pause     = ai::perform_monitor_pause(*host, false, std::string(), 0, 0.0f);
     emit_step(step);
 }
 
