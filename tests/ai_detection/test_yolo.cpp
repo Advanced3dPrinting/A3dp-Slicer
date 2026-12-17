@@ -122,8 +122,8 @@ TEST_CASE("YoloDetector: preprocess is 640x640 RGB /255 NCHW", "[ai][yolo]")
     // Left edge is ~0, right edge ~1, top ~0, bottom ~0.94 (plain stretch, no bars).
     REQUIRE(tg[0 * plane + 0] == Approx(0.0f).margin(0.01f));
     REQUIRE(tg[0 * plane + (kYoloInputSize - 1)] == Approx(255.0f / 255.0f).margin(0.01f));
-    REQUIRE(tg[1 * plane + (kYoloInputSize - 1) * kYoloInputSize] == Approx(0.0f).margin(0.01f));
-    REQUIRE(tg[1 * plane + (kYoloInputSize - 1) * kYoloInputSize + (kYoloInputSize - 1)] == Approx(240.0f / 255.0f).margin(0.01f));
+    REQUIRE(tg[1 * plane + 0 * kYoloInputSize + 0] == Approx(0.0f).margin(0.01f));                     // top-left G
+    REQUIRE(tg[1 * plane + (kYoloInputSize - 1) * kYoloInputSize + 0] == Approx(240.0f / 255.0f).margin(0.01f)); // bottom-left G
     REQUIRE(tg[2 * plane + plane / 2] == Approx(7.0f / 255.0f));
 
     REQUIRE(yolo_preprocess(RGBImage()).empty());

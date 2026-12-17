@@ -5,6 +5,7 @@
 #include <catch2/catch.hpp>
 
 #include "libslic3r/AiDetection/GrayImage.hpp"
+#include "libslic3r/AiDetection/YoloDetector.hpp"
 
 #include <cstdlib>
 
@@ -61,9 +62,15 @@ TEST_CASE("GrayImage: bilinear resize preserves constants and geometry", "[ai][i
     GrayImage same = resize_bilinear_gray(ramp, 64, 48);
     REQUIRE(same.data == ramp.data);
 
-    // Downscale 640x480 -> 640x480 identity; 1280x960 -> 640x480 halves dimensions.
+    // Downscale 1280x960 -> 640x480: 2x2 corners become single output pixels.
     GrayImage big(1280, 960, 42);
-    big.at(0, 0) = 200; big.at(1279, 0) = 200; big.at(0, 959) = 200; big.at(1279, 959) = 200;
+    for (int y = 0; y < 2; ++y)
+        for (int x = 0; x < 2; ++x) {
+            big.at(x, y)             = 200;
+            big.at(1279 - x, y)      = 200;
+            big.at(x, 959 - y)       = 200;
+            big.at(1279 - x, 959 - y) = 200;
+        }
     GrayImage down = resize_bilinear_gray(big, 640, 480);
     REQUIRE(down.width == 640);
     REQUIRE(down.height == 480);
