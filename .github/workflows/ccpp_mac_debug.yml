@@ -42,7 +42,7 @@ jobs:
       id: cache-action
       uses: actions/cache@v3
       with:
-        key: macos_intel_debug_2.7
+        key: macos_intel_debug_2.7_ort1192
         path: deps/build/destdir
     - if: steps.cache-action.outputs.cache-hit != 'true'
       name: build deps if new cache
@@ -83,7 +83,7 @@ jobs:
       id: cache-action
       uses: actions/cache@v3
       with:
-        key: macos_intel_debug_2.7
+        key: macos_intel_debug_2.7_ort1192
         path: deps/build/destdir
     - name: build slicer
       run: ./BuildMacOS.sh -bsiv
