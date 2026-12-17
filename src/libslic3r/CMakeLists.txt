@@ -45,10 +45,14 @@ set(SLIC3R_SOURCES
     AiDetection/GrayImage.hpp
     AiDetection/ImageIo.cpp
     AiDetection/ImageIo.hpp
+    AiDetection/Sha256.cpp
+    AiDetection/Sha256.hpp
     AiDetection/VerdictMachine.cpp
     AiDetection/VerdictMachine.hpp
     AiDetection/YoloDetector.cpp
     AiDetection/YoloDetector.hpp
+    AiDetection/YoloSession.cpp
+    AiDetection/YoloSession.hpp
     Algorithm/PathSorting.hpp
     Algorithm/RegionExpansion.hpp
     Algorithm/RegionExpansion.cpp
@@ -613,6 +617,7 @@ target_include_directories(libslic3r PRIVATE ${CMAKE_CURRENT_SOURCE_DIR} PUBLIC 
 target_include_directories(libslic3r PUBLIC ${EXPAT_INCLUDE_DIRS})
 
 find_package(JPEG REQUIRED)
+find_package(ONNXRuntime REQUIRED)
 
 target_link_libraries(libslic3r
     libnest2d
@@ -636,6 +641,7 @@ target_link_libraries(libslic3r
     JPEG::JPEG
     qoi
     LibBGCode::bgcode_convert
+    onnxruntime::onnxruntime
     )
 
 if (APPLE)
