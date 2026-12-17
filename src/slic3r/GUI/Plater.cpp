@@ -102,6 +102,7 @@
 #include "GLToolbar.hpp"
 #include "GUI.hpp"
 #include "GUI_App.hpp"
+#include "AiDetectionDialog.hpp"
 #include "GUI_Factories.hpp"
 #include "GUI_Geometry.hpp"
 #include "GUI_ObjectList.hpp"
@@ -9203,7 +9204,30 @@ void Plater::send_gcode()
                 return;
         }
 
+        // AI detection print-start gate (design §1.2/§2.5): ask dialog + bed-clear check for
+        // Upload-and-Print, only when the per-printer AI toggle is on and the camera probe is
+        // Ready. With the toggle off this leaves the existing send-gcode flow untouched.
+        bool        ai_gate_ran          = false;
+        bool        ai_fail_watch_armed  = false;
+        std::string ai_host_key;
+        if (upload_job.upload_data.post_action == PrintHostPostUploadAction::StartPrint) {
+            GUI::AiGateGuiResult ai_gate = GUI::run_ai_print_start_gate(this, *physical_printer_config);
+            if (ai_gate.outcome == GUI::AiGateOutcome::Abort)
+                return; // Cancel: no export, no upload job queued (same as the PrusaConnect precedent)
+            if (ai_gate.outcome == GUI::AiGateOutcome::Proceed) {
+                ai_gate_ran         = true;
+                ai_fail_watch_armed = ai_gate.gate.fail_watch_armed;
+                ai_host_key         = ai_gate.host_key;
+            }
+        }
+
         p->export_gcode(fs::path(), false, std::move(upload_job));
+
+        if (ai_gate_ran) {
+            // Carry the fail-watch checkbox choice onward for the P6 monitor loop (pending flag
+            // only — no monitor loop is started here).
+            wxGetApp().ai_detection_service().set_pending_fail_watch(ai_fail_watch_armed, ai_host_key);
+        }
     }
 }
 

@@ -67,6 +67,24 @@ public:
     // GUI uses request_probe().
     ai::ProbeCache probe_now(const AiProbeRequest& req);
 
+    // Blocking single-snapshot fetch for the print-start bed-check worker (P5). Safe to call from
+    // any thread; does not go through the job queue (Utils/Http calls are independent). Uses the
+    // cached Ready URL when fresh, otherwise walks the probe candidates (and refreshes the cache).
+    // Returns false with a machine reason in `error` ("no_camera" when the cached probe verdict is
+    // not Ready and no candidate answers, otherwise "snapshot_failed").
+    bool fetch_snapshot_now(const AiProbeRequest& req, std::vector<uint8_t>& bytes, std::string& error);
+
+    // P5: pending fail-watch flag carried from the print-start ask dialog to the P6 monitor loop.
+    // The P6 monitor worker consumes pending_fail_watch() when it arms after an upload job; P5
+    // only stores it (never starts a monitor loop).
+    struct PendingFailWatch {
+        bool        armed    = false;
+        std::string host_key;
+        uint64_t    armed_at = 0; // unix seconds
+    };
+    void             set_pending_fail_watch(bool armed, const std::string& host_key);
+    PendingFailWatch pending_fail_watch() const;
+
 private:
     struct Job {
         enum class Kind { Probe, Fetch } kind = Kind::Probe;
@@ -96,6 +114,7 @@ private:
     uint64_t                    m_next_generation = 1;
     std::map<std::string, uint64_t> m_latest_probe_gen;
     std::map<std::string, ai::ProbeCache> m_cache;
+    PendingFailWatch            m_pending_fail_watch;
     ProbeCallback               m_probe_cb;
     std::thread                 m_thread;
 };
