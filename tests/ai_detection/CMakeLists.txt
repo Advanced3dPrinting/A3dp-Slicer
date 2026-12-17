@@ -6,9 +6,12 @@ add_executable(${_TEST_NAME}_tests
     test_imageops.cpp
     test_beddiff.cpp
     test_yolo.cpp
+    test_yolo_session.cpp
     test_verdict.cpp
 )
 
+target_compile_definitions(${_TEST_NAME}_tests PRIVATE
+    AI_MODEL_DIR="${CMAKE_SOURCE_DIR}/resources/ai/models")
 target_link_libraries(${_TEST_NAME}_tests test_common libslic3r)
 set_property(TARGET ${_TEST_NAME}_tests PROPERTY FOLDER "tests")
 
