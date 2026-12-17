@@ -39,6 +39,16 @@ set(SLIC3R_SOURCES
     AABBTreeLines.hpp
     AABBMesh.hpp
     AABBMesh.cpp
+    AiDetection/BedDiff.cpp
+    AiDetection/BedDiff.hpp
+    AiDetection/GrayImage.cpp
+    AiDetection/GrayImage.hpp
+    AiDetection/ImageIo.cpp
+    AiDetection/ImageIo.hpp
+    AiDetection/VerdictMachine.cpp
+    AiDetection/VerdictMachine.hpp
+    AiDetection/YoloDetector.cpp
+    AiDetection/YoloDetector.hpp
     Algorithm/PathSorting.hpp
     Algorithm/RegionExpansion.hpp
     Algorithm/RegionExpansion.cpp
