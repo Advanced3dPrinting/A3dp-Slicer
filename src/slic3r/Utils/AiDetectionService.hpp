@@ -1,0 +1,105 @@
+///|/ Copyright (c) 2026 Advanced3dPrinting LLC
+///|/
+///|/ A3dp-Slicer is released under the terms of the AGPLv3 or higher
+///|/
+#ifndef slic3r_AiDetectionService_hpp_
+#define slic3r_AiDetectionService_hpp_
+
+#include <cstdint>
+#include <deque>
+#include <functional>
+#include <map>
+#include <memory>
+#include <mutex>
+#include <string>
+#include <thread>
+#include <vector>
+
+#include "libslic3r/AiDetection/CameraProbe.hpp"
+
+namespace Slic3r {
+
+class DynamicPrintConfig;
+
+// Inputs for one printer's camera probe (physical printer config fields, design §2.2 A).
+struct AiProbeRequest {
+    std::string    host_key; // print_host as configured (cache key + bed-reference hash input)
+    ai::ProbeInputs inputs;  // host_type, print_host, ai_camera_snapshot_url
+    std::string    apikey;   // printhost_apikey (sent as Moonraker X-Api-Key on the webcam list call)
+    std::string    cafile;   // printhost_cafile
+
+    static AiProbeRequest from_config(const DynamicPrintConfig& cfg);
+};
+
+// Camera probe worker (design §1.3, §2.1). One worker thread owns all blocking HTTP work; the
+// UI thread only queues requests and receives results through callbacks (which run on the worker
+// thread — GUI callers marshal them with wxQueueEvent). Phase 4 scope: probe + snapshot fetch
+// only; the print-fail monitor loop and bed-check evaluation arrive in later phases.
+class AiDetectionService
+{
+public:
+    // Called on the worker thread with the verdict for `host_key` / `generation`.
+    using ProbeCallback = std::function<void(const std::string& host_key, const ai::ProbeCache& verdict, uint64_t generation)>;
+    // Called on the worker thread with one captured snapshot (JPEG bytes) or an error string.
+    using SnapshotCallback = std::function<void(bool ok, const std::string& url, const std::string& error, std::vector<uint8_t> bytes)>;
+
+    AiDetectionService();
+    ~AiDetectionService();
+    AiDetectionService(const AiDetectionService&) = delete;
+    AiDetectionService& operator=(const AiDetectionService&) = delete;
+
+    // Thread-safe. Passing an empty function clears the callback.
+    void set_probe_callback(ProbeCallback cb);
+
+    // Queues a probe request; returns its generation. Only the newest queued generation per
+    // host_key is executed (an older queued request for the same printer is skipped).
+    uint64_t request_probe(const AiProbeRequest& req);
+
+    // Queues a single-snapshot fetch for the reference capture. Uses the cached Ready URL when it
+    // is fresh, otherwise walks the probe candidates. Callback runs on the worker thread.
+    uint64_t fetch_snapshot(const AiProbeRequest& req, SnapshotCallback cb);
+
+    // Cached verdict for a host_key (thread-safe). State Unknown when never probed; callers apply
+    // ProbeCache::effective_state(now) for the 300 s staleness rule.
+    ai::ProbeCache cached(const std::string& host_key) const;
+
+    // Runs the probe on the calling thread and stores the verdict. Exposed for tests/tools; the
+    // GUI uses request_probe().
+    ai::ProbeCache probe_now(const AiProbeRequest& req);
+
+private:
+    struct Job {
+        enum class Kind { Probe, Fetch } kind = Kind::Probe;
+        uint64_t         generation = 0;
+        AiProbeRequest   req;
+        SnapshotCallback snapshot_cb;
+    };
+
+    struct HttpReply {
+        unsigned    status = 0;
+        std::string body;
+        std::string error;
+    };
+
+    static HttpReply http_get(const std::string& url, const std::string& apikey, const std::string& cafile, bool with_auth);
+    // Walks the candidate list; fills verdict {Ready,url,checked_at} or {Unavailable,"",checked_at}.
+    // When `out_jpeg` is non-null the first valid snapshot's bytes are returned there.
+    static ai::ProbeCache run_candidates(const AiProbeRequest& req, std::vector<uint8_t>* out_jpeg);
+
+    void store_verdict(const std::string& host_key, const ai::ProbeCache& verdict, uint64_t generation, bool notify);
+    void worker_loop();
+
+    mutable std::mutex          m_mutex;
+    std::condition_variable     m_cv;
+    std::deque<Job>             m_jobs;
+    bool                        m_quit = false;
+    uint64_t                    m_next_generation = 1;
+    std::map<std::string, uint64_t> m_latest_probe_gen;
+    std::map<std::string, ai::ProbeCache> m_cache;
+    ProbeCallback               m_probe_cb;
+    std::thread                 m_thread;
+};
+
+} // namespace Slic3r
+
+#endif // slic3r_AiDetectionService_hpp_

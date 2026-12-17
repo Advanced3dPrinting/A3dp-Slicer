@@ -39,12 +39,18 @@ set(SLIC3R_SOURCES
     AABBTreeLines.hpp
     AABBMesh.hpp
     AABBMesh.cpp
+    AiDetection/AiDetectionSettings.cpp
+    AiDetection/AiDetectionSettings.hpp
     AiDetection/BedDiff.cpp
     AiDetection/BedDiff.hpp
+    AiDetection/CameraProbe.cpp
+    AiDetection/CameraProbe.hpp
     AiDetection/GrayImage.cpp
     AiDetection/GrayImage.hpp
     AiDetection/ImageIo.cpp
     AiDetection/ImageIo.hpp
+    AiDetection/Sha1.cpp
+    AiDetection/Sha1.hpp
     AiDetection/Sha256.cpp
     AiDetection/Sha256.hpp
     AiDetection/VerdictMachine.cpp

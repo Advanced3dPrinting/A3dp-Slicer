@@ -27,6 +27,8 @@ set(SLIC3R_GUI_SOURCES
     GUI/DownloaderFileGet.hpp
     GUI/PrinterWebView.cpp   
     GUI/PrinterWebView.hpp
+    GUI/AiDetectionCaptureDialog.cpp
+    GUI/AiDetectionCaptureDialog.hpp
     GUI/AboutDialog.cpp
     GUI/AboutDialog.hpp
     GUI/ArrangeSettingsDialogImgui.hpp
@@ -348,6 +350,8 @@ set(SLIC3R_GUI_SOURCES
     Utils/AppUpdater.hpp
     Utils/Http.cpp
     Utils/Http.hpp
+    Utils/AiDetectionService.cpp
+    Utils/AiDetectionService.hpp
     Utils/FixModelByWin10.cpp
     Utils/FixModelByWin10.hpp
     Utils/Moonraker.cpp
