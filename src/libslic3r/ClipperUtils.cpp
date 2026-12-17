@@ -713,9 +713,18 @@ namespace ClipperUtils {
         { return clip_clipper_polyline_with_subject_bbox_templ(src, bbox); }
 
     inline void clip_clipper_polygon_with_subject_bbox(const Polygon &src, const BoundingBox &bbox, Points &out) {
+        // cheap polygon-bbox reject: a polygon whose bbox does not overlap the clip bbox yields an
+        // empty result; avoids the copy + douglas_peucker + full clip walk for distant polygons.
+        BoundingBox src_bb = get_extents(src);
+        if (!src_bb.defined || !src_bb.overlap(bbox)) {
+            out.clear();
+            return;
+        }
         Polygon simpl = src;
         if (ensure_valid(simpl)) {
             clip_clipper_polygon_with_subject_bbox_new(simpl, bbox, out);
+        } else {
+            out.clear();
         }
     }
 
