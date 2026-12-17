@@ -41,6 +41,8 @@ set(SLIC3R_SOURCES
     AABBMesh.cpp
     AiDetection/AiDetectionSettings.cpp
     AiDetection/AiDetectionSettings.hpp
+    AiDetection/BedCheck.cpp
+    AiDetection/BedCheck.hpp
     AiDetection/BedDiff.cpp
     AiDetection/BedDiff.hpp
     AiDetection/CameraProbe.cpp
@@ -49,6 +51,8 @@ set(SLIC3R_SOURCES
     AiDetection/GrayImage.hpp
     AiDetection/ImageIo.cpp
     AiDetection/ImageIo.hpp
+    AiDetection/PrintStartGate.cpp
+    AiDetection/PrintStartGate.hpp
     AiDetection/Sha1.cpp
     AiDetection/Sha1.hpp
     AiDetection/Sha256.cpp

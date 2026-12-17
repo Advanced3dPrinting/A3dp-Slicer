@@ -29,6 +29,8 @@ set(SLIC3R_GUI_SOURCES
     GUI/PrinterWebView.hpp
     GUI/AiDetectionCaptureDialog.cpp
     GUI/AiDetectionCaptureDialog.hpp
+    GUI/AiDetectionDialog.cpp
+    GUI/AiDetectionDialog.hpp
     GUI/AboutDialog.cpp
     GUI/AboutDialog.hpp
     GUI/ArrangeSettingsDialogImgui.hpp

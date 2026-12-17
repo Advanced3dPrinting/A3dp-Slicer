@@ -189,6 +189,56 @@ ai::ProbeCache AiDetectionService::probe_now(const AiProbeRequest& req)
     return verdict;
 }
 
+bool AiDetectionService::fetch_snapshot_now(const AiProbeRequest& req, std::vector<uint8_t>& bytes, std::string& error)
+{
+    bytes.clear();
+    error.clear();
+    const uint64_t       now   = now_unix();
+    const ai::ProbeCache prior = cached(req.host_key);
+
+    // Reuse the cached Ready URL when fresh; fall back to walking the candidate list (which also
+    // refreshes the cached verdict) — same policy as the reference-capture fetch job.
+    if (prior.effective_state(now) == ai::ProbeState::Ready && !prior.url.empty()) {
+        const HttpReply snap = http_get(prior.url, req.apikey, req.cafile, false);
+        if (ai::is_valid_snapshot_response(snap.status, snap.body)) {
+            ai::ProbeCache v = prior;
+            v.state      = ai::ProbeState::Ready;
+            v.checked_at = now;
+            store_verdict(req.host_key, v, 0, true);
+            bytes.assign(snap.body.begin(), snap.body.end());
+            return true;
+        }
+    }
+
+    std::vector<uint8_t> walked;
+    const ai::ProbeCache verdict = run_candidates(req, &walked);
+    store_verdict(req.host_key, verdict, 0, true);
+    if (verdict.state == ai::ProbeState::Ready && !walked.empty()) {
+        bytes = std::move(walked);
+        return true;
+    }
+    // Mid-check camera loss: if the cached probe was not Ready either, this is "no camera";
+    // otherwise the snapshot fetch just failed.
+    error = (prior.effective_state(now) != ai::ProbeState::Ready) ? "no_camera" : "snapshot_failed";
+    return false;
+}
+
+void AiDetectionService::set_pending_fail_watch(bool armed, const std::string& host_key)
+{
+    std::lock_guard<std::mutex> lock(m_mutex);
+    m_pending_fail_watch.armed    = armed;
+    m_pending_fail_watch.host_key = armed ? host_key : std::string();
+    m_pending_fail_watch.armed_at = armed ? now_unix() : 0;
+    BOOST_LOG_TRIVIAL(info) << "AI detection: pending fail watch armed=" << (armed ? 1 : 0)
+                            << (armed ? " host=" + host_key : std::string(""));
+}
+
+AiDetectionService::PendingFailWatch AiDetectionService::pending_fail_watch() const
+{
+    std::lock_guard<std::mutex> lock(m_mutex);
+    return m_pending_fail_watch;
+}
+
 void AiDetectionService::worker_loop()
 {
     for (;;) {
@@ -214,26 +264,14 @@ void AiDetectionService::worker_loop()
             // Reference capture: reuse the cached Ready snapshot URL when it is fresh, otherwise
             // walk the candidate list (which also refreshes the cached verdict).
             std::vector<uint8_t> bytes;
-            ai::ProbeCache        verdict;
-            const ai::ProbeCache  prior = cached(job.req.host_key);
-            if (prior.effective_state(now_unix()) == ai::ProbeState::Ready && !prior.url.empty()) {
-                const HttpReply snap = http_get(prior.url, job.req.apikey, job.req.cafile, false);
-                if (ai::is_valid_snapshot_response(snap.status, snap.body)) {
-                    verdict            = prior;
-                    verdict.state      = ai::ProbeState::Ready;
-                    verdict.checked_at = now_unix();
-                    bytes.assign(snap.body.begin(), snap.body.end());
-                }
-            }
-            if (bytes.empty())
-                verdict = run_candidates(job.req, &bytes);
-
-            store_verdict(job.req.host_key, verdict, job.generation, true);
+            std::string          error;
+            const bool           ok = fetch_snapshot_now(job.req, bytes, error);
             if (job.snapshot_cb) {
-                if (!bytes.empty())
-                    job.snapshot_cb(true, verdict.url, std::string(), std::move(bytes));
+                const std::string url = cached(job.req.host_key).url;
+                if (ok)
+                    job.snapshot_cb(true, url, std::string(), std::move(bytes));
                 else
-                    job.snapshot_cb(false, verdict.url, "no camera snapshot available", std::vector<uint8_t>());
+                    job.snapshot_cb(false, url, error.empty() ? "no camera snapshot available" : error, std::vector<uint8_t>());
             }
         }
     }
