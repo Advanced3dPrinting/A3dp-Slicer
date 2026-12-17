@@ -5,11 +5,19 @@
 #ifndef slic3r_GUI_AiDetectionDialog_hpp_
 #define slic3r_GUI_AiDetectionDialog_hpp_
 
+#include "libslic3r/AiDetection/FailMonitor.hpp"
 #include "libslic3r/AiDetection/PrintStartGate.hpp"
+
+#include <wx/event.h>
 
 #include <string>
 
 class wxWindow;
+
+// P6 monitor events arrive on the AiDetectionService worker thread; the callback queues a
+// wxThreadEvent carrying the ai::MonitorStep to the Plater window (same marshal pattern as P4's
+// probe result event).
+wxDECLARE_EVENT(EVT_AI_MONITOR_EVENT, wxThreadEvent);
 
 namespace Slic3r {
 
@@ -40,6 +48,14 @@ struct AiGateGuiResult {
 //     on block, Unavailable -> status line only (fail-open);
 //   - Cancel anywhere returns Abort so the caller leaves no upload job queued.
 AiGateGuiResult run_ai_print_start_gate(wxWindow *parent, const DynamicPrintConfig &physical_printer_cfg);
+
+// P6 print-fail alert UX (design §2.3): binds EVT_AI_MONITOR_EVENT on the Plater window and routes
+// AiDetectionService monitor steps (alert dialog + toast, status lines, pause-confirmed dialogs)
+// onto the UI thread. Plater ctor installs, Plater::priv dtor uninstalls.
+void install_ai_monitor_events(wxWindow *plater_window);
+void uninstall_ai_monitor_events();
+// Exposed for the harness / tests: renders one monitor step on the UI thread.
+void handle_ai_monitor_step(wxWindow *parent, const ai::MonitorStep &step);
 
 }} // namespace Slic3r::GUI
 

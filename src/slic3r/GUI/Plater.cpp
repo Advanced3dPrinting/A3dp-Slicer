@@ -2882,6 +2882,8 @@ Plater::priv::priv(Plater *q, MainFrame *main_frame)
 
 Plater::priv::~priv()
 {
+    // P6: detach the monitor event callback before this window goes away.
+    GUI::uninstall_ai_monitor_events();
     if (config != nullptr)
         delete config;
     // Saves the database of visited (already shown) hints into hints.ini.
@@ -6477,7 +6479,9 @@ Plater::Plater(wxWindow *parent, MainFrame *main_frame)
     : wxPanel(parent, wxID_ANY, wxDefaultPosition, wxGetApp().get_min_size(parent))
     , p(new priv(this, main_frame))
 {
-    // Initialization performed in the private c-tor
+    // P6: print-fail monitor alerts arrive on the AiDetectionService worker thread; queue them
+    // onto this window (wxQueueEvent) and render the alert/pause dialogs on the UI thread.
+    GUI::install_ai_monitor_events(this);
 }
 void Plater::init_after_tabs() {
     //freq params need to have acces at initailized tabs.
@@ -9224,9 +9228,20 @@ void Plater::send_gcode()
         p->export_gcode(fs::path(), false, std::move(upload_job));
 
         if (ai_gate_ran) {
-            // Carry the fail-watch checkbox choice onward for the P6 monitor loop (pending flag
-            // only — no monitor loop is started here).
-            wxGetApp().ai_detection_service().set_pending_fail_watch(ai_fail_watch_armed, ai_host_key);
+            // Carry the fail-watch checkbox choice onward for the P6 monitor loop.
+            AiDetectionService &ai_service = wxGetApp().ai_detection_service();
+            ai_service.set_pending_fail_watch(ai_fail_watch_armed, ai_host_key);
+            if (ai_fail_watch_armed) {
+                // Arm the print-fail monitor after export_gcode with StartPrint (design §2.6).
+                AiDetectionService::FailMonitorArmConfig arm;
+                arm.probe         = AiProbeRequest::from_config(*physical_printer_config);
+                arm.settings      = ai::AiDetectionSettings::load(*wxGetApp().app_config);
+                arm.rotate_180    = physical_printer_config->has("ai_rotate_180") &&
+                                    physical_printer_config->opt_bool("ai_rotate_180");
+                arm.resources_dir = resources_dir();
+                arm.data_dir      = data_dir();
+                ai_service.arm_fail_monitor(arm);
+            }
         }
     }
 }

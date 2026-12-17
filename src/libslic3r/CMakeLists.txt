@@ -47,10 +47,14 @@ set(SLIC3R_SOURCES
     AiDetection/BedDiff.hpp
     AiDetection/CameraProbe.cpp
     AiDetection/CameraProbe.hpp
+    AiDetection/FailMonitor.cpp
+    AiDetection/FailMonitor.hpp
     AiDetection/GrayImage.cpp
     AiDetection/GrayImage.hpp
     AiDetection/ImageIo.cpp
     AiDetection/ImageIo.hpp
+    AiDetection/MoonrakerQuery.cpp
+    AiDetection/MoonrakerQuery.hpp
     AiDetection/PrintStartGate.cpp
     AiDetection/PrintStartGate.hpp
     AiDetection/Sha1.cpp

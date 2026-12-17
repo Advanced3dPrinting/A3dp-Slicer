@@ -16,6 +16,7 @@
 #include <vector>
 
 #include "libslic3r/AiDetection/CameraProbe.hpp"
+#include "libslic3r/AiDetection/FailMonitor.hpp"
 
 namespace Slic3r {
 
@@ -31,10 +32,9 @@ struct AiProbeRequest {
     static AiProbeRequest from_config(const DynamicPrintConfig& cfg);
 };
 
-// Camera probe worker (design §1.3, §2.1). One worker thread owns all blocking HTTP work; the
-// UI thread only queues requests and receives results through callbacks (which run on the worker
-// thread — GUI callers marshal them with wxQueueEvent). Phase 4 scope: probe + snapshot fetch
-// only; the print-fail monitor loop and bed-check evaluation arrive in later phases.
+// Camera probe + print-fail monitor worker (design §1.3, §2.1, §2.6). One worker thread owns all
+// blocking HTTP/ORT work; the UI thread only queues requests and receives results through
+// callbacks (which run on the worker thread — GUI callers marshal them with wxQueueEvent).
 class AiDetectionService
 {
 public:
@@ -42,6 +42,9 @@ public:
     using ProbeCallback = std::function<void(const std::string& host_key, const ai::ProbeCache& verdict, uint64_t generation)>;
     // Called on the worker thread with one captured snapshot (JPEG bytes) or an error string.
     using SnapshotCallback = std::function<void(bool ok, const std::string& url, const std::string& error, std::vector<uint8_t> bytes)>;
+    // P6: called on the worker thread once per monitor poll that produced something to report
+    // (alert, pause, status line, loop end). GUI marshals with wxQueueEvent.
+    using MonitorCallback = std::function<void(const ai::MonitorStep& step)>;
 
     AiDetectionService();
     ~AiDetectionService();
@@ -50,6 +53,7 @@ public:
 
     // Thread-safe. Passing an empty function clears the callback.
     void set_probe_callback(ProbeCallback cb);
+    void set_monitor_callback(MonitorCallback cb);
 
     // Queues a probe request; returns its generation. Only the newest queued generation per
     // host_key is executed (an older queued request for the same printer is skipped).
@@ -74,9 +78,7 @@ public:
     // not Ready and no candidate answers, otherwise "snapshot_failed").
     bool fetch_snapshot_now(const AiProbeRequest& req, std::vector<uint8_t>& bytes, std::string& error);
 
-    // P5: pending fail-watch flag carried from the print-start ask dialog to the P6 monitor loop.
-    // The P6 monitor worker consumes pending_fail_watch() when it arms after an upload job; P5
-    // only stores it (never starts a monitor loop).
+    // P5/P6: pending fail-watch flag carried from the print-start ask dialog to the monitor loop.
     struct PendingFailWatch {
         bool        armed    = false;
         std::string host_key;
@@ -85,27 +87,65 @@ public:
     void             set_pending_fail_watch(bool armed, const std::string& host_key);
     PendingFailWatch pending_fail_watch() const;
 
-private:
-    struct Job {
-        enum class Kind { Probe, Fetch } kind = Kind::Probe;
-        uint64_t         generation = 0;
-        AiProbeRequest   req;
-        SnapshotCallback snapshot_cb;
+    // ---- P6 print-fail monitor (design §2.6) ---------------------------------------------------
+
+    struct FailMonitorArmConfig {
+        AiProbeRequest          probe;         // selected physical printer (host_key/print_host/host_type/auth)
+        ai::AiDetectionSettings settings;      // [ai_detection] tunables from AppConfig
+        bool                    rotate_180 = false; // per-printer ai_rotate_180
+        std::string             resources_dir; // <resources> (contains ai/models/MANIFEST.json + bundled failure-yolo11n.onnx)
+        std::string             data_dir;      // <datadir>/ai/{models,frames}
     };
 
+    // Arms the monitor after export_gcode with StartPrint and the user's fail-watch choice.
+    // Replaces any running monitor (printer changed). Model verification + ORT session dry-run
+    // happen on the worker thread; any failure logs and leaves print-fail watch disabled (fail-open,
+    // never crashes). Moonraker-family hosts only in P6.
+    void arm_fail_monitor(const FailMonitorArmConfig& cfg);
+    // Ends the running monitor (loop end reason Stopped).
+    void stop_fail_monitor();
+    // Alert-dialog "Pause print": queues the same pause path as auto_pause (pre-pause bed target ->
+    // PAUSE -> verify within 10 s -> M140 S<target> re-assert) for the armed host. Result arrives
+    // through the monitor callback as a PauseEvent.
+    void request_manual_pause();
+    bool fail_monitor_armed() const;
+
+    // HTTP helpers (public so the monitor host/camera adapters reuse the probe's timeout/auth
+    // policy; plain blocking libcurl via Utils/Http).
     struct HttpReply {
         unsigned    status = 0;
         std::string body;
         std::string error;
     };
-
     static HttpReply http_get(const std::string& url, const std::string& apikey, const std::string& cafile, bool with_auth);
+    static HttpReply http_post_json(const std::string& url, const std::string& apikey, const std::string& cafile, const std::string& json_body);
+
+private:
+    struct Job {
+        enum class Kind { Probe, Fetch, StartMonitor, StopMonitor, ManualPause } kind = Kind::Probe;
+        uint64_t                generation = 0;
+        AiProbeRequest          req;
+        SnapshotCallback        snapshot_cb;
+        FailMonitorArmConfig    arm_cfg;
+    };
+
+    // Worker-thread-owned monitor runtime (defined in the .cpp).
+    struct MonitorRuntime;
+
     // Walks the candidate list; fills verdict {Ready,url,checked_at} or {Unavailable,"",checked_at}.
     // When `out_jpeg` is non-null the first valid snapshot's bytes are returned there.
     static ai::ProbeCache run_candidates(const AiProbeRequest& req, std::vector<uint8_t>* out_jpeg);
 
     void store_verdict(const std::string& host_key, const ai::ProbeCache& verdict, uint64_t generation, bool notify);
     void worker_loop();
+
+    // Monitor (run on the worker thread only; m_monitor is never touched from the UI thread).
+    void monitor_tick();
+    void start_monitor_on_worker(const FailMonitorArmConfig& cfg);
+    void stop_monitor_on_worker();
+    void manual_pause_on_worker();
+    void emit_step(const ai::MonitorStep& step);
+    void log_step(const ai::MonitorStep& step);
 
     mutable std::mutex          m_mutex;
     std::condition_variable     m_cv;
@@ -116,6 +156,11 @@ private:
     std::map<std::string, ai::ProbeCache> m_cache;
     PendingFailWatch            m_pending_fail_watch;
     ProbeCallback               m_probe_cb;
+    MonitorCallback             m_monitor_cb;          // guarded by m_mutex
+    AiProbeRequest              m_manual_pause_probe;  // last armed probe, guarded by m_mutex
+    bool                        m_manual_pause_armed = false;
+    bool                        m_monitor_active      = false; // guarded by m_mutex
+    std::unique_ptr<MonitorRuntime> m_monitor;         // worker thread only
     std::thread                 m_thread;
 };
 

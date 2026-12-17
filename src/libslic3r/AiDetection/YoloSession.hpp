@@ -35,6 +35,20 @@ bool parse_yolo_manifest_file(const std::string& path, YoloModelManifest& out, s
 // (and the exact byte count when the manifest declares one). Returns false + reason otherwise.
 bool verify_yolo_model_file(const std::string& model_path, const YoloModelManifest& manifest, std::string& err);
 
+// Failure-model resolution per design §2.7: the user override
+// <datadir>/ai/models/failure-yolo11n.onnx is searched first and verified against the bundled
+// <resources>/ai/models/MANIFEST.json; a hash/size mismatch is rejected (reason recorded in
+// `rejection`) and the bundled <resources>/ai/models/failure-yolo11n.onnx is used instead when it
+// verifies. ok=false + `error` when neither file verifies (the caller degrades, never crashes).
+struct ResolvedFailureModel {
+    bool        ok            = false;
+    std::string path;
+    bool        used_override = false;
+    std::string rejection; // non-empty when a user override existed but failed verification
+    std::string error;     // reason when !ok
+};
+ResolvedFailureModel resolve_failure_model(const std::string& resources_dir, const std::string& datadir);
+
 // ONNX Runtime CPU session around the YOLO11n failure detector (design §2.1: one Ort::Env +
 // Ort::Session per instance, CPU EP only, intra_op=1 / inter_op=1, ORT_ENABLE_ALL graph
 // optimization; the model's only provider is the default CPU EP). Pimpl keeps the ORT headers

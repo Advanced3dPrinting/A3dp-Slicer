@@ -10,6 +10,7 @@
 #include <algorithm>
 #include <array>
 #include <cctype>
+#include <filesystem>
 #include <fstream>
 #include <sstream>
 #include <stdexcept>
@@ -152,6 +153,43 @@ bool verify_yolo_model_file(const std::string& model_path, const YoloModelManife
         return false;
     }
     return true;
+}
+
+ResolvedFailureModel resolve_failure_model(const std::string& resources_dir, const std::string& datadir)
+{
+    namespace fs = std::filesystem;
+    ResolvedFailureModel out;
+    const std::string    model_name    = "failure-yolo11n.onnx";
+    const fs::path       models_dir    = fs::path(resources_dir) / "ai" / "models";
+    const std::string    manifest_path = (models_dir / "MANIFEST.json").string();
+
+    YoloModelManifest manifest;
+    std::string       err;
+    if (!parse_yolo_manifest_file(manifest_path, manifest, err)) {
+        out.error = "manifest: " + err;
+        return out;
+    }
+
+    const fs::path override_path = fs::path(datadir) / "ai" / "models" / model_name;
+    std::error_code ec;
+    if (!datadir.empty() && fs::is_regular_file(override_path, ec) && !ec) {
+        if (verify_yolo_model_file(override_path.string(), manifest, err)) {
+            out.ok            = true;
+            out.path          = override_path.string();
+            out.used_override = true;
+            return out;
+        }
+        out.rejection = err;
+    }
+
+    const fs::path bundled_path = models_dir / model_name;
+    if (verify_yolo_model_file(bundled_path.string(), manifest, err)) {
+        out.ok   = true;
+        out.path = bundled_path.string();
+        return out;
+    }
+    out.error = err;
+    return out;
 }
 
 struct YoloSession::Impl {
