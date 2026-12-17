@@ -11,6 +11,7 @@ add_executable(${_TEST_NAME}_tests
     test_camera_probe.cpp
     test_physical_printer_ai.cpp
     test_print_start_gate.cpp
+    test_fail_monitor.cpp
 )
 
 target_compile_definitions(${_TEST_NAME}_tests PRIVATE

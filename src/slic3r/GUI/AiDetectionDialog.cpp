@@ -45,6 +45,8 @@
 #include <thread>
 #include <vector>
 
+wxDEFINE_EVENT(EVT_AI_MONITOR_EVENT, wxThreadEvent);
+
 namespace Slic3r { namespace GUI {
 
 namespace {
@@ -145,17 +147,17 @@ ai::AskDialogAnswer show_ask_dialog(wxWindow *parent, const ai::AskDialogModel &
 
 // ---- Snapshot preview ("View snapshot" on the verdict dialog) -------------------------------
 
-bool make_snapshot_bitmap(const ai::BedVerdictDialogModel &model, wxBitmap &out)
+bool make_jpeg_bitmap(const std::vector<uint8_t> &jpeg, const std::string &path, wxBitmap &out)
 {
     ai::RGBImage rgb;
-    if (!model.snapshot_jpeg.empty() && ai::decode_jpeg(model.snapshot_jpeg, rgb) && !rgb.empty()) {
+    if (!jpeg.empty() && ai::decode_jpeg(jpeg, rgb) && !rgb.empty()) {
         wxImage img(rgb.width, rgb.height);
         std::memcpy(img.GetData(), rgb.data.data(), size_t(rgb.width) * size_t(rgb.height) * 3);
         out = wxBitmap(img);
         return out.IsOk();
     }
-    if (!model.snapshot_path.empty()) {
-        wxImage img(wxString::FromUTF8(model.snapshot_path.c_str()), wxBITMAP_TYPE_JPEG);
+    if (!path.empty()) {
+        wxImage img(wxString::FromUTF8(path.c_str()), wxBITMAP_TYPE_JPEG);
         if (img.IsOk()) {
             out = wxBitmap(img);
             return out.IsOk();
@@ -164,20 +166,20 @@ bool make_snapshot_bitmap(const ai::BedVerdictDialogModel &model, wxBitmap &out)
     return false;
 }
 
-void show_snapshot_preview(wxWindow *parent, const ai::BedVerdictDialogModel &model)
+void show_snapshot_preview(wxWindow *parent, const wxString &title, const std::vector<uint8_t> &jpeg, const std::string &path)
 {
-    wxDialog dlg(parent, wxID_ANY, _L("Bed snapshot"), wxDefaultPosition, wxDefaultSize, wxDEFAULT_DIALOG_STYLE | wxRESIZE_BORDER);
+    wxDialog dlg(parent, wxID_ANY, title, wxDefaultPosition, wxDefaultSize, wxDEFAULT_DIALOG_STYLE | wxRESIZE_BORDER);
     auto *top = new wxBoxSizer(wxVERTICAL);
 
     wxBitmap bmp;
-    if (make_snapshot_bitmap(model, bmp)) {
+    if (make_jpeg_bitmap(jpeg, path, bmp)) {
         auto *sb = new wxStaticBitmap(&dlg, wxID_ANY, bmp);
         top->Add(sb, 0, wxALIGN_CENTER_HORIZONTAL | wxALL, 12);
     } else {
         top->Add(new wxStaticText(&dlg, wxID_ANY, _L("No snapshot available.")), 0, wxALL, 12);
     }
-    if (!model.snapshot_path.empty()) {
-        top->Add(new wxStaticText(&dlg, wxID_ANY, wxString::FromUTF8(("Saved: " + model.snapshot_path).c_str())), 0, wxLEFT | wxRIGHT | wxBOTTOM, 12);
+    if (!path.empty()) {
+        top->Add(new wxStaticText(&dlg, wxID_ANY, wxString::FromUTF8(("Saved: " + path).c_str())), 0, wxLEFT | wxRIGHT | wxBOTTOM, 12);
     }
 
     auto *close_btn = new wxButton(&dlg, wxID_CANCEL, _L("Close"));
@@ -188,6 +190,11 @@ void show_snapshot_preview(wxWindow *parent, const ai::BedVerdictDialogModel &mo
     dlg.SetSizerAndFit(top);
     dlg.CentreOnParent();
     dlg.ShowModal();
+}
+
+void show_snapshot_preview(wxWindow *parent, const ai::BedVerdictDialogModel &model)
+{
+    show_snapshot_preview(parent, _L("Bed snapshot"), model.snapshot_jpeg, model.snapshot_path);
 }
 
 // ---- Bed verdict dialog (design §2.3) -------------------------------------------------------
@@ -357,6 +364,125 @@ ai::BedCheckResult run_bed_check_modal(wxWindow *parent, AiDetectionService *ser
 }
 
 } // namespace
+
+// ---- P6 print-fail alert UX (design §2.3, §2.6) ---------------------------------------------
+
+namespace {
+
+enum class FailAlertUiChoice { Dismiss, PausePrint };
+
+FailAlertUiChoice show_fail_alert_dialog(wxWindow *parent, const ai::FailAlertDialogModel &model)
+{
+    wxDialog dlg(parent, wxID_ANY, wxString::FromUTF8(model.title.c_str()), wxDefaultPosition, wxDefaultSize, wxDEFAULT_DIALOG_STYLE);
+    auto *top = new wxBoxSizer(wxVERTICAL);
+
+    auto *body = new wxStaticText(&dlg, wxID_ANY, wxString::FromUTF8(model.body.c_str()));
+    body->Wrap(440);
+    top->Add(body, 0, wxLEFT | wxRIGHT | wxTOP, 14);
+
+    auto *btns = new wxBoxSizer(wxHORIZONTAL);
+    auto *btn_view    = new wxButton(&dlg, wxID_ANY, wxString::FromUTF8(model.view_label.c_str()));
+    auto *btn_pause   = model.offer_pause ? new wxButton(&dlg, wxID_ANY, wxString::FromUTF8(model.pause_label.c_str())) : nullptr;
+    auto *btn_dismiss = new wxButton(&dlg, wxID_CANCEL, wxString::FromUTF8(model.dismiss_label.c_str()));
+    btn_view->Enable(!model.snapshot_jpeg.empty() || !model.snapshot_path.empty());
+    btns->AddStretchSpacer(1);
+    btns->Add(btn_view, 0, wxRIGHT, 8);
+    if (btn_pause != nullptr)
+        btns->Add(btn_pause, 0, wxRIGHT, 8);
+    btns->Add(btn_dismiss, 0);
+    top->Add(btns, 0, wxEXPAND | wxLEFT | wxRIGHT | wxTOP | wxBOTTOM, 14);
+
+    btn_view->Bind(wxEVT_BUTTON, [&dlg, &model](wxCommandEvent &) {
+        show_snapshot_preview(&dlg, _L("Print snapshot"), model.snapshot_jpeg, model.snapshot_path);
+    });
+    if (btn_pause != nullptr)
+        btn_pause->Bind(wxEVT_BUTTON, [&dlg](wxCommandEvent &) { dlg.EndModal(wxID_OK); });
+    btn_dismiss->Bind(wxEVT_BUTTON, [&dlg](wxCommandEvent &) { dlg.EndModal(wxID_CANCEL); });
+    btn_dismiss->SetDefault();
+    btn_dismiss->SetFocus();
+
+    dlg.SetSizerAndFit(top);
+    dlg.CentreOnParent();
+
+    const int rc = dlg.ShowModal();
+    return (rc == wxID_OK && btn_pause != nullptr) ? FailAlertUiChoice::PausePrint : FailAlertUiChoice::Dismiss;
+}
+
+void show_pause_confirmed_dialog(wxWindow *parent, const std::string &message)
+{
+    wxDialog dlg(parent, wxID_ANY, _L("AI detection"), wxDefaultPosition, wxDefaultSize, wxDEFAULT_DIALOG_STYLE);
+    auto *top = new wxBoxSizer(wxVERTICAL);
+    auto *body = new wxStaticText(&dlg, wxID_ANY, wxString::FromUTF8(message.c_str()));
+    body->Wrap(440);
+    top->Add(body, 0, wxLEFT | wxRIGHT | wxTOP, 14);
+    auto *ok = new wxButton(&dlg, wxID_OK, _L("OK"));
+    ok->Bind(wxEVT_BUTTON, [&dlg](wxCommandEvent &) { dlg.EndModal(wxID_OK); });
+    ok->SetDefault();
+    ok->SetFocus();
+    top->Add(ok, 0, wxALIGN_RIGHT | wxALL, 14);
+    dlg.SetSizerAndFit(top);
+    dlg.CentreOnParent();
+    dlg.ShowModal();
+}
+
+std::shared_ptr<char> g_ai_monitor_alive;
+
+} // namespace
+
+void handle_ai_monitor_step(wxWindow *parent, const ai::MonitorStep &step)
+{
+    Plater             *plater = wxGetApp().plater();
+    NotificationManager *nm    = plater != nullptr ? plater->get_notification_manager() : nullptr;
+
+    for (const std::string &line : step.status_lines) {
+        BOOST_LOG_TRIVIAL(info) << "AI detection: " << line;
+        if (nm != nullptr)
+            nm->push_notification(NotificationType::CustomNotification,
+                                  NotificationManager::NotificationLevel::RegularNotificationLevel, line);
+    }
+
+    if (step.has_alert) {
+        // Toast first, then the modal alert dialog (non-modal notification + dialog, §2.3).
+        if (nm != nullptr)
+            nm->push_notification(NotificationType::CustomNotification,
+                                  NotificationManager::NotificationLevel::RegularNotificationLevel, step.alert.toast);
+        const FailAlertUiChoice choice = show_fail_alert_dialog(parent, step.alert);
+        if (choice == FailAlertUiChoice::PausePrint) {
+            BOOST_LOG_TRIVIAL(info) << "AI detection: user chose Pause print from the alert dialog (class="
+                                    << step.alert.cls_name << ")";
+            wxGetApp().ai_detection_service().request_manual_pause();
+        }
+    }
+
+    if (step.has_pause && step.pause.confirmed)
+        show_pause_confirmed_dialog(parent, step.pause.message);
+}
+
+void install_ai_monitor_events(wxWindow *plater_window)
+{
+    if (plater_window == nullptr)
+        return;
+    g_ai_monitor_alive = std::make_shared<char>(0);
+    std::weak_ptr<char> alive_weak = g_ai_monitor_alive;
+    plater_window->Bind(EVT_AI_MONITOR_EVENT, [plater_window](wxThreadEvent &evt) {
+        const ai::MonitorStep step = evt.GetPayload<ai::MonitorStep>();
+        handle_ai_monitor_step(plater_window, step);
+    });
+    wxGetApp().ai_detection_service().set_monitor_callback([plater_window, alive_weak](const ai::MonitorStep &step) {
+        if (!alive_weak.lock())
+            return;
+        auto *evt = new wxThreadEvent(EVT_AI_MONITOR_EVENT);
+        evt->SetPayload(step);
+        wxQueueEvent(plater_window, evt);
+    });
+}
+
+void uninstall_ai_monitor_events()
+{
+    g_ai_monitor_alive.reset();
+    if (wxTheApp != nullptr)
+        wxGetApp().ai_detection_service().set_monitor_callback(nullptr);
+}
 
 AiGateGuiResult run_ai_print_start_gate(wxWindow *parent, const DynamicPrintConfig &physical_printer_cfg)
 {

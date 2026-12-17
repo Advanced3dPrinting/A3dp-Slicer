@@ -131,6 +131,24 @@ GrayImage rotate180(const GrayImage& src)
     return out;
 }
 
+RGBImage rotate180_rgb(const RGBImage& src)
+{
+    RGBImage out;
+    if (src.empty())
+        return out;
+    out.width  = src.width;
+    out.height = src.height;
+    out.data.resize(src.data.size());
+    const size_t n = src.data.size();
+    for (size_t i = 0; i < n; i += 3) {
+        const size_t j = n - 3 - i;
+        out.data[j + 0] = src.data[i + 0];
+        out.data[j + 1] = src.data[i + 1];
+        out.data[j + 2] = src.data[i + 2];
+    }
+    return out;
+}
+
 bool parse_bed_roi(const std::string& text, Roi& out, int frame_w, int frame_h)
 {
     if (text.empty()) {

@@ -58,6 +58,8 @@ RGBImage  resize_bilinear_rgb(const RGBImage& src, int dst_w, int dst_h);
 
 // 180 degree rotation: dst(x, y) = src(w - 1 - x, h - 1 - y).
 GrayImage rotate180(const GrayImage& src);
+// Same rotation for RGB8 frames (failure-detection snapshot preprocessing, design §1.3).
+RGBImage  rotate180_rgb(const RGBImage& src);
 
 // Bed ROI in 640x480-normalized pixels ("x,y,w,h"; empty = full bed frame).
 struct Roi {
