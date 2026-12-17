@@ -571,8 +571,16 @@ bool SnapmakerU1::ws_jsonrpc_request(const std::string &method, const std::strin
         ws_url = scheme + rest + "/websocket";
     }
 
-    nlohmann::json request = {{"jsonrpc", "2.0"}, {"method", method}, {"params", nlohmann::json::parse(params_json)}, {"id", id}};
     // params_json carries only the params object; the full JSON-RPC envelope is built here.
+    // Parse without exceptions: malformed params must return an error result, never throw
+    // out of the print-host callback.
+    const nlohmann::json params = nlohmann::json::parse(params_json, nullptr, false);
+    if (!params.is_object()) {
+        error = params.is_discarded() ? "invalid JSON-RPC params: malformed JSON"
+                                      : "invalid JSON-RPC params: not a JSON object";
+        return false;
+    }
+    nlohmann::json request = {{"jsonrpc", "2.0"}, {"method", method}, {"params", params}, {"id", id}};
     const std::string request_text = request.dump();
 
     CURL *curl = curl_easy_init();
