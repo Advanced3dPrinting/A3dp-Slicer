@@ -8,6 +8,8 @@ add_executable(${_TEST_NAME}_tests
     test_yolo.cpp
     test_yolo_session.cpp
     test_verdict.cpp
+    test_camera_probe.cpp
+    test_physical_printer_ai.cpp
 )
 
 target_compile_definitions(${_TEST_NAME}_tests PRIVATE

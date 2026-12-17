@@ -329,6 +329,10 @@ void PhysicalPrinterDialog::update_printers()
 
 void PhysicalPrinterDialog::build_printhost_settings(ConfigOptionsGroup* m_optgroup)
 {
+    // Note: the per-printer AI detection options (ai_detection_enabled, ai_camera_snapshot_url,
+    // ai_rotate_180, ai_bed_roi) live in this dialog's physical-printer config but are deliberately
+    // NOT added to m_optgroup — the Device page (PrinterWebView AI bar) is their only UI. They ride
+    // along untouched because m_printer.config is a copy of the stored printer (design §2.2 A).
     m_optgroup->m_on_change = [this](const OptionKeyIdx &opt_key_idx, bool enabled, const boost::any &value) {
         assert(enabled);
         if(opt_key_idx.key == "printhost_client_cert_enabled")

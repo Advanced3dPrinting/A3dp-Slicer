@@ -634,6 +634,40 @@ void PrintConfigDef::init_common_params()
     def->mode = comAdvancedE | comPrusa;
     def->cli = ConfigOptionDef::nocli;
     def->set_default_value(new ConfigOptionBool(false));
+
+    // AI detection (per physical printer; design §2.2 A). Stored in the physical printer ini only
+    // (s_PhysicalPrinter_opts); the Device page is their only UI. Not part of printer presets.
+    def = this->add("ai_detection_enabled", coBool);
+    def->label = L("AI detection (local)");
+    def->category = OptionCategory::general;
+    def->tooltip = L("Runs on this computer only. Snapshots are not uploaded anywhere.");
+    def->mode = comAdvancedE | comPrusa;
+    def->cli = ConfigOptionDef::nocli;
+    def->set_default_value(new ConfigOptionBool(false));
+
+    def = this->add("ai_camera_snapshot_url", coString);
+    def->label = L("Camera snapshot URL");
+    def->category = OptionCategory::general;
+    def->tooltip = L("Explicit camera snapshot URL override; leave blank to probe the printer host automatically.");
+    def->mode = comAdvancedE | comPrusa;
+    def->cli = ConfigOptionDef::nocli;
+    def->set_default_value(new ConfigOptionString(""));
+
+    def = this->add("ai_rotate_180", coBool);
+    def->label = L("Rotate camera frames 180 degrees");
+    def->category = OptionCategory::general;
+    def->tooltip = L("Per-camera flip compensation for cameras mounted upside down.");
+    def->mode = comAdvancedE | comPrusa;
+    def->cli = ConfigOptionDef::nocli;
+    def->set_default_value(new ConfigOptionBool(false));
+
+    def = this->add("ai_bed_roi", coString);
+    def->label = L("Bed check region of interest");
+    def->category = OptionCategory::general;
+    def->tooltip = L("x,y,w,h in 640x480 normalized pixels; leave blank for the full frame.");
+    def->mode = comAdvancedE | comPrusa;
+    def->cli = ConfigOptionDef::nocli;
+    def->set_default_value(new ConfigOptionString(""));
     
     def = this->add("preset_names", coStrings);
     def->label = L("Printer preset names");

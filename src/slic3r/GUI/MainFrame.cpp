@@ -1105,6 +1105,7 @@ void MainFrame::init_tabpanel()
             }
 
             if (bt_idx_sel == 0) {
+                this->m_webViewPanel->on_device_tab_hidden();
                 this->m_plater->select_view_3D("3D");
                 this->m_webViewPanel->Hide();
                 this->m_webViewPanel->Lower();
@@ -1114,6 +1115,7 @@ void MainFrame::init_tabpanel()
                 this->m_plater->SetFocus();
                 
             } else if (bt_idx_sel == 1) {
+                this->m_webViewPanel->on_device_tab_hidden();
                 this->m_webViewPanel->Hide();
                 this->m_plater->Show();
 
@@ -1127,6 +1129,8 @@ void MainFrame::init_tabpanel()
             } else if (bt_idx_sel == 2) {
                 this->m_webViewPanel->m_webView->Show();
                 this->m_webViewPanel->m_combo_printer->update();
+                // Device tab shown: refresh the AI detection bar and start camera probing (§2.4).
+                this->m_webViewPanel->on_device_tab_shown();
                 
                 this->m_plater->Hide();
                 DynamicPrintConfig *selected_printer_config = wxGetApp().preset_bundle->physical_printers.get_selected_printer_config();
@@ -1218,6 +1222,7 @@ void MainFrame::remove_printer_webview_tab()
          return;
      }
      m_printer_webview_added = false;
+        m_webViewPanel->on_device_tab_hidden();
         m_webViewPanel->Hide();
         m_webViewPanel->Lower();
         
