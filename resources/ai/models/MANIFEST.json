@@ -1,0 +1,16 @@
+{
+  "model": "failure-yolo11n",
+  "file": "failure-yolo11n.onnx",
+  "sha256": "9f67ec30f2b9050740fca3182986e3f60dab721ca509911b49c31acd0eeaaa96",
+  "bytes": 10606132,
+  "imgsz": 640,
+  "opset": 12,
+  "simplify": true,
+  "classes": ["spaghetti", "stringing", "zits"],
+  "conf_threshold": 0.3,
+  "input": "NCHW float32 /255 (1x3x640x640, R,G,B planes)",
+  "output": "1x7x8400 (4 box + 3 class scores per anchor)",
+  "source": "yolo11-failure-best-opset12.onnx (MIT)",
+  "base": "ApatheticWithoutTheA/3D-Print-Failure-Detector",
+  "license": "MIT"
+}

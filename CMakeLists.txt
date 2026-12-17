@@ -656,6 +656,16 @@ function(prusaslicer_copy_dlls target)
         COMMENT "Copy mpfr runtime to build tree"
         VERBATIM)
 
+    # ONNX Runtime DLL (failure-detector inference, deps/+ONNXRuntime). Path comes from
+    # FindONNXRuntime, cached inside src/libslic3r. Guarded so targets configured without
+    # ONNXRuntime (e.g. stripped builds) still configure.
+    if (ONNXRUNTIME_DLL)
+        add_custom_command(TARGET ${target} POST_BUILD
+            COMMAND ${CMAKE_COMMAND} -E copy_if_different ${ONNXRUNTIME_DLL} ${_out_dir}
+            COMMENT "Copy ONNX Runtime runtime to build tree"
+            VERBATIM)
+    endif()
+
      set(${output_dlls}
      ${_out_dir}/WebView2Loader.dll
      PARENT_SCOPE
