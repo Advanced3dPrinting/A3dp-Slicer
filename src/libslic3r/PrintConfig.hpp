@@ -1433,6 +1433,11 @@ PRINT_CONFIG_CLASS_DERIVED_DEFINE0(
 // Validate the FullPrintConfig. Returns an empty string on success, otherwise an error message is returned.
 std::string validate(const FullPrintConfig &config);
 
+// Return true when the nozzle diameter (mm) is a physically plausible value:
+// finite, at least 0.005 mm (the lower bound enforced by validate()) and at most
+// 10 mm (far above any real FDM nozzle; larger values are typos or absurd input).
+bool is_valid_nozzle_diameter(double diameter);
+
 // This object is mapped to Perl as Slic3r::Config::PrintRegion.
 PRINT_CONFIG_CLASS_DEFINE(
     SLAPrintConfig,
