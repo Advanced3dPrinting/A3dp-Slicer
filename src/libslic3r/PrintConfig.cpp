@@ -11382,9 +11382,13 @@ void DynamicPrintConfig::normalize_fdm()
     if (this->has("wipe_tower_extruder")) {
         // If invalid, replace with 0.
         int extruder = this->opt<ConfigOptionInt>("wipe_tower_extruder")->value;
-        int num_extruders = this->opt<ConfigOptionFloats>("nozzle_diameter")->size();
-        if (extruder < 0 || extruder > num_extruders)
-            this->opt<ConfigOptionInt>("wipe_tower_extruder")->value = 0;
+        // A partial configuration (e.g. a print/filament INI loaded standalone through --load)
+        // may not define nozzle_diameter; the extruder count is unknown then, so skip the check.
+        if (const auto *nozzle_diameter = this->opt<ConfigOptionFloats>("nozzle_diameter"); nozzle_diameter != nullptr) {
+            int num_extruders = nozzle_diameter->size();
+            if (extruder < 0 || extruder > num_extruders)
+                this->opt<ConfigOptionInt>("wipe_tower_extruder")->value = 0;
+        }
     }
 
     if (!this->has("solid_infill_extruder") && this->has("infill_extruder"))
@@ -11404,13 +11408,18 @@ void DynamicPrintConfig::normalize_fdm()
             this->opt<ConfigOptionPercent>("fill_density", true)->value = 0;
             this->opt<ConfigOptionEnumGeneric>("perimeter_generator", true)->value = (int)PerimeterGeneratorType::Classic;
             this->opt<ConfigOptionBool>("support_material", true)->value = false;
-            this->opt<ConfigOptionInt>("solid_over_perimeters")->value = 0;
-            this->opt<ConfigOptionInt>("support_material_enforce_layers")->value = 0;
+            // Only overwrite options present in this (possibly partial) configuration.
+            if (auto *opt = this->opt<ConfigOptionInt>("solid_over_perimeters"); opt != nullptr)
+                opt->value = 0;
+            if (auto *opt = this->opt<ConfigOptionInt>("support_material_enforce_layers"); opt != nullptr)
+                opt->value = 0;
             // this->opt<ConfigOptionBool>("exact_last_layer_height", true)->value = false;
             this->opt<ConfigOptionBool>("infill_dense", true)->value = false;
             this->opt<ConfigOptionBool>("extra_perimeters", true)->value = false;
-            this->opt<ConfigOptionFloatOrPercent>("extra_perimeters_below_area")->value = 0;
-            this->opt<ConfigOptionInt>("extra_perimeters_count")->value = 0;
+            if (auto *opt = this->opt<ConfigOptionFloatOrPercent>("extra_perimeters_below_area"); opt != nullptr)
+                opt->value = 0;
+            if (auto *opt = this->opt<ConfigOptionInt>("extra_perimeters_count"); opt != nullptr)
+                opt->value = 0;
             this->opt<ConfigOptionBool>("extra_perimeters_odd_layers", true)->value = false;
             this->opt<ConfigOptionBool>("extra_perimeters_on_overhangs", true)->value = false;
             this->opt<ConfigOptionBool>("overhangs_reverse", true)->value = false; 
