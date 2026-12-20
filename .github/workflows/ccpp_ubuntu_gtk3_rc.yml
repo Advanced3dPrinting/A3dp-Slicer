@@ -5,6 +5,8 @@ on:
     branches:
       - test
       - master_27
+      - rc
+      - beta
 
 jobs:
   build:
