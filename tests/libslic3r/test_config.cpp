@@ -10,6 +10,7 @@
 #include <cereal/types/string.hpp> 
 #include <cereal/types/vector.hpp> 
 #include <cereal/archives/binary.hpp>
+#include <limits>
 
 using namespace Slic3r;
 using namespace Slic3r::Test;
@@ -92,6 +93,34 @@ TEST_CASE("Dynamic config serialization - tests ConfigBase", "[Config]"){
     INFO("Deserialize strings");
     config.set_deserialize_strict("post_process", "bar;baz");
     CHECK(config.option<ConfigOptionStrings>("post_process")->values == std::vector<std::string>{"bar", "baz"});
+}
+
+TEST_CASE("Nozzle diameter validation", "[Config]") {
+    // Real nozzles stay valid (bundled profiles span 0.15 .. 1.2 mm).
+    CHECK(is_valid_nozzle_diameter(0.005));
+    CHECK(is_valid_nozzle_diameter(0.4));
+    CHECK(is_valid_nozzle_diameter(1.2));
+    CHECK(is_valid_nozzle_diameter(10.0));
+
+    // 0, negative, below-minimum, absurdly large and non-finite sizes are invalid.
+    CHECK_FALSE(is_valid_nozzle_diameter(0.0));
+    CHECK_FALSE(is_valid_nozzle_diameter(-0.4));
+    CHECK_FALSE(is_valid_nozzle_diameter(0.004));
+    CHECK_FALSE(is_valid_nozzle_diameter(10.5));
+    CHECK_FALSE(is_valid_nozzle_diameter(1e9));
+    CHECK_FALSE(is_valid_nozzle_diameter(std::numeric_limits<double>::quiet_NaN()));
+    CHECK_FALSE(is_valid_nozzle_diameter(std::numeric_limits<double>::infinity()));
+
+    // The config-domain validation uses the same check and keeps the existing message.
+    DynamicPrintConfig config = DynamicPrintConfig::full_print_config();
+    config.set_key_value("nozzle_diameter", new ConfigOptionFloats{ 0.4 });
+    CHECK(config.validate().empty());
+    config.set_key_value("nozzle_diameter", new ConfigOptionFloats{ 0.0 });
+    CHECK(config.validate() == "Invalid value for --nozzle-diameter");
+    config.set_key_value("nozzle_diameter", new ConfigOptionFloats{ -0.1 });
+    CHECK(config.validate() == "Invalid value for --nozzle-diameter");
+    config.set_key_value("nozzle_diameter", new ConfigOptionFloats{ 1e9 });
+    CHECK(config.validate() == "Invalid value for --nozzle-diameter");
 }
 
 TEST_CASE("Get keys", "[Config]"){

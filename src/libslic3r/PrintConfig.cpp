@@ -42,6 +42,7 @@
 
 #include <algorithm>
 #include <cfloat>
+#include <cmath>
 
 namespace Slic3r {
 
@@ -12022,6 +12023,15 @@ const DynamicPrintConfig* DynamicPrintConfig::value_changed(const t_config_optio
     return nullptr;
 }
 
+bool is_valid_nozzle_diameter(double diameter)
+{
+    // Keep the lower bound in sync with the --nozzle-diameter check in validate() below.
+    static constexpr double NOZZLE_DIAMETER_MIN = 0.005;
+    // No FDM printer uses a nozzle anywhere near 10 mm; such input is a typo/absurd value.
+    static constexpr double NOZZLE_DIAMETER_MAX = 10.0;
+    return std::isfinite(diameter) && diameter >= NOZZLE_DIAMETER_MIN && diameter <= NOZZLE_DIAMETER_MAX;
+}
+
 //FIXME localize this function.
 //note: seems only called for config export & command line. Most of the validation work for the gui is done elsewhere... So this function may be a bit out-of-sync
 std::string validate(const FullPrintConfig& cfg)
@@ -12044,7 +12054,7 @@ std::string validate(const FullPrintConfig& cfg)
 
     // --nozzle-diameter
     for (double nd : cfg.nozzle_diameter.get_values())
-        if (nd < 0.005)
+        if (!is_valid_nozzle_diameter(nd))
             return "Invalid value for --nozzle-diameter";
 
     // --perimeters
