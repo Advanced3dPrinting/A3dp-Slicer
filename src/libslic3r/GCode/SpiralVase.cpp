@@ -45,7 +45,7 @@ std::string SpiralVase::process_layer(const std::string &gcode)
         GCodeReader r = m_reader;  // clone
         bool set_z = false;
         bool is_milling_or_laser = false;
-        r.parse_buffer(gcode, [&total_layer_length, &layer_height, &z, &set_z, &height_str, &is_milling_or_laser, &milling_role_raw_line, &laser_role_raw_line]
+        r.parse_buffer(gcode, [&total_layer_length, &layer_height, &z, &set_z, &height_str, &is_milling_or_laser]
             (GCodeReader &reader, const GCodeReader::GCodeLine &line) {
             if (boost::starts_with(line.comment(), " milling") || boost::starts_with(line.comment(), " laser")
                 || boost::starts_with(line.raw(), milling_role_raw_line) || boost::starts_with(line.raw(), laser_role_raw_line))
@@ -99,7 +99,7 @@ std::string SpiralVase::process_layer(const std::string &gcode)
     double last_old_E = 0;
     bool is_milling_or_laser = false;
     GCodeReader::GCodeLine line_last_position;
-    m_reader.parse_buffer(gcode, [this, &keep_first_travel , &new_gcode, &z, total_layer_length, layer_height_factor, &len, &E_accumulator, &last_old_E, &height_str, &is_milling_or_laser, &line_last_position, &milling_role_raw_line, &laser_role_raw_line]
+    m_reader.parse_buffer(gcode, [this, &keep_first_travel , &new_gcode, &z, total_layer_length, layer_height_factor, &len, &E_accumulator, &last_old_E, &height_str, &is_milling_or_laser, &line_last_position]
         (GCodeReader &reader, GCodeReader::GCodeLine line) {
         if (boost::starts_with(line.comment()," milling") || boost::starts_with(line.comment()," laser")
             || boost::starts_with(line.raw(), milling_role_raw_line) || boost::starts_with(line.raw(), laser_role_raw_line))
