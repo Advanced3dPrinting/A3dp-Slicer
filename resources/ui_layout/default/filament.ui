@@ -21,6 +21,30 @@ group:Temperature °C
 	end_line
 	setting:id$0:chamber_temperature
 	setting:id$0:label$Idle:idle_temperature
+group:Feature temperature overrides (experimental)
+	setting:id$0:label$Signed relative offsets:feature_temperature_relative
+	line:Perimeters
+		setting:id$0:feature_temperature_external_perimeter
+		setting:id$0:feature_temperature_internal_perimeter
+	end_line
+	line:Infill
+		setting:id$0:feature_temperature_sparse_infill
+		setting:id$0:feature_temperature_solid_infill
+		setting:id$0:feature_temperature_top_solid_infill
+	end_line
+	line:Bridges & overhangs
+		setting:id$0:feature_temperature_external_bridge
+		setting:id$0:feature_temperature_internal_bridge
+		setting:id$0:feature_temperature_overhang
+	end_line
+	line:Supports
+		setting:id$0:feature_temperature_support_structure
+		setting:id$0:feature_temperature_support_interface
+	end_line
+	line:Layer context & gap fill
+		setting:id$0:feature_temperature_first_layer_above_supports
+		setting:id$0:feature_temperature_gap_fill
+	end_line
 group:Filament properties
 	setting:id$0:width$7:filament_type
 	setting:id$0:filament_soluble

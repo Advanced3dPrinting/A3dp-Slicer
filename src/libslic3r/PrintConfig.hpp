@@ -111,6 +111,7 @@ enum PrintHostType {
     htMPMDv2,
     htMKS,
     htMiniDeltaLCD,
+    htBambu,
     htSnapmaker,
 };
 
@@ -826,6 +827,10 @@ PRINT_CONFIG_CLASS_DEFINE(
     ((ConfigOptionFloat,                support_material_angle))
     ((ConfigOptionFloat,                support_material_angle_height))
     ((ConfigOptionBool,                 support_material_buildplate_only))
+    // The object's bottom face rests on the model below it (e.g. the upper half of a support-type
+    // split at a height). The bottom face is not supported, and tree/organic branches ground at the
+    // object's own bottom plane instead of descending to the build plate.
+    ((ConfigOptionBool,                 support_material_bottom_rests))
     ((ConfigOptionEnum<SupportZDistanceType>,   support_material_contact_distance_type))
     // support_material_contact_distance (PS) == support_material_contact_distance_top (SuSi 2.3 &-)
     ((ConfigOptionFloatOrPercent,       support_material_contact_distance))
@@ -853,6 +858,10 @@ PRINT_CONFIG_CLASS_DEFINE(
     ((ConfigOptionFloat,                support_material_spacing))
     ((ConfigOptionFloatOrPercent,       support_material_speed))
     ((ConfigOptionEnum<SupportMaterialStyle>, support_material_style))
+    // Support-type-by-height: when support_material_style_switch_height > 0, the object is split at
+    // that print z at slice time; support_material_style applies below it, support_material_style_above above.
+    ((ConfigOptionEnum<SupportMaterialStyle>, support_material_style_above))
+    ((ConfigOptionFloat,                support_material_style_switch_height))
     ((ConfigOptionBool,                 support_material_synchronize_layers))
     // Overhang angle threshold.
     ((ConfigOptionInt,                  support_material_threshold))
@@ -1320,6 +1329,20 @@ PRINT_CONFIG_CLASS_DERIVED_DEFINE(
     ((ConfigOptionFloat,                extruder_clearance_height))
     ((ConfigOptionFloat,                extruder_clearance_radius))
     ((ConfigOptionStrings,              extruder_colour))
+    ((ConfigOptionInts,                 feature_temperature_external_perimeter))
+    ((ConfigOptionInts,                 feature_temperature_internal_perimeter))
+    ((ConfigOptionInts,                 feature_temperature_sparse_infill))
+    ((ConfigOptionInts,                 feature_temperature_solid_infill))
+    ((ConfigOptionInts,                 feature_temperature_top_solid_infill))
+    ((ConfigOptionInts,                 feature_temperature_external_bridge))
+    ((ConfigOptionInts,                 feature_temperature_internal_bridge))
+    ((ConfigOptionInts,                 feature_temperature_overhang))
+    ((ConfigOptionInts,                 feature_temperature_support_structure))
+    ((ConfigOptionInts,                 feature_temperature_support_interface))
+    ((ConfigOptionInts,                 feature_temperature_first_layer_above_supports))
+    ((ConfigOptionInts,                 feature_temperature_gap_fill))
+    ((ConfigOptionBool,                 feature_temperature_relative))
+    ((ConfigOptionBool,                 feature_temperature_control))
     //((ConfigOptionBools,                fan_always_on))
     ((ConfigOptionFloats,               fan_below_layer_time))
     ((ConfigOptionStrings,              filament_colour))
@@ -1389,6 +1412,19 @@ PRINT_CONFIG_CLASS_DERIVED_DEFINE(
     ((ConfigOptionFloatOrPercent,       support_material_interface_acceleration))
     ((ConfigOptionInts,                 support_material_interface_fan_speed))
     ((ConfigOptionInts,                 temperature))
+    ((ConfigOptionFloats,               thermal_dispatch_lead))
+    ((ConfigOptionFloats,               thermal_heating_rate))
+    ((ConfigOptionFloats,               thermal_max_deviation))
+    ((ConfigOptionFloats,               thermal_max_flow_at_target))
+    ((ConfigOptionFloats,               thermal_max_offset_from_normal))
+    ((ConfigOptionFloats,               thermal_min_feature_duration))
+    ((ConfigOptionFloats,               thermal_min_temperature_change))
+    ((ConfigOptionFloats,               thermal_min_time_between_changes))
+    ((ConfigOptionFloats,               thermal_passive_cooling_rate))
+    ((ConfigOptionFloats,               thermal_response_time))
+    ((ConfigOptionFloats,               thermal_target_max))
+    ((ConfigOptionFloats,               thermal_target_min))
+    ((ConfigOptionFloats,               thermal_transition_tolerance))
     ((ConfigOptionInt,                  threads))
     ((ConfigOptionPoints,               thumbnails))
     ((ConfigOptionString,               thumbnails_color))

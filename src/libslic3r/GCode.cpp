@@ -37,6 +37,7 @@
 #include "GCode/WipeTower.hpp"
 #include "GCode/WipeTowerIntegration.hpp"
 #include "GCode/Travels.hpp"
+#include "GCode/FeatureTemperaturePolicy.hpp"
 #include "Point.hpp"
 #include "Polygon.hpp"
 #include "PrintConfig.hpp"
@@ -460,7 +461,10 @@ GCodeGenerator::ObjectsLayerToPrint GCodeGenerator::collect_layers_to_print(cons
 
         // Check that there are extrusions on the very first layer. The case with empty
         // first layer may result in skirt/brim in the air and maybe other issues.
-        if (layers_to_print.size() == 1u && !object.print()->config().allow_empty_layers.value) {
+        // Support-type-by-height: the upper half of a split object starts at the switch height
+        // and legitimately has no extrusions at the print's first layer; the lower half covers it.
+        if (layers_to_print.size() == 1u && !object.print()->config().allow_empty_layers.value &&
+            ! (object.is_support_split() && ! object.is_support_split_lower())) {
             if (!has_extrusions)
                 throw Slic3r::SlicingError(_u8L("There is an object with no extrusions in the first layer.") + "\n" +
                                            _u8L("Object name") + ": " + object.model_object()->name);
@@ -1511,6 +1515,12 @@ void GCodeGenerator::_do_export(Print& print_mod, GCodeOutputStream &file, Thumb
         m_pressure_equalizer = make_unique<PressureEqualizer>(print.config());
     m_enable_extrusion_role_markers = (bool)m_pressure_equalizer;
 
+    // Phase 1 fail-closed scope decision for the predictive feature-specific
+    // temperature control: evaluate ONCE here, before any layer is processed
+    // and before the first transition can be emitted, with the full inventory
+    // of custom G-code emission paths (see FeatureTemperaturePolicy.hpp).
+    this->feature_temperature_evaluate_scope(print);
+
     std::string preamble_to_put_start_layer = "";
 
     // if thumbnail type of BTT_TFT, insert above header
@@ -1533,6 +1543,12 @@ void GCodeGenerator::_do_export(Print& print_mod, GCodeOutputStream &file, Thumb
     if (!export_to_binary_gcode)
         // Write information on the generator.
         file.write_format("; %s\n\n", Slic3r::header_slic3r_generated().c_str());
+
+    // NOTE: the "; FEATURE_TEMP predictive scheduling disabled" header
+    // diagnostic is written AFTER the start_gcode persistent-effects scan
+    // below, which is the last decision that can disable the feature (the
+    // decision is always made before the first transition, so no scheduled
+    // M104 can precede it).
 
     
     const ConfigOptionBool* thumbnails_end_file = print.full_print_config().option<ConfigOptionBool>("thumbnails_end_file");
@@ -1851,6 +1867,48 @@ void GCodeGenerator::_do_export(Print& print_mod, GCodeOutputStream &file, Thumb
         DynamicConfig config;
         config.set_key_value("start_gcode_bed_temperature", new ConfigOptionInt((int)_compute_first_layer_bed_temperature(print)));
         start_gcode = this->placeholder_parser_process("start_gcode", print.config().start_gcode.value, initial_extruder_id, &config);
+    }
+
+    // Phase 1 start-script persistent-effects scan: the start G-code runs
+    // before the first buffered layer and its effects persist into every
+    // scheduled buffer (heater, bed, fan, speed/flow overrides, pressure
+    // advance, unknown macros). Resetting the temperature alone is NOT
+    // sufficient - the scan runs on the EXPANDED text and requires every
+    // executable line to be provably inert or to establish exactly the
+    // heater/bed state the model assumes at layer 1 (see
+    // FeatureTemperaturePolicy.hpp). end_gcode needs no scan: nothing the
+    // scheduler owns runs after it (later postprocessors are denied
+    // separately). Only ever transitions enabled -> disabled: the hook
+    // inventory scan (feature_temperature_evaluate_scope above) has already
+    // decided, so this cannot re-enable the feature.
+    if (!export_to_binary_gcode && print.config().feature_temperature_control.value &&
+        this->feature_temperature_disabled_reason().empty()) {
+        const size_t ft_tool = initial_extruder_id != (uint16_t)-1 ? size_t(initial_extruder_id) : 0;
+        // The thermal model assumes the layer-1 start state: first layer
+        // temperature when configured, else the normal extrusion temperature
+        // (same precedence as CoolingBuffer::apply_layer_cooldown), and the
+        // configured first-layer bed temperature.
+        const int ft_assumed_nozzle = print.config().first_layer_temperature.get_at(ft_tool) > 0
+            ? int(print.config().first_layer_temperature.get_at(ft_tool))
+            : int(print.config().temperature.get_at(ft_tool));
+        const int ft_assumed_bed = int(print.config().first_layer_bed_temperature.get_at(ft_tool));
+        const std::string ft_start_offender = FeatureTemperaturePolicy::first_unsafe_start_gcode_line(
+            start_gcode, ft_assumed_nozzle, ft_assumed_bed);
+        if (! ft_start_offender.empty())
+            m_ft_disabled_reason = std::string("start_gcode with unaccounted persistent effects (\"") +
+                ft_start_offender.substr(0, 60) + "\")";
+    }
+
+    if (!export_to_binary_gcode && print.config().feature_temperature_control.value) {
+        // Phase 1 diagnostic: when predictive feature-temperature scheduling
+        // was requested but denied by the fail-closed scope decision, make
+        // the reason visible at the top of the file. The decision is final
+        // here (this is the last point that can disable the feature) and is
+        // always made before the first transition, so no scheduled M104 can
+        // precede it.
+        const std::string &ft_disabled = this->feature_temperature_disabled_reason();
+        if (! ft_disabled.empty())
+            file.write_format("; FEATURE_TEMP predictive scheduling disabled: %s\n", ft_disabled.c_str());
     }
     // get the start_filament_gcode to check if M109 or others are inside it
     std::string start_filament_gcode;
@@ -3613,6 +3671,12 @@ LayerResult GCodeGenerator::process_layer(
     if (! first_layer && ! m_second_layer_things_done) {
         // Transition from 1st to 2nd layer. Adjust nozzle temperatures as prescribed by the nozzle dependent
         // first_layer_temperature vs. temperature settings.
+        // With the experimental feature-temperature control active the
+        // scheduler owns the nozzle from the first scheduled layer on (it
+        // starts from the first-layer temperature), so this re-assert is
+        // suppressed to keep the persistent thermal model authoritative.
+        const bool ft_owns_temperature = m_config.feature_temperature_control.value &&
+            this->feature_temperature_disabled_reason().empty();
         for (const Extruder &extruder : m_writer.extruders()) {
             if (print.config().single_extruder_multi_material.value || m_ooze_prevention.enable) {
                 // In single extruder multi material mode, set the temperature for the current extruder only.
@@ -3621,7 +3685,7 @@ LayerResult GCodeGenerator::process_layer(
                     continue;
             }
             int temperature = print.config().temperature.get_at(extruder.id());
-            if (temperature > 0) // don't set it if disabled
+            if (temperature > 0 && ! ft_owns_temperature) // don't set it if disabled or scheduler-owned
                 gcode += m_writer.set_temperature(temperature, false, extruder.id());
         }
         _print_second_layer_bed_temperature(gcode, print, print.config().before_layer_gcode.value +"\n" + print.config().layer_gcode.value, first_extruder_id, /*wait=*/false);
@@ -3937,8 +4001,16 @@ void GCodeGenerator::process_layer_single_object(
                     gcode += m_writer.set_temperature(m_config.print_temperature.value, false, m_writer.tool()->id());
                 else if (m_layer != nullptr && m_layer->bottom_z() < EPSILON && m_config.first_layer_temperature.get_at(m_writer.tool()->id()) > 0)
                         gcode += m_writer.set_temperature(m_config.first_layer_temperature.get_at(m_writer.tool()->id()), false, m_writer.tool()->id());
-                else if (m_config.temperature.get_at(m_writer.tool()->id()) > 0) // don't set it if disabled
-                    gcode += m_writer.set_temperature(m_config.temperature.get_at(m_writer.tool()->id()), false, m_writer.tool()->id());
+                else if (m_config.temperature.get_at(m_writer.tool()->id()) > 0) { // don't set it if disabled
+                    // With the experimental feature-temperature control
+                    // active, the thermal scheduler owns the nozzle above the
+                    // first layer: do not re-assert the normal temperature
+                    // before support extrusion (it would contradict the
+                    // scheduled transitions and desynchronize the model).
+                    if (! (m_config.feature_temperature_control.value && this->feature_temperature_disabled_reason().empty()) ||
+                        (m_layer != nullptr && m_layer->bottom_z() < EPSILON))
+                        gcode += m_writer.set_temperature(m_config.temperature.get_at(m_writer.tool()->id()), false, m_writer.tool()->id());
+                }
                 gcode += this->extrude_support(chain_extrusion_references(entities, last_pos_defined()?&last_pos():nullptr));
             }
         }
@@ -6326,6 +6398,141 @@ std::string GCodeGenerator::extrude_path_3D(const ExtrusionPath3D &path, const s
     return gcode;
 }
 
+// Centralized inventory of every user-writable G-code emission path that can
+// enter a buffered layer (Phase 1 custom G-code policy, deny by default).
+// Fix the class, not one named slot: each source below is a provenance point
+// whose raw text is scanned by the single eligibility check in
+// FeatureTemperaturePolicy.hpp. Placeholder expansion cannot synthesize a
+// command word that is not literally present in the scanned text, so raw-text
+// scanning is sound for command detection.
+static std::vector<std::pair<std::string, std::string>> ft_custom_gcode_sources(const Print &print)
+{
+    std::vector<std::pair<std::string, std::string>> sources;
+    const PrintConfig &config = print.config();
+    // Global layer-stream hooks (GCodeConfig level, not region-overridable).
+    sources.emplace_back("layer_gcode",           config.layer_gcode.value);
+    sources.emplace_back("before_layer_gcode",    config.before_layer_gcode.value);
+    sources.emplace_back("between_objects_gcode", config.between_objects_gcode.value);
+    sources.emplace_back("feature_gcode",         config.feature_gcode.value);
+    sources.emplace_back("pause_print_gcode",     config.pause_print_gcode.value);
+    sources.emplace_back("toolchange_gcode",      config.toolchange_gcode.value);
+    sources.emplace_back("color_change_gcode",    config.color_change_gcode.value);
+    sources.emplace_back("template_custom_gcode", config.template_custom_gcode.value);
+    for (const std::string &v : config.start_filament_gcode.get_values())
+        sources.emplace_back("start_filament_gcode", v);
+    for (const std::string &v : config.end_filament_gcode.get_values())
+        sources.emplace_back("end_filament_gcode", v);
+    // Effective per-region / per-object overrides: region_gcode is defined on
+    // every PrintRegion (including the print and object default region
+    // configs) and object_gcode on every PrintObject; both are emitted inside
+    // the buffered layer stream (m_gcode_label_objects_start).
+    sources.emplace_back("default region region_gcode", print.default_region_config().region_gcode.value);
+    std::set<const void *> seen_regions;
+    for (const PrintObject *object : print.objects()) {
+        sources.emplace_back("object_gcode", object->config().object_gcode.value);
+        sources.emplace_back("object default region_gcode",
+            object->default_region_config(print.default_region_config()).region_gcode.value);
+        for (const PrintRegion &region : object->all_regions())
+            if (seen_regions.insert(&region).second)
+                sources.emplace_back("region_gcode", region.config().region_gcode.value);
+    }
+    // Project custom events: type Custom carries raw user G-code; a
+    // PausePrint message is emitted as "M117 <msg>", so a line break inside
+    // the message would inject a second (unaccounted) command line. Other
+    // event types (ColorChange / Template / ToolChange) are emitted from the
+    // config hooks above and carry no independent G-code text.
+    for (const CustomGCode::Item &item : print.model().custom_gcode_per_print_z().gcodes) {
+        if (item.type == CustomGCode::Custom)
+            sources.emplace_back("project custom G-code event", item.extra);
+        else if (item.type == CustomGCode::PausePrint && item.extra.find('\n') != std::string::npos)
+            sources.emplace_back("project pause message with line break", item.extra);
+    }
+    // Milling / laser tool-change hooks (empty for FFF prints; inventoried
+    // for completeness, deny by default).
+    for (const std::string &v : config.milling_toolchange_start_gcode.get_values())
+        sources.emplace_back("milling_toolchange_start_gcode", v);
+    for (const std::string &v : config.milling_toolchange_end_gcode.get_values())
+        sources.emplace_back("milling_toolchange_end_gcode", v);
+    for (const std::string &v : config.laser_toolchange_start_gcode.get_values())
+        sources.emplace_back("laser_toolchange_start_gcode", v);
+    for (const std::string &v : config.laser_toolchange_end_gcode.get_values())
+        sources.emplace_back("laser_toolchange_end_gcode", v);
+    for (const std::string &v : config.laser_enable_gcode.get_values())
+        sources.emplace_back("laser_enable_gcode", v);
+    for (const std::string &v : config.laser_disable_gcode.get_values())
+        sources.emplace_back("laser_disable_gcode", v);
+    // Later postprocessors: substitutions rewrite the final stream (after the
+    // scheduler) and external post-process scripts run on the exported file;
+    // neither can be accounted for by the thermal model.
+    for (const std::string &v : config.gcode_substitutions.get_values())
+        if (! v.empty())
+            sources.emplace_back("gcode_substitutions", v);
+    for (const std::string &v : config.post_process.get_values())
+        if (! v.empty())
+            sources.emplace_back("post_process", v);
+    return sources;
+}
+
+// One-time fail-closed scope decision for the experimental predictive
+// feature-temperature control (Phase 1). Empty result = the feature is
+// active and owns the nozzle temperature on layers above the first.
+// Shared with CoolingBuffer so the generator-side suppression of the heater
+// re-assert commands and the scheduler always agree.
+//
+// Conservative custom G-code policy (fail closed, deny by default): the
+// scheduler can only reason about the G-code this generator emits. Any
+// executable (non-comment) custom G-code inside the buffered layer stream may
+// reach the firmware and change the heater state - an unknown macro name
+// (e.g. a Klipper gcode_macro) can expand to SET_HEATER_TEMPERATURE or M104
+// without the slicer seeing it - which would desynchronize the thermal model.
+// Every emission path from ft_custom_gcode_sources() is scanned with the
+// single eligibility check in FeatureTemperaturePolicy.hpp; the first
+// offending line disables the feature for the whole job. The machine
+// start_gcode is checked separately in _do_export on its EXPANDED text with
+// the stricter persistent-effects rule (inert commands or an exact final
+// heater/bed state only); end_gcode is ruled out by position: it runs after
+// the last buffered layer and no scheduled extrusion follows it.
+void GCodeGenerator::feature_temperature_evaluate_scope(const Print &print)
+{
+    m_ft_scope_decided = true;
+    m_ft_disabled_reason.clear();
+    if (! m_config.feature_temperature_control.value)
+        m_ft_disabled_reason = "feature_temperature_control is disabled";
+    else if (m_spiral_vase)
+        m_ft_disabled_reason = "spiral vase mode";
+    else if (m_pressure_equalizer)
+        m_ft_disabled_reason = "pressure equalizer";
+    else if (print.has_wipe_tower())
+        m_ft_disabled_reason = "wipe tower";
+    else if (is_XL_printer(m_config))
+        m_ft_disabled_reason = "Prusa XL printer (M104 P backtrace in use)";
+    else if (m_writer.extruders().size() > 1)
+        m_ft_disabled_reason = "multiple extruders are not supported in Phase 1";
+    else if (m_config.print_temperature.is_enabled() || m_config.print_first_layer_temperature.is_enabled())
+        m_ft_disabled_reason = "generator print temperature overrides are enabled";
+    else
+        for (const auto &source : ft_custom_gcode_sources(print)) {
+            const std::string offender = FeatureTemperaturePolicy::first_unsafe_custom_gcode_line(source.second);
+            if (! offender.empty()) {
+                m_ft_disabled_reason = std::string("custom G-code with unknown heater side effects (") +
+                    source.first + ": \"" + offender.substr(0, 60) + "\")";
+                break;
+            }
+        }
+}
+
+const std::string& GCodeGenerator::feature_temperature_disabled_reason() const
+{
+    if (! m_ft_scope_decided) {
+        // Fail closed: the authoritative evaluation (called once by _do_export
+        // before any layer is processed) has not run. Never let the scheduler
+        // enable itself on a stale or partial inventory.
+        m_ft_scope_decided = true;
+        m_ft_disabled_reason = "internal error: feature temperature scope was not evaluated before scheduling (fail closed)";
+    }
+    return m_ft_disabled_reason;
+}
+
 void GCodeGenerator::set_region_for_extrude(const Print &print, const PrintObject *print_object, const LayerRegion *layerm, std::string &gcode)
 {
     const PrintRegionConfig &region_config = this->m_region == nullptr ? 
@@ -6347,7 +6554,12 @@ void GCodeGenerator::set_region_for_extrude(const Print &print, const PrintObjec
     } else if (m_layer != nullptr && m_layer->bottom_z() < EPSILON && m_config.first_layer_temperature.get_at(m_writer.tool()->id()) > 0) {
         gcode += m_writer.set_temperature(m_config.first_layer_temperature.get_at(m_writer.tool()->id()), false, m_writer.tool()->id());
     } else if (m_config.temperature.get_at(m_writer.tool()->id()) > 0) { // don't set it if disabled
-        gcode += m_writer.set_temperature(m_config.temperature.get_at(m_writer.tool()->id()), false, m_writer.tool()->id());
+        // Same scheduler-ownership suppression as the support section: with
+        // the experimental feature-temperature control active the scheduler
+        // owns the nozzle above the first layer.
+        if (! (m_config.feature_temperature_control.value && this->feature_temperature_disabled_reason().empty()) ||
+            (m_layer != nullptr && m_layer->bottom_z() < EPSILON))
+            gcode += m_writer.set_temperature(m_config.temperature.get_at(m_writer.tool()->id()), false, m_writer.tool()->id());
     }
     // apply region_gcode
     if (!region_config.region_gcode.value.empty()) {
@@ -7805,6 +8017,18 @@ std::string GCodeGenerator::_before_extrude(const ExtrusionPath &path, const std
     assert(grole < GCodeExtrusionRole::Count);
     if (m_enable_cooling_markers) {
         assert(m_check_markers == 0);
+        // Feature-temperature object identity marker: lets the CoolingBuffer
+        // scope the first-layer-above-supports context to the supported
+        // object (XY footprint overlap + object identity). Emitted only when
+        // the feature-temperature control owns the nozzle, so the disabled
+        // stream stays byte-identical to the baseline.
+        if (m_config.feature_temperature_control.value &&
+            this->feature_temperature_disabled_reason().empty() &&
+            m_layer != nullptr && m_layer->object() != nullptr) {
+            gcode += ";_FTOBJ_";
+            gcode += std::to_string(m_layer->object()->id().id);
+            gcode += "\n";
+        }
         //if overhang, first set the periemter kind before setting the overhang on top.
         if (grole == GCodeExtrusionRole::OverhangPerimeter) {
             gcode += ";_EXTRUDETYPE_";

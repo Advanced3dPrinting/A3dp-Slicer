@@ -403,6 +403,25 @@ private:
     std::vector<std::pair<ArcPolylines, coord_t>>  m_layer_collision_already_printed_2_width;
     void init_layer_for_collision_check(const Layer *object_layer);
     public:
+    // One-time fail-closed scope decision for the experimental predictive
+    // feature-temperature control. Returns an empty string when the feature
+    // is active; otherwise the reason it is disabled. Shared by the
+    // generator-side heater command suppression (GCode.cpp) and
+    // CoolingBuffer, so both always agree. No printer/firmware interaction.
+    //
+    // feature_temperature_evaluate_scope(print) is the authoritative entry
+    // point: it inventories EVERY user-writable G-code emission path (global
+    // hooks, per-region region_gcode, per-object object_gcode, project custom
+    // events, milling/laser hooks, gcode_substitutions, post_process) and
+    // denies the whole job on the first executable line with unknown heater
+    // side effects. _do_export calls it once before any layer is processed,
+    // so the decision exists before the first transition. The argument-less
+    // getter only reads the cached decision and fails closed when it has not
+    // run, so the scheduler can never enable itself on a stale or partial
+    // inventory.
+    void feature_temperature_evaluate_scope(const Print &print);
+    const std::string& feature_temperature_disabled_reason() const;
+
     /* Origin of print coordinates expressed in unscaled G-code coordinates.
        This affects the input arguments supplied to the extrude*() and travel_to()
        methods. */
@@ -555,6 +574,9 @@ private:
     std::unique_ptr<GCodeFindReplace>   m_find_replace;
     std::unique_ptr<PressureEqualizer>  m_pressure_equalizer;
     std::unique_ptr<GCode::WipeTowerIntegration> m_wipe_tower;
+    // Cache for feature_temperature_disabled_reason().
+    mutable bool                        m_ft_scope_decided = false;
+    mutable std::string                 m_ft_disabled_reason;
     // to get extruded volume, for stats
     const WipeTowerData                *m_wipe_tower_data;
 
@@ -618,6 +640,9 @@ private:
     friend class GCode::Wipe;
     friend class GCode::WipeTowerIntegration;
     friend class PressureEqualizer;
+    // Feature-temperature scheduling reads the post-processing mode flags
+    // (spiral vase, pressure equalizer, wipe tower) for fail-closed scoping.
+    friend class CoolingBuffer;
 
     //utility for cooling markers
     static inline std::string _cooldown_marker_speed[uint8_t(GCodeExtrusionRole::Count)];

@@ -1003,6 +1003,19 @@ static std::vector<std::string> s_Preset_filament_options {
         "first_layer_temperature",
         "idle_temperature", 
         "temperature",
+        "feature_temperature_external_perimeter",
+        "feature_temperature_internal_perimeter",
+        "feature_temperature_sparse_infill",
+        "feature_temperature_solid_infill",
+        "feature_temperature_top_solid_infill",
+        "feature_temperature_external_bridge",
+        "feature_temperature_internal_bridge",
+        "feature_temperature_overhang",
+        "feature_temperature_support_structure",
+        "feature_temperature_support_interface",
+        "feature_temperature_first_layer_above_supports",
+        "feature_temperature_gap_fill",
+        "feature_temperature_relative",
         // "cooling",
         // "fan_always_on", (now default_fan_speed)
         // "min_fan_speed", (now fan_printer_min_speed)
@@ -1074,6 +1087,24 @@ static std::vector<std::string> s_Preset_printer_options {
     "arc_fitting_resolution",
     "arc_fitting_tolerance", //TODO: keep?
     "autoemit_temperature_commands",
+    // Experimental predictive feature-temperature control (Phase 1):
+    // printer-level toggle and thermal response profile. The per-filament
+    // feature temperature overrides live in s_Preset_filament_options; the
+    // per-extruder vectors are covered by extruder_option_keys().
+    "feature_temperature_control",
+    "thermal_dispatch_lead",
+    "thermal_heating_rate",
+    "thermal_max_deviation",
+    "thermal_max_flow_at_target",
+    "thermal_max_offset_from_normal",
+    "thermal_min_feature_duration",
+    "thermal_min_temperature_change",
+    "thermal_min_time_between_changes",
+    "thermal_passive_cooling_rate",
+    "thermal_response_time",
+    "thermal_target_max",
+    "thermal_target_min",
+    "thermal_transition_tolerance",
     "printer_technology",
     "bed_shape", "bed_custom_texture", "bed_custom_model", "z_offset", "init_z_rotate",
     "binary_gcode",
@@ -2305,6 +2336,7 @@ static std::vector<std::string> s_PhysicalPrinter_opts {
     "printhost_user",
     "printhost_password",
     "printhost_ssl_ignore_revoke",
+    "printhost_serial",
     // AI detection (design §2.2 A): per-printer, Device page only; never part of printer presets.
     "ai_detection_enabled",
     "ai_camera_snapshot_url",

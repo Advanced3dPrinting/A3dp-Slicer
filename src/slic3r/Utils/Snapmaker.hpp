@@ -72,10 +72,13 @@ protected:
     // and computes whether server.files.start_local_print is available.
     void on_server_info(const std::string &moonraker_version) const override;
 
-private:
+protected:
     // Firmware >= 1.3.0 applies the print options of server.files.start_local_print
-    // (Snapmaker's own client uses it from 1.3.0 on).
+    // (Snapmaker's own client uses it from 1.3.0 on). Protected so the host
+    // unit tests can exercise the version gate through a subclass.
     static bool firmware_supports_print_options(const std::string &firmware_version);
+
+private:
 
     // Sends one JSON-RPC request over a short-lived websocket connection to
     // /websocket and waits for its answer (Moonraker does not serve

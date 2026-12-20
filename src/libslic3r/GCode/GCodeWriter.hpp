@@ -58,6 +58,11 @@ public:
     std::string preamble();
     std::string postamble() const;
     std::string set_temperature(int16_t temperature, bool wait = false, int tool = -1);
+    // Emit a temperature change unconditionally, bypassing the de-duplication
+    // cache, and re-sync the cache so that a later set_temperature() to the
+    // same target is not suppressed. Used by the experimental feature-specific
+    // temperature scheduler, which changes the target out-of-band.
+    std::string set_temperature_unconditional(const int16_t temperature, int tool);
     std::string set_bed_temperature(uint32_t temperature, bool wait = false);
     void set_pressure_advance(double pa);
     std::string write_pressure_advance(double pa);

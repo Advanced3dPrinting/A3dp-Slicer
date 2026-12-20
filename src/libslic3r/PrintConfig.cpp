@@ -144,6 +144,7 @@ static const t_config_enum_values s_keys_map_PrintHostType {
     {"mpmdv2",          htMPMDv2},
     {"mks",             htMKS },
     {"monoprice",       htMiniDeltaLCD },
+    { "bambu",          htBambu },
     {"snapmaker",       htSnapmaker },
 };
 CONFIG_OPTION_ENUM_DEFINE_STATIC_MAPS(PrintHostType)
@@ -615,6 +616,17 @@ void PrintConfigDef::init_common_params()
     def = this->add("printhost_user", coString);
     def->label = L("User");
 //    def->tooltip = L("");
+    def->mode = comAdvancedE | comPrusa;
+    def->cli = ConfigOptionDef::nocli;
+    def->set_default_value(new ConfigOptionString(""));
+
+    // For Bambu (LAN): printer serial number for the MQTT topics
+    // device/{serial}/request and device/{serial}/report. Discovered
+    // automatically with the Test button; may be entered manually.
+    def = this->add("printhost_serial", coString);
+    def->label = L("Serial number");
+    def->tooltip = L("Printer serial number, used for the MQTT control topics. "
+                   "Leave empty and press Test to discover it automatically.");
     def->mode = comAdvancedE | comPrusa;
     def->cli = ConfigOptionDef::nocli;
     def->set_default_value(new ConfigOptionString(""));
@@ -3181,6 +3193,132 @@ void PrintConfigDef::init_fff_params()
     def->mode = comSimpleAE | comPrusa;
     def->set_default_value(new ConfigOptionInts { 200 });
 
+    // Experimental feature-specific temperature overrides (predictive
+    // feature-temperature Phase 1). Semantics (legacy, feature_temperature_
+    // relative = 0): 0 = inherit the normal extrusion temperature, > 0 =
+    // absolute temperature, < 0 = offset from the normal extrusion temperature
+    // (e.g. -15 with a 270 °C filament = 255 °C). When
+    // feature_temperature_relative = 1, every non-zero value of the overrides
+    // below is a signed offset from the normal extrusion temperature (+ hotter,
+    // - colder, 0 still inherits); this is the only unambiguous way to express
+    // a positive offset. Applied only when the printer option
+    // "feature_temperature_control" is enabled; scheduling and safety guards
+    // are described in the printer thermal options below.
+    static const struct {
+        const char *key;
+        const char *label;
+        const char *tooltip;
+    } feature_temperature_defs[] = {
+        { "feature_temperature_external_perimeter", "External perimeters",
+          L("Nozzle temperature for external perimeters. Empty/0 inherits the normal extrusion temperature. Legacy mode (\"Signed relative offsets\" off): a positive value is an absolute temperature, a negative value is an offset from the normal temperature (e.g. -15 with 270°C = 255°C). With \"Signed relative offsets\" on, every non-zero value is a signed offset from the normal temperature (+ hotter, - colder), which is the only way to express a positive offset. Only used when the printer option \"feature temperature control\" is enabled and the printer thermal profile allows it.") },
+        { "feature_temperature_internal_perimeter", "Internal perimeters",
+          L("Nozzle temperature for internal perimeters. See the external perimeters option for the value semantics.") },
+        { "feature_temperature_sparse_infill", "Sparse infill",
+          L("Nozzle temperature for sparse infill. See the external perimeters option for the value semantics.") },
+        { "feature_temperature_solid_infill", "Solid infill",
+          L("Nozzle temperature for solid internal infill. See the external perimeters option for the value semantics.") },
+        { "feature_temperature_top_solid_infill", "Top solid infill",
+          L("Nozzle temperature for top solid infill. See the external perimeters option for the value semantics.") },
+        { "feature_temperature_external_bridge", "External bridges",
+          L("Nozzle temperature for external bridges (visible bridging infill). See the external perimeters option for the value semantics. Bridges shorter than the printer's minimum useful feature duration keep the normal temperature.") },
+        { "feature_temperature_internal_bridge", "Internal bridges",
+          L("Nozzle temperature for internal bridges. See the external bridges option for the value semantics.") },
+        { "feature_temperature_overhang", "Overhangs",
+          L("Nozzle temperature for overhang perimeters. Overhangs printed with an active dynamic overhang fan override keep the normal temperature (Phase 1 guard).") },
+        { "feature_temperature_support_structure", "Support structures",
+          L("Nozzle temperature for support material. See the external perimeters option for the value semantics.") },
+        { "feature_temperature_support_interface", "Support interfaces",
+          L("Nozzle temperature for support material interfaces. See the external perimeters option for the value semantics.") },
+        { "feature_temperature_first_layer_above_supports", "First layer above supports",
+          L("Nozzle temperature for the first object layer printed above support material. Spatial scope: the target applies only to the base-temperature extrusion of the object whose XY footprint overlaps the support material printed below it (owning object identity is matched as well), and only in a layer buffer that extrudes no support material for that object - the layer directly above the support top; unrelated objects on the same layer keep the normal temperature. The context is only applied when the layer buffer can still recover to the normal temperature before its end (fail-closed cross-buffer rule). See the external perimeters option for the value semantics.") },
+        { "feature_temperature_gap_fill", "Gap fill",
+          L("Nozzle temperature for gap fill. See the external perimeters option for the value semantics.") },
+    };
+    for (const auto &ftd : feature_temperature_defs) {
+        def = this->add(ftd.key, coInts);
+        def->label = L(ftd.label);
+        def->category = OptionCategory::filament;
+        def->tooltip = L(ftd.tooltip);
+        def->sidetext = L("°C");
+        def->min = -max_temp;
+        def->max = max_temp;
+        def->is_vector_extruder = true;
+        def->mode = comAdvanced;
+        def->set_default_value(new ConfigOptionInts { 0 });
+    }
+
+    def = this->add("feature_temperature_relative", coBool);
+    def->label = L("Signed relative offsets");
+    def->category = OptionCategory::filament;
+    def->tooltip = L("When enabled, every non-zero feature temperature override above is a signed offset from the normal "
+                   "extrusion temperature: + values heat above it, - values cool below it, 0 still inherits. This is the "
+                   "only unambiguous way to express a positive offset. When disabled (default), the legacy meaning applies: "
+                   "a positive value is an absolute temperature and a negative value is an offset from the normal temperature. "
+                   "Only used when the printer option \"feature temperature control\" is enabled.");
+    def->mode = comAdvanced;
+    def->set_default_value(new ConfigOptionBool(false));
+
+    def = this->add("feature_temperature_control", coBool);
+    def->label = L("Predictive feature temperature control");
+    def->full_label = L("Predictive feature-specific temperature control (experimental)");
+    def->category = OptionCategory::advanced;
+    def->tooltip = L("When enabled, the slicer schedules M104 temperature changes ahead of extrusion "
+                   "features (bridges, overhangs, supports, ...) using the per-filament feature "
+                   "temperature overrides and the printer thermal profile below. Plain non-blocking "
+                   "M104 commands only: no M109 waits, no reordering, no firmware interaction. The "
+                   "feature fails closed: unsupported configurations, tool changes, ambiguous custom "
+                   "G-code and short features keep the normal temperature. When disabled, the "
+                   "generated G-code is identical to the previous version.");
+    def->mode = comAdvanced;
+    def->set_default_value(new ConfigOptionBool(false));
+
+    static const struct {
+        const char *key;
+        const char *label;
+        const char *tooltip;
+        double      default_value;
+        double      min_value;
+    } thermal_profile_defs[] = {
+        { "thermal_heating_rate", "Heating rate",
+          L("Estimated nozzle heating rate in °C/s used to compute how long before a feature the temperature change must start. Measure on your printer (e.g. heat from 220 to 270 °C and divide the difference by the time)."), 2.0, 0.01 },
+        { "thermal_passive_cooling_rate", "Passive cooling rate",
+          L("Estimated passive nozzle cooling rate in °C/s (no part cooling fan, no extrusion) used to compute cooling lead times. Measure on your printer."), 1.0, 0.01 },
+        { "thermal_response_time", "Thermal response time",
+          L("Extra seconds added to every lead time to account for heater lag between the sensor temperature and the melt zone."), 3.0, 0.0 },
+        { "thermal_transition_tolerance", "Transition tolerance",
+          L("Temperature band (°C) around the target inside which a transition is considered complete. Predictions are deterministic estimates, not measurements."), 3.0, 0.0 },
+        { "thermal_min_temperature_change", "Minimum temperature change magnitude",
+          L("Requested changes smaller than this many °C are skipped to avoid useless temperature cycling."), 5.0, 0.0 },
+        { "thermal_min_feature_duration", "Minimum useful feature duration",
+          L("Features extruding for less time than this (seconds, measured after cooling slowdowns) keep the normal temperature."), 5.0, 0.0 },
+        { "thermal_min_time_between_changes", "Minimum time between temperature changes",
+          L("Two scheduled temperature changes are kept at least this many seconds apart; closer requests are skipped."), 10.0, 0.0 },
+        { "thermal_max_deviation", "Max temperature deviation during normal extrusion",
+          L("How many °C the scheduler may pre-condition a normal extrusion feature below its own target while cooling down towards a colder feature. Also used to decide whether a feature at the end of a layer can be safely recovered."), 5.0, 0.0 },
+        { "thermal_max_offset_from_normal", "Max offset from normal temperature",
+          L("Hard clamp (°C) on how far any feature temperature may deviate from the normal extrusion temperature, regardless of the filament overrides."), 30.0, 1.0 },
+        { "thermal_target_min", "Minimum target temperature",
+          L("Lower clamp (°C) for scheduled temperatures (e.g. the firmware heater min_temp minus a margin). 0 = unclamped beyond the offset limits."), 0.0, 0.0 },
+        { "thermal_target_max", "Maximum target temperature",
+          L("Upper clamp (°C) for scheduled temperatures (e.g. the firmware heater max_temp minus a margin). 0 = unclamped beyond the offset limits."), 0.0, 0.0 },
+        { "thermal_dispatch_lead", "Firmware dispatch lead",
+          L("Seconds of queued motion that run before the firmware executes a command at the file position (about 1 s on Klipper, 2 s on Kalico). Subtracted from lead times."), 1.0, 0.0 },
+        { "thermal_max_flow_at_target", "Max volumetric flow at reduced temperature",
+          L("If a feature extrudes faster than this (mm³/s, estimated), its temperature override is skipped because the cold hotend may not melt fast enough. 0 = no cap."), 0.0, 0.0 },
+    };
+    for (const auto &tpd : thermal_profile_defs) {
+        def = this->add(tpd.key, coFloats);
+        def->label = L(tpd.label);
+        def->category = OptionCategory::advanced;
+        def->tooltip = L(tpd.tooltip);
+        def->sidetext = tpd.key == std::string("thermal_heating_rate") || tpd.key == std::string("thermal_passive_cooling_rate") ? L("°C/s") :
+            tpd.key == std::string("thermal_max_flow_at_target") ? L("mm³/s") : L("s or °C");
+        def->min = tpd.min_value;
+        def->is_vector_extruder = true;
+        def->mode = comAdvanced;
+        def->set_default_value(new ConfigOptionFloats{ tpd.default_value });
+    }
+
     def = this->add("full_fan_speed_layer", coInts);
     def->label = L("Full fan speed at layer");
     def->category = OptionCategory::filament;
@@ -4497,6 +4635,7 @@ void PrintConfigDef::init_fff_params()
         { "mpmdv2",         "MPMDv2" },
         { "mks",            "MKS" },
         { "monoprice",      "Monoprice lcd" },
+        { "bambu",          "Bambu (LAN)" },
         { "snapmaker",      "Snapmaker U1 (Moonraker)" },
     });
     def->mode = comAdvancedE | comPrusa;
@@ -6449,6 +6588,18 @@ void PrintConfigDef::init_fff_params()
     def->mode = comSimpleAE | comPrusa;
     def->set_default_value(new ConfigOptionBool(false));
 
+    // Engine-internal (set automatically by the support-type-split at height). Kept per-object so it
+    // round-trips through 3MF/AMF with the object.
+    def = this->add("support_material_bottom_rests", coBool);
+    def->label = L("Bottom rests on the model below");
+    def->category = OptionCategory::support;
+    def->tooltip = L("The object's bottom face rests on the model below it (for example the upper half "
+        "of an object split for support-type-by-height). The bottom face is not treated as an overhang, "
+        "and tree/organic support branches ground at the object's own bottom plane instead of descending "
+        "to the build plate.");
+    def->mode = comExpert;
+    def->set_default_value(new ConfigOptionBool(false));
+
     def = this->add("support_material_contact_distance_type", coEnum);
     def->label = L("Type");
     def->full_label = L("Support contact distance type");
@@ -6786,6 +6937,35 @@ void PrintConfigDef::init_fff_params()
     });
     def->mode = comAdvancedE | comPrusa;
     def->set_default_value(new ConfigOptionEnum<SupportMaterialStyle>(smsGrid));
+
+    def = this->add("support_material_style_above", coEnum);
+    def->label = L("Style above switch height");
+    def->full_label = L("Support style above the switch height");
+    def->category = OptionCategory::support;
+    def->tooltip = L("Support style used above the \"Switch support type at height\". Only organic (or tree) "
+        "works above the switch height, because the branches must ground on the lower part's top surface "
+        "or on its supports; grid/snug columns above the switch height would try to reach the build plate "
+        "straight through the model. The style below the switch height is \"Style\" (support material style).");
+    def->set_enum<SupportMaterialStyle>({
+        { "grid", L("Grid") }, 
+        { "snug", L("Snug") },
+        { "organic", L("Organic") }
+    });
+    def->mode = comExpert;
+    def->set_default_value(new ConfigOptionEnum<SupportMaterialStyle>(smsOrganic));
+
+    def = this->add("support_material_style_switch_height", coFloat);
+    def->label = L("Switch support type at height");
+    def->full_label = L("Switch support type at height");
+    def->category = OptionCategory::support;
+    def->tooltip = L("Automatically split the object at this height when slicing and switch the support type: "
+        "\"Style\" is used below the height, \"Style above switch height\" above it. The object on the bed is "
+        "not modified - the split happens in the background at every slice. Only organic/tree above plus "
+        "grid/snug below is supported (tree branches ground on the lower part, grid columns cannot). "
+        "Set to 0 to disable.");
+    def->min = 0;
+    def->mode = comExpert;
+    def->set_default_value(new ConfigOptionFloat(0));
 
     def = this->add("support_material_synchronize_layers", coBool);
     def->label = L("Synchronize with object layers");
@@ -7899,6 +8079,17 @@ void PrintConfigDef::init_extruder_option_keys()
         "extruder_offset",
         "extruder_temperature_offset",
         "fan_name",
+        "feature_temperature_external_perimeter",
+        "feature_temperature_first_layer_above_supports",
+        "feature_temperature_gap_fill",
+        "feature_temperature_internal_bridge",
+        "feature_temperature_internal_perimeter",
+        "feature_temperature_overhang",
+        "feature_temperature_solid_infill",
+        "feature_temperature_sparse_infill",
+        "feature_temperature_support_interface",
+        "feature_temperature_support_structure",
+        "feature_temperature_top_solid_infill",
         "max_layer_height",
         "min_layer_height",
         "nozzle_diameter",
@@ -7918,6 +8109,19 @@ void PrintConfigDef::init_extruder_option_keys()
         "retract_speed",
         "seam_gap",
         "seam_gap_external",
+        "thermal_dispatch_lead",
+        "thermal_heating_rate",
+        "thermal_max_deviation",
+        "thermal_max_flow_at_target",
+        "thermal_max_offset_from_normal",
+        "thermal_min_feature_duration",
+        "thermal_min_temperature_change",
+        "thermal_min_time_between_changes",
+        "thermal_passive_cooling_rate",
+        "thermal_response_time",
+        "thermal_target_max",
+        "thermal_target_min",
+        "thermal_transition_tolerance",
         "tool_name",
         "travel_lift_before_obstacle",
         // "travel_max_lift",
