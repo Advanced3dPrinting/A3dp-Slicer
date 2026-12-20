@@ -27,9 +27,18 @@ add_cmake_project(wxWidgets
     # include tree layout (webkitgtk-4.1) are identical. webview_webkit2.cpp
     # additionally uses soup2-only transport status codes (removed in libsoup3)
     # - guarded by webview_webkit2_soup3_compat.patch.
-    PATCH_COMMAND /bin/sh -c
-        "sed -i 's/WEBKIT2_VERSION 4\\.0/WEBKIT2_VERSION 4.1/' build/cmake/modules/FindWEBKIT2.cmake && sed -i 's/soup-2\\.4/soup-3.0/g' build/cmake/modules/FindLIBSOUP.cmake"
-    COMMAND ${PATCH_CMD} ${CMAKE_CURRENT_LIST_DIR}/webview_webkit2_soup3_compat.patch
+    # The sed rewrite is Linux/GTK only: /bin/sh does not exist on the Windows
+    # runners (the deps build failed there with "The system cannot find the
+    # path specified" whenever the cache missed) and macOS does not use these
+    # find modules. Only apply the patch file on those platforms.
+    set(_wx_soup3_patch
+        PATCH_COMMAND ${PATCH_CMD} ${CMAKE_CURRENT_LIST_DIR}/webview_webkit2_soup3_compat.patch)
+    if (UNIX AND NOT APPLE)
+        set(_wx_soup3_patch
+            PATCH_COMMAND /bin/sh -c
+                "sed -i 's/WEBKIT2_VERSION 4\\.0/WEBKIT2_VERSION 4.1/' build/cmake/modules/FindWEBKIT2.cmake && sed -i 's/soup-2\\.4/soup-3.0/g' build/cmake/modules/FindLIBSOUP.cmake"
+            COMMAND ${PATCH_CMD} ${CMAKE_CURRENT_LIST_DIR}/webview_webkit2_soup3_compat.patch)
+    endif()
     CMAKE_ARGS
         "-DCMAKE_DEBUG_POSTFIX:STRING="
         -DwxBUILD_PRECOMP=ON
