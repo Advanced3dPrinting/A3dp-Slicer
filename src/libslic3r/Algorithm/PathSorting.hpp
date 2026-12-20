@@ -61,9 +61,27 @@ void sort_paths(RandomAccessIterator begin, RandomAccessIterator end, Point star
         distancers[path_idx] = AABBTreeLines::LinesDistancer<Line>{convert_to_lines(*std::next(begin, path_idx))};
     }
 
+    // Bounding box of each path, inflated by touch_limit_distance (+1 for rounding safety).
+    // A pair can only touch if the two inflated boxes overlap, so disjoint pairs skip the
+    // (expensive) distance queries in paths_touch. Results are identical.
+    std::vector<BoundingBox> path_bbs(paths_count);
+    for (size_t path_idx = 0; path_idx < paths_count; path_idx++) {
+        BoundingBox bb;
+        for (const Line &l : distancers[path_idx].get_lines()) {
+            bb.merge(l.a);
+            bb.merge(l.b);
+        }
+        if (bb.defined)
+            bb.offset(touch_limit_distance + 1.);
+        path_bbs[path_idx] = bb;
+    }
+
     std::vector<std::unordered_set<size_t>> dependencies(paths_count);
     for (size_t path_idx = 0; path_idx < paths_count; path_idx++) {
         for (size_t next_path_idx = path_idx + 1; next_path_idx < paths_count; next_path_idx++) {
+            if (path_bbs[path_idx].defined && path_bbs[next_path_idx].defined &&
+                ! path_bbs[path_idx].overlap(path_bbs[next_path_idx]))
+                continue;
             if (paths_touch(distancers[path_idx], distancers[next_path_idx])) {
                 dependencies[next_path_idx].insert(path_idx);
             }
