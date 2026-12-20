@@ -3,6 +3,7 @@
 #include "libslic3r/PrintConfig.hpp"
 #include "libslic3r/Layer.hpp"
 #include "libslic3r/Print.hpp"
+#include "libslic3r/ClipperUtils.hpp"
 
 #include "../GCode.hpp"
 
@@ -169,6 +170,65 @@ void TravelObstacleTracker::init_layer(const Layer &layer, const ObjectsLayerToP
 
     std::tie(m_current_layer_distancer, extrusion_entity_cnt) = get_current_layer_distancer(m_objects_to_print);
     m_extruded_extrusion.reserve(extrusion_entity_cnt);
+}
+
+// Phase 3 (intelligent Z motion): adaptive-clearance structures for the current layer group.
+//
+// Material is modeled by where it can be hit by the swept nozzle while crossing a travel:
+//  - Material whose top is at or below the current tip plane is covered by the fixed clearance
+//    margin in GCodeGenerator::adaptive_clearance_lift() (the nozzle always leaves from a
+//    just-deposited bead whose top coincides with the tip plane), so it is not tracked here.
+//  - Material that can rise strictly above the tip plane is tracked with its top height: slices
+//    of layer-group layers whose print_z is above ours (taller objects / supports), and the
+//    estimated curled lines of every group layer (top = print_z + curled_height, when curl
+//    estimation ran).
+//  - Unsupported (overhang) edges of the group layers at or below our tip plane are a curl risk
+//    whose height is NOT modeled: travels near them fail closed to the conventional hop. The
+//    unsupported edges are the boundaries of (layer slices - lower layer slices).
+void TravelObstacleTracker::init_adaptive_layer(double current_print_z, const ObjectsLayerToPrint &objects_to_print)
+{
+    m_adaptive_ready = false;
+    std::vector<AdaptiveObstacleLinef> above_lines;
+    std::vector<Linef>                 overhang_lines;
+
+    for (const ObjectLayerToPrint &object_to_print : objects_to_print) {
+        if (object_to_print.object() == nullptr)
+            continue;
+        for (const PrintInstance &instance : object_to_print.object()->instances()) {
+            const Layer *group_layers[2] = {object_to_print.object_layer, object_to_print.support_layer};
+            for (const Layer *gl : group_layers) {
+                if (gl == nullptr)
+                    continue;
+                // Material that can rise strictly above our tip plane.
+                if (gl->print_z > current_print_z + EPSILON) {
+                    for (const ExPolygon &expoly : gl->lslices())
+                        for (const Line &line : expoly.lines())
+                            above_lines.emplace_back(unscaled(Point{line.a + instance.shift}),
+                                                     unscaled(Point{line.b + instance.shift}), gl->print_z);
+                }
+                for (const CurledLine &cline : gl->curled_lines) {
+                    if (cline.curled_height <= 0.f)
+                        continue;
+                    const double top = gl->print_z + double(cline.curled_height);
+                    if (top > current_print_z + EPSILON)
+                        above_lines.emplace_back(unscaled(Point{cline.a + instance.shift}),
+                                                 unscaled(Point{cline.b + instance.shift}), top);
+                }
+                // Curl-risk edges (unsupported boundaries) of layers at or below our tip plane.
+                if (gl->print_z <= current_print_z + EPSILON && gl->lower_layer != nullptr) {
+                    const ExPolygons unsupported = diff_ex(gl->lslices(), gl->lower_layer->lslices());
+                    for (const ExPolygon &expoly : unsupported)
+                        for (const Line &line : expoly.lines())
+                            overhang_lines.emplace_back(unscaled(Point{line.a + instance.shift}),
+                                                        unscaled(Point{line.b + instance.shift}));
+                }
+            }
+        }
+    }
+
+    m_adaptive_obstacle_distancer = AABBTreeLines::LinesDistancer<AdaptiveObstacleLinef>{std::move(above_lines)};
+    m_adaptive_overhang_distancer = AABBTreeLines::LinesDistancer<Linef>{std::move(overhang_lines)};
+    m_adaptive_ready              = true;
 }
 
 class InsertExternalPeriExtruded : public ExtrusionVisitorConst {
@@ -469,7 +529,6 @@ struct SmoothingParams
 SmoothingParams get_smoothing_params(
     const double lift_height,
     const double slope_end,
-    unsigned extruder_id,
     const double travel_length,
     const FullPrintConfig &config
 ) {
@@ -478,14 +537,17 @@ SmoothingParams get_smoothing_params(
         return {0, 1};
 
     const double slope = lift_height / slope_end;
-    const double max_machine_z_velocity = config.machine_max_feedrate_z.get_at(extruder_id);
+    // The machine limit vectors are [normal, silent] time-estimator-mode indexed, NOT extruder
+    // indexed (Phase 1 audit §4.1). Index them with 0 (Normal), like the M201/M203 envelope
+    // emission; get_at() would otherwise silently read the wrong mode for extruders >= 1.
+    const double max_machine_z_velocity = config.machine_max_feedrate_z.get_at(0);
     const double max_xy_velocity =
         Vec2d{
-            config.machine_max_feedrate_x.get_at(extruder_id),
-            config.machine_max_feedrate_y.get_at(extruder_id)}
+            config.machine_max_feedrate_x.get_at(0),
+            config.machine_max_feedrate_y.get_at(0)}
             .norm();
 
-    const double xy_acceleration = config.machine_max_acceleration_travel.get_at(extruder_id);
+    const double xy_acceleration = config.machine_max_acceleration_travel.get_at(0);
 
     const double xy_acceleration_time = max_xy_velocity / xy_acceleration;
     const double xy_acceleration_distance = 1.0 / 2.0 * xy_acceleration *
@@ -497,7 +559,7 @@ SmoothingParams get_smoothing_params(
 
     const double max_z_velocity = std::min(max_xy_velocity * slope, max_machine_z_velocity);
     const double deceleration_time = max_z_velocity /
-        config.machine_max_acceleration_z.get_at(extruder_id);
+        config.machine_max_acceleration_z.get_at(0);
     const double deceleration_xy_distance = deceleration_time * max_xy_velocity;
 
     double blend_width = slope_end > deceleration_xy_distance / 2.0 ? deceleration_xy_distance :
@@ -509,7 +571,7 @@ SmoothingParams get_smoothing_params(
     }
 
     const unsigned points_count = blend_width > 0 ?
-        std::ceil(max_z_velocity / config.machine_max_jerk_z.get_at(extruder_id)) :
+        std::ceil(max_z_velocity / config.machine_max_jerk_z.get_at(0)) :
         1;
 
     if (blend_width <= 0     // When there is no blend with, there is no need for smoothing.
@@ -556,8 +618,28 @@ ElevatedTravelParams get_elevated_traval_params(
     if (obstacle_adjusted_slope_end < elevation_params.slope_end)
         elevation_params.slope_end = obstacle_adjusted_slope_end;
 
+    // Phase 4 (intelligent Z motion): motion-aware ramp geometry.
+    if (config.motion_aware_ramping.value) {
+        // Clearance at obstacle entry: the nozzle must reach full lift before it enters the
+        // swept band of the first obstacle along the path, not exactly at the obstacle line.
+        const double nozzle_radius    = 0.5 * config.nozzle_diameter.get_at(extruder_id);
+        const double entry_clearance  = nozzle_radius + 0.1;
+        const double entry_cap        = obstacle_adjusted_slope_end == std::numeric_limits<double>::max()
+            ? std::numeric_limits<double>::max()
+            : std::max(0., obstacle_adjusted_slope_end - entry_clearance);
+        if (entry_cap < elevation_params.slope_end)
+            elevation_params.slope_end = entry_cap;
+        // Phase 5 (t_4f009e6e): a "prefer longer, shallower ramp on Z-limit violation" heuristic
+        // was evaluated and removed: for a limit-violating configured ramp the feedrate is
+        // already clamped (Limits mode) so that time-to-full-lift is h*cos(theta)/vmax_z, which
+        // is strictly below the limit-compliant shallower ramp's >= h/vmax_z - the shallower
+        // ramp is slower both to clearance and in total travel time (measured +5m on cube40 at
+        // fast Z). Per the card brief, ramp geometry is only changed with time proof: the
+        // ramped-vs-conventional comparison in GCodeGenerator::write_travel_to is that proof.
+    }
+
     SmoothingParams smoothing_params{get_smoothing_params(
-        elevation_params.lift_height, elevation_params.slope_end, extruder_id,
+        elevation_params.lift_height, elevation_params.slope_end,
         unscaled(xy_path.length()), config
     )};
 

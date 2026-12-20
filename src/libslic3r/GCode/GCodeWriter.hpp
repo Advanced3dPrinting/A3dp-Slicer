@@ -106,6 +106,10 @@ public:
     void        set_lift(double new_lift) { this->m_lifted = new_lift; } // for ramping lift
     double      will_lift(int layer_id) const;
     std::string lift(int layer_id);
+    // Phase 3 (intelligent Z motion): lift to an explicit height (adaptive Z-hop). Same
+    // bookkeeping as lift(), but the target height is decided by the caller; consumes the
+    // one-time extra lift. Emits nothing when the nozzle is already at or above the target.
+    std::string lift_to(double target_lift);
     std::string unlift();
     // extrude a bit of filament without moving, then deduce it from the next extrusion.
     std::string pre_extrude(const double dE, const std::string_view comment = {});
@@ -171,6 +175,16 @@ private:
     double          m_extra_lift = 0;
     // current lift, to remove from m_pos to have the current height.
     double          m_lifted = 0;
+    // Phase 2 (intelligent Z motion): generation-time machine-limit enforcement data.
+    // Set by apply_print_config(); true only when machine_limits_usage == Limits (the enforcement
+    // mode). In every other usage mode the emitted feedrates are left untouched (legacy behavior:
+    // the firmware limits, the time estimator accounts for the limits).
+    // The limits are the [normal] entry (index 0) of the mode-indexed machine limit vectors,
+    // consistent with the M201/M203/M204/M205 envelope emission; 0 means "no limit".
+    bool            m_enforce_machine_limits = false;
+    double          m_machine_x_feedrate_limit = 0;
+    double          m_machine_y_feedrate_limit = 0;
+    double          m_machine_z_feedrate_limit = 0;
     double          m_pre_extrude = 0;
     Vec3d           m_pos = Vec3d::Zero();
     // cached string representation of x & y & z m_pos

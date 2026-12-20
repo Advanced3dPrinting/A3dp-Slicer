@@ -5741,6 +5741,97 @@ void PrintConfigDef::init_fff_params()
     def->is_vector_extruder = true;
     def->set_default_value(new ConfigOptionBools{false});
 
+    def = this->add("optimize_layer_change_z", coBool);
+    def->label = L("Optimize layer-change Z motion");
+    def->tooltip = L("Reduce redundant Z hops and Z reversals at layer changes. "
+                    "When the first travel of a new layer can be proven not to cross material printed at the new "
+                    "layer height, the already established safe lift is kept across the travel instead of lifting "
+                    "again, and the layer advance itself provides the clearance when the layer height is at least "
+                    "the lift height (no separate hop, lower and advance)."
+                    "\nWhenever the clearance cannot be proven (unknown or mixed layer heights, supports or objects "
+                    "already printed above the previous layer, wipe tower, tool changes, custom layer G-code), the "
+                    "conventional Z-hop is emitted."
+                    "\nNever changes the Z coordinate of an extrusion move; retraction stays independent and balanced.");
+    def->mode = comAdvancedE | comPrusa;
+    def->set_default_value(new ConfigOptionBool(false));
+
+    def = this->add("motion_aware_travel", coBool);
+    def->label = L("Motion-aware travel optimization");
+    def->tooltip = L("When travel candidates are available, pick between them by estimated motion time "
+                    "instead of XY distance: the direct travel with its retraction and Z-hop is compared "
+                    "against the avoid-crossing-perimeters detour, priced with the axis velocity, "
+                    "acceleration and junction limits (Z-hops on a slow Z axis are expensive; a slightly "
+                    "longer XY detour can be faster and mechanically gentler)."
+                    "\nCollision clearance stays a hard requirement: each candidate is scored with the "
+                    "safety motion it needs, and the maximum detour length setting still bounds the "
+                    "detour. When the time cannot be estimated confidently, the conventional travel is "
+                    "kept. Reprints may change travel paths slightly when enabled.");
+    def->mode = comAdvancedE | comPrusa;
+    def->set_default_value(new ConfigOptionBool(false));
+
+    def = this->add("minimize_z_reversals", coBool);
+    def->label = L("Minimize Z-axis reversals");
+    def->tooltip = L("Add a fixed time penalty for every Z direction reversal when scoring travel "
+                    "candidates (requires Motion-aware travel optimization). This is a preference, not "
+                    "a limit: it biases travel selection toward paths with less up-down Z motion, "
+                    "which reduces mechanical disturbance on heavy gantries, without ever overriding "
+                    "collision safety.");
+    def->mode = comAdvancedE | comPrusa;
+    def->set_default_value(new ConfigOptionBool(false));
+
+    def = this->add("adaptive_z_hop", coBool);
+    def->label = L("Adaptive Z-hop");
+    def->tooltip = L("Size each Z-hop to the clearance the travel actually needs instead of the fixed "
+                    "retraction lift height. The slicer conservatively models deposited extrusion, "
+                    "support material, taller neighbouring objects and estimated curled overhangs along "
+                    "the swept nozzle path, then lifts exactly as high as the proven clearance requires, "
+                    "bounded by the minimum/maximum adaptive Z-hop height. Travels near unsupported "
+                    "(overhang) edges keep the conventional hop because the curl height cannot be proven "
+                    "there, and any uncertain state falls back to the conventional Z-hop. Retraction is "
+                    "unaffected: only the lift motion is adapted."
+                    "\nBecause the nozzle always leaves from a position on top of a just-deposited bead "
+                    "whose top coincides with the nozzle tip plane, the proven clearance is at least one "
+                    "layer height - a complete skip of the hop cannot be proven for retracted travels.");
+    def->mode = comAdvancedE | comPrusa;
+    def->set_default_value(new ConfigOptionBool(false));
+
+    def = this->add("adaptive_z_hop_min", coFloat);
+    def->label = L("Min height");
+    def->full_label = L("Minimum adaptive Z-hop height");
+    def->tooltip = L("Lower bound for adaptive Z-hops. With 0, the hop is sized exactly to the proven "
+                    "clearance (which is at least one layer height, covering the bead top variance under "
+                    "the nozzle).");
+    def->sidetext = L("mm");
+    def->min = 0;
+    def->mode = comAdvancedE | comPrusa;
+    def->set_default_value(new ConfigOptionFloat(0.));
+
+    def = this->add("adaptive_z_hop_max", coFloat);
+    def->label = L("Max height");
+    def->full_label = L("Maximum adaptive Z-hop height");
+    def->tooltip = L("Upper bound for adaptive Z-hops. When the geometry along the travel needs more "
+                    "clearance than this, the hop cannot be proven within the configured bounds and the "
+                    "conventional retraction lift is kept for that travel (it is deliberately not treated "
+                    "as proven-safe).");
+    def->sidetext = L("mm");
+    def->min = 0;
+    def->mode = comAdvancedE | comPrusa;
+    def->set_default_value(new ConfigOptionFloat(2.));
+
+    def = this->add("motion_aware_ramping", coBool);
+    def->label = L("Motion-aware ramping Z-hop");
+    def->tooltip = L("When Ramping lift is enabled, shape each ramp from the machine capabilities instead "
+                    "of the configured ramp angle alone: the ramp is made long and shallow enough that its "
+                    "Z component respects the machine Z velocity and acceleration limits at the requested "
+                    "travel speed, and it reaches full clearance before the nozzle enters the swept band of "
+                    "the first obstacle. When insufficient ramp distance is available, the existing "
+                    "fallbacks apply (velocity capping, initial vertical lift, travel rerouting, "
+                    "conventional hop). Each travel also compares the estimated motion time of the ramped "
+                    "elevation against the conventional straight hop and keeps the ramp only when it is "
+                    "not meaningfully slower. Requires Ramping lift to be enabled.");
+    def->mode = comAdvancedE | comPrusa;
+    def->set_default_value(new ConfigOptionBool(false));
+
     def = this->add("retract_length_toolchange", coFloats);
     def->label = L("Length");
     def->full_label = L("Retraction Length (Toolchange)");

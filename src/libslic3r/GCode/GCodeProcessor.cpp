@@ -23,6 +23,7 @@
 
 #include <cassert>
 #include <cfloat>
+#include <cctype>
 
 #if __has_include(<charconv>)
     #include <charconv>
@@ -653,7 +654,15 @@ void GCodeProcessor::apply_config(const PrintConfig& config)
         m_result.filament_colors = config.filament_colour.get_values();
 
 
-    if (config.machine_limits_usage.value < MachineLimitsUsage::Limits) {
+    // Load the machine limits for every usage mode but Ignore: in Limits mode (enforcement) the
+    // emitted feedrates are clamped at generation time, so the estimates must account for the
+    // same limits (Phase 1 audit §4.4: in Limits mode the estimates previously ran unclamped and
+    // hid the real Z-clamped hop time). This aligns this gate with the config import path below
+    // (which already uses != Ignore).
+    if (config.machine_limits_usage.value != MachineLimitsUsage::Ignore) {
+        // Intelligent Z motion (Phase 8): disclose whether the estimated Z-component acceleration
+        // accounts for machine limits (it does not when limits usage is Ignore).
+        m_result.print_statistics.zmotion.z_acceleration_estimated = true;
         m_time_processor.machine_limits = reinterpret_cast<const MachineEnvelopeConfig&>(config);
         if (m_flavor == gcfMarlinLegacy || m_flavor == gcfKlipper) {
             // Legacy Marlin and Klipper don't have separate travel acceleration, they use the 'extruding' value instead.
@@ -907,6 +916,9 @@ void GCodeProcessor::apply_config(const DynamicPrintConfig& config)
     const ConfigOptionEnum<MachineLimitsUsage>* machine_limits_usage = config.option<ConfigOptionEnum<MachineLimitsUsage>>("machine_limits_usage");
     if (machine_limits_usage != nullptr)
         use_machine_limits = machine_limits_usage->value != MachineLimitsUsage::Ignore;
+    // Intelligent Z motion (Phase 8): disclose whether the estimated Z-component acceleration
+    // accounts for machine limits (it does not when limits usage is Ignore).
+    m_result.print_statistics.zmotion.z_acceleration_estimated = use_machine_limits;
 
     if (use_machine_limits) {// && (m_flavor == gcfMarlinLegacy || m_flavor == gcfMarlinFirmware || m_flavor == gcfRepRap || m_flavor == gcfKlipper)) {
         const ConfigOptionFloats* machine_max_acceleration_x = config.option<ConfigOptionFloats>("machine_max_acceleration_x");
@@ -949,7 +961,7 @@ void GCodeProcessor::apply_config(const DynamicPrintConfig& config)
         if (machine_max_jerk_y != nullptr)
             m_time_processor.machine_limits.machine_max_jerk_y.set(machine_max_jerk_y->get_values());
 
-        const ConfigOptionFloats* machine_max_jerk_z = config.option<ConfigOptionFloats>("machine_max_jerkz");
+        const ConfigOptionFloats* machine_max_jerk_z = config.option<ConfigOptionFloats>("machine_max_jerk_z");
         if (machine_max_jerk_z != nullptr)
             m_time_processor.machine_limits.machine_max_jerk_z.set(machine_max_jerk_z->get_values());
 
@@ -1468,6 +1480,96 @@ void GCodeProcessor::finalize(bool perform_post_process)
         machine.calculate_time(m_result.moves);
         if (gcode_time.needed && gcode_time.cache != 0.0f)
             gcode_time.times.push_back({ CustomGCode::ColorChange, gcode_time.cache });
+    }
+
+    // Intelligent Z motion (Phase 8): parse-side Z-travel diagnostics over the final moves.
+    // Runs after calculate_time(), so MoveVertex::move_time holds the cumulative elapsed time of
+    // the time-processor model; per-move durations are its monotonic differences (moves that
+    // carry no time block keep the previous cumulative value and contribute zero duration).
+    {
+        PrintEstimatedStatistics::ZMotionStatistics& zm = m_result.print_statistics.zmotion;
+        const std::vector<GCodeProcessorResult::MoveVertex>& moves = m_result.moves;
+        static constexpr float EPS_Z = 1e-5f; // mm: Z deltas below this are numerical noise
+
+        int   last_z_sign    = 0;
+        float last_cum_time  = 0.0f;
+        float prev_z         = 0.0f;
+
+        // A travel excursion is the run of travel (and wipe) moves between two extrusion moves.
+        // Temporary Z travel of an excursion = (up + down) - |net displacement|: zero for a pure
+        // layer advance, 2x the hop height for a hop cycle (ramped hops included).
+        bool  in_excursion = false;
+        float exc_up = 0.0f, exc_down = 0.0f, exc_start_z = 0.0f, exc_end_z = 0.0f, exc_z_time = 0.0f;
+        auto close_excursion = [&zm, &in_excursion, &exc_up, &exc_down, &exc_start_z, &exc_end_z, &exc_z_time]() {
+            if (!in_excursion)
+                return;
+            in_excursion = false;
+            const float temporary = (exc_up + exc_down) - std::abs(exc_end_z - exc_start_z);
+            if (temporary > EPS_Z) {
+                ++zm.z_hop_cycles;
+                zm.temporary_z_travel += temporary;
+                zm.est_z_travel_time += exc_z_time;
+            }
+        };
+
+        for (const GCodeProcessorResult::MoveVertex& mv : moves) {
+            // per-move duration from the cumulative model time (monotonic differences)
+            float duration = 0.0f;
+            if (mv.move_time > last_cum_time) {
+                duration  = mv.move_time - last_cum_time;
+                last_cum_time = mv.move_time;
+            }
+
+            if (mv.type == EMoveType::Extrude) {
+                close_excursion();
+                // extrusion moves still carry a Z component (spiral vase ramp, taller neighbors):
+                // count them for Z reversals only.
+                const float dz = mv.position.z() - prev_z;
+                if (std::abs(dz) > EPS_Z) {
+                    const int sign = dz > 0.0f ? 1 : -1;
+                    if (last_z_sign != 0 && sign != last_z_sign)
+                        ++zm.z_reversals;
+                    last_z_sign = sign;
+                    prev_z = mv.position.z();
+                }
+                continue;
+            }
+            if (mv.type != EMoveType::Travel && mv.type != EMoveType::Wipe)
+                continue;
+
+            const float dz = mv.position.z() - prev_z;
+            prev_z = mv.position.z();
+            if (std::abs(dz) > EPS_Z) {
+                const int sign = dz > 0.0f ? 1 : -1;
+                if (last_z_sign != 0 && sign != last_z_sign)
+                    ++zm.z_reversals;
+                last_z_sign = sign;
+            }
+
+            if (mv.type == EMoveType::Travel) {
+                zm.total_z_travel += std::abs(dz);
+                if (!in_excursion && dz > EPS_Z) {
+                    // open an excursion on the first upward travel move; the start plane is the
+                    // Z the nozzle lifted off (prev_z before this move).
+                    in_excursion = true;
+                    exc_up = 0.0f;
+                    exc_down = 0.0f;
+                    exc_start_z = mv.position.z() - dz;
+                    exc_end_z = mv.position.z();
+                    exc_z_time = 0.0f;
+                }
+            }
+            if (in_excursion) {
+                if (dz > EPS_Z)
+                    exc_up += dz;
+                else if (dz < -EPS_Z)
+                    exc_down += -dz;
+                if (std::abs(dz) > EPS_Z)
+                    exc_z_time += duration;
+                exc_end_z = mv.position.z();
+            }
+        }
+        close_excursion();
     }
 
     m_used_filaments.process_caches(this);
@@ -2103,6 +2205,56 @@ template<typename T>
     }
 }
 
+// Intelligent Z motion (Phase 8): parse the '; zmotion:' planned-metrics footer emitted by
+// GCodeGenerator::_do_export(). Format: '; zmotion: key=value key=value ...' - unknown keys are
+// ignored for forward compatibility. These are slicer-side planned counts (see the struct
+// comment in PrintEstimatedStatistics::ZMotionStatistics); the comment is only present when one
+// of the opt-in Z-motion features was enabled when the G-code was generated.
+void GCodeProcessor::process_zmotion_tag(const std::string_view body)
+{
+    PrintEstimatedStatistics::ZMotionStatistics& zm = m_result.print_statistics.zmotion;
+    zm.planned_metrics_present = true;
+    size_t pos = 0;
+    while (pos < body.size()) {
+        while (pos < body.size() && std::isspace(static_cast<unsigned char>(body[pos])))
+            ++pos;
+        size_t end = pos;
+        while (end < body.size() && !std::isspace(static_cast<unsigned char>(body[end])))
+            ++end;
+        const std::string_view token = body.substr(pos, end - pos);
+        pos = end;
+        if (token.empty())
+            continue;
+        const size_t eq = token.find('=');
+        if (eq == std::string_view::npos || eq + 1 >= token.size())
+            continue;
+        const std::string_view key   = token.substr(0, eq);
+        const std::string_view value = token.substr(eq + 1);
+        auto ival = [&value]() { int v = 0; return parse_number(value, v) ? v : 0; };
+        auto fval = [&value]() { float v = 0.f; return parse_number(value, v) ? v : 0.f; };
+        if (key == "adaptive_z_hop")
+            zm.adaptive_enabled = ival() != 0;
+        else if (key == "adaptive_reduced")
+            zm.planned_adaptive_hops_reduced = ival();
+        else if (key == "adaptive_enlarged")
+            zm.planned_adaptive_hops_enlarged = ival();
+        else if (key == "adaptive_fallback")
+            zm.planned_adaptive_fallbacks = ival();
+        else if (key == "est_time_saved_adaptive_s")
+            zm.planned_est_time_saved_adaptive = fval();
+        else if (key == "layer_change_z")
+            zm.layer_change_opt_enabled = ival() != 0;
+        else if (key == "layer_changes_optimized")
+            zm.planned_layer_changes_optimized = ival();
+        else if (key == "layer_changes_fallback")
+            zm.planned_layer_changes_fallbacks = ival();
+        else if (key == "motion_aware_ramping")
+            zm.ramping_enabled = ival() != 0;
+        else if (key == "ramps_replaced")
+            zm.planned_ramps_replaced_by_conventional = ival();
+    }
+}
+
 void GCodeProcessor::process_tags(const std::string_view comment, bool producers_enabled)
 {
     // producers tags
@@ -2173,6 +2325,16 @@ void GCodeProcessor::process_tags(const std::string_view comment, bool producers
     if (boost::starts_with(comment, reserved_tag(ETags::Milling_End))) {
         m_milling = false;
         store_move_vertex(EMoveType::Seam);
+        return;
+    }
+
+    // Intelligent Z motion (Phase 8): planned metrics footer emitted by
+    // GCodeGenerator::_do_export() when one of the opt-in Z-motion features is enabled.
+    // Parsed producer-independently: the tag is unambiguous, and this fork's own files
+    // ("generated by A3dp-Slicer") are not in the Producers list, so a producer-gated
+    // check would never fire on them.
+    if (boost::starts_with(comment, " zmotion:")) {
+        process_zmotion_tag(comment.substr(9));
         return;
     }
 
@@ -3123,6 +3285,17 @@ void GCodeProcessor::process_G1(const std::array<std::optional<double>, 4>& axes
         }
 
         block.acceleration = acceleration;
+
+        // Intelligent Z motion (Phase 8): track the maximum Z-component velocity as requested in
+        // the G-code (curr.feedrate is the pre-clamp request; the axis-limit rescale below only
+        // touches axis_feedrate) and the maximum estimated Z-component acceleration (the block
+        // acceleration above is already clamped by the machine axis acceleration limits).
+        if (delta_pos[Z] != 0.0f) {
+            const float z_component = std::abs(delta_pos[Z]) * inv_distance;
+            PrintEstimatedStatistics::ZMotionStatistics& zm = m_result.print_statistics.zmotion;
+            zm.max_requested_z_component_velocity = std::max(zm.max_requested_z_component_velocity, curr.feedrate * z_component);
+            zm.max_estimated_z_component_acceleration = std::max(zm.max_estimated_z_component_acceleration, block.acceleration * z_component);
+        }
 
         // calculates block exit feedrate
         curr.safe_feedrate = block.feedrate_profile.cruise;

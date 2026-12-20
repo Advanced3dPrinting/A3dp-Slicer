@@ -387,7 +387,25 @@ private:
     bool            can_cross_perimeter(const Polyline& travel, bool offset);
     bool            needs_retraction(const Polyline &travel, ExtrusionRole role = ExtrusionRole::None, coordf_t max_min_dist = 0);
 
-    std::string     retract_and_wipe(bool toolchange = false, bool inhibit_lift = false);
+    std::string     retract_and_wipe(bool toolchange = false, bool inhibit_lift = false,
+                                     std::optional<double> adaptive_lift = std::nullopt);
+    // Phase 3: the adaptive hop actually applied by the last retract_and_wipe() call (nullopt
+    // when the conventional machinery decided the lift, or no lift was applied at all). Used to
+    // re-verify the decided hop after a post-wipe travel re-route.
+    std::optional<double> m_adaptive_lift_applied;
+    // Phase 8: planned Z-motion metric counters, emitted into the G-code footer as a
+    // '; zmotion:' comment and parsed by GCodeProcessor for the preview statistics.
+    int     m_zm_adaptive_reduced{ 0 };
+    int     m_zm_adaptive_enlarged{ 0 };
+    int     m_zm_adaptive_fallback{ 0 };
+    int     m_zm_layer_changes_optimized{ 0 };
+    int     m_zm_layer_changes_fallback{ 0 };
+    int     m_zm_ramps_replaced{ 0 };
+    double  m_zm_est_time_saved_s{ 0.0 };
+    // Clamped Z travel speed used for the estimated time saved by reduced hops: the machine Z
+    // velocity limit in Limits mode, additionally limited by travel_speed_z when set. 0 = unknown
+    // (no limits, no explicit Z travel speed): then no time saving is estimated.
+    double  zmotion_clamped_z_speed() const;
     std::string     unretract() { return m_writer.unlift() + m_writer.unretract(); }
     // enforce lift_min
     void            set_extra_lift(const float previous_print_z, const int layer_id, const PrintConfig& print_config, GCodeWriter & writer, int extruder_id);
@@ -557,6 +575,41 @@ private:
     // the dangerous thing with it is when you cancel an object, then the Z move and the travel need to be dealt with correctly. currently, it's a pain to to do that.
     std::optional<double>               m_new_z_target = {};
     double                              m_next_lift_min{0};
+
+    // Phase 5 (intelligent Z motion): layer-change Z optimization state.
+    // Armed by change_layer() after the layer advance has been folded into the lift bookkeeping,
+    // consumed by the first retracted travel of the new layer (retract_and_wipe) or cleared when
+    // the first extrusion's travel has been emitted / on toolchange. When all fail-closed gates
+    // pass, the first travel keeps the already established safe Z (the layer advance was folded
+    // into the lift state by travel_to_z, or the advance itself covers the lift height) instead
+    // of re-adding the layer advance on top of the lift; unlift() still descends to print_z.
+    bool                                m_layer_z_opt_pending = false;
+    double                              m_layer_z_opt_prev_z = 0.;    // print_z of the layer below (nominal Z before the layer change)
+    double                              m_layer_z_opt_dz = 0.;        // Z advance of this layer change
+    double                              m_layer_z_opt_group_top = 0.; // highest print_z of material already printed in this layer group
+    bool                                m_layer_z_opt_has_wipe_tower = false;
+    // fail-closed evaluation of the layer-change Z optimization for the current first travel
+    bool            layer_change_z_opt_allowed() const;
+
+    // Phase 3 (intelligent Z motion): adaptive Z-hop clearance.
+    // Computes the hop height (mm above the current nozzle tip plane) that provably clears every
+    // material the swept nozzle can hit while crossing `travel`, within the configured
+    // min/max adaptive bounds. Deposited material whose top coincides with the tip plane is
+    // covered by a fixed margin (one layer height); material rising strictly above the tip plane
+    // (taller layer-group objects / supports, estimated curled lines) is queried geometrically;
+    // unsupported (overhang) edges are a curl risk that is not modeled and fail closed. Returns
+    // nullopt when the conventional lift must be kept: option off, any uncertain state, or a
+    // proven requirement outside the configured bounds (that fallback is deliberately NOT
+    // classified as proven-safe). Read-only; safe to call on candidate paths.
+    std::optional<double> adaptive_clearance_lift(const Polyline &travel);
+
+    // Phase 6 (intelligent Z motion): motion-aware travel selection.
+    // Estimates the motion time (seconds) of one existing safe travel candidate - the XY path
+    // plus the retraction/wipe, Z lift/unlift (or the ramping-elevation profile) and the
+    // machine-limited feedrates/accelerations/junctions, to the extent defensibly modeled.
+    // Pure with respect to generator state (only reads it); returns nullopt when the candidate
+    // cannot be modeled confidently, which makes the caller fall back to the conventional choice.
+    std::optional<double> estimate_travel_candidate_time(const Polyline &xy_path, ExtrusionRole role);
 
     double                              m_current_perimeter_extrusion_width = 0.4;
     std::optional<unsigned>             m_layer_change_extruder_id;

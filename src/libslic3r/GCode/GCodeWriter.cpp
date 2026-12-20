@@ -20,8 +20,10 @@
 
 #include <algorithm>
 #include <cassert>
+#include <cmath>
 #include <iomanip>
 #include <iostream>
+#include <limits>
 #include <map>
 #include <string_view>
 #include <boost/math/special_functions/pow.hpp>
@@ -89,6 +91,19 @@ void GCodeWriter::apply_print_config(const PrintConfig &print_config)
     m_extrusion_axis = get_extrusion_axis(this->m_config);
     m_single_extruder_multi_material = print_config.single_extruder_multi_material.value;
     m_formatter = GCodeFormatter(this->m_config.gcode_precision_xyz.value, this->m_config.gcode_precision_e.value);
+    // Phase 2 (intelligent Z motion): cache the machine velocity limits for generation-time
+    // enforcement. Enforcement is active only in machine_limits_usage == Limits; in
+    // EmitToGCode / TimeEstimateOnly / Ignore the emitted feedrates stay untouched (legacy
+    // behavior). The vectors are [normal, silent] estimator-mode indexed; the generator has no
+    // estimator mode, so use the [normal] entry (index 0), like the M201/M203 envelope emission.
+    // A missing/empty vector or a zero value means "no limit" (same convention as the estimator).
+    this->m_enforce_machine_limits = (print_config.machine_limits_usage.value == MachineLimitsUsage::Limits);
+    auto feedrate_limit = [](const ConfigOptionFloats &opt) -> double {
+        return (opt.empty() || opt.get_at(0) < 0.) ? 0. : opt.get_at(0);
+    };
+    this->m_machine_x_feedrate_limit = feedrate_limit(print_config.machine_max_feedrate_x);
+    this->m_machine_y_feedrate_limit = feedrate_limit(print_config.machine_max_feedrate_y);
+    this->m_machine_z_feedrate_limit = feedrate_limit(print_config.machine_max_feedrate_z);
 }
 
 void GCodeWriter::apply_print_region_config(const PrintRegionConfig& print_region_config)
@@ -722,6 +737,25 @@ std::string GCodeWriter::travel_to_xyz(const Vec3d &point, const bool is_lift, c
             travel_speed = travel_speed * duration_xyz / min_duration_z;
         }
     }
+    // Phase 2 (intelligent Z motion): in machine-limit enforcement mode, limit the path velocity
+    // of a combined XYZ travel move with the projected per-axis machine limits. The whole move is
+    // NOT clamped to the Z limit: for each moving axis, v_path * |d_axis| / L must stay below the
+    // axis machine feedrate (L = |dx,dy,dz|), the most restrictive axis wins. This mirrors what
+    // Klipper/Marlin do internally with axis-component constraints. A zero or missing limit means
+    // "unlimited" for that axis (same convention as the time estimator).
+    if (this->m_enforce_machine_limits) {
+        const Vec3d  delta  = point - m_pos;
+        const double length = delta.norm();
+        if (length > EPSILON) {
+            const double abs_delta[3]   = { std::abs(delta.x()), std::abs(delta.y()), std::abs(delta.z()) };
+            const double axis_limit[3]  = { this->m_machine_x_feedrate_limit, this->m_machine_y_feedrate_limit, this->m_machine_z_feedrate_limit };
+            double       path_limit     = std::numeric_limits<double>::max();
+            for (int axis = 0; axis < 3; ++ axis)
+                if (abs_delta[axis] > EPSILON && axis_limit[axis] > 0.)
+                    path_limit = std::min(path_limit, axis_limit[axis] * length / abs_delta[axis]);
+            travel_speed = std::min(travel_speed, path_limit);
+        }
+    }
     // check if speed from caller won't limit the speed
     if ((speed > 0) & (speed < travel_speed))
         travel_speed = speed;
@@ -782,6 +816,15 @@ std::string GCodeWriter::get_travel_to_z_gcode(const double z, const std::string
     double speed = this->m_config.travel_speed_z.value;
     if (speed == 0.)
         speed = this->m_config.travel_speed.value;
+    // Phase 2 (intelligent Z motion): in machine-limit enforcement mode, a pure-Z move (layer
+    // change, Z-hop or unhop) may never request more than the machine Z velocity limit. This
+    // includes the automatic "travel_speed_z = 0" resolution (legacy fallback to the XY travel
+    // speed, which could request e.g. 400 mm/s on a Z axis limited to 1 mm/s) and explicit
+    // overrides, as enforcement mode is a hard machine constraint. Outside enforcement mode the
+    // legacy feedrates are emitted untouched (the firmware limits and the estimator accounts for
+    // the limits). Zero or missing machine_max_feedrate_z means "no limit".
+    if (this->m_enforce_machine_limits && this->m_machine_z_feedrate_limit > 0. && speed > this->m_machine_z_feedrate_limit)
+        speed = this->m_machine_z_feedrate_limit;
 
     GCodeG1Formatter w(this->get_default_gcode_formatter());
     if (m_config.z_step > SCALING_FACTOR) {
@@ -1193,6 +1236,21 @@ std::string GCodeWriter::lift(int layer_id)
     // exactly zero
     if (std::abs(m_lifted) < target_lift - EPSILON && target_lift > 0) {
         std::string str =  this->get_travel_to_z_gcode(m_pos.z() + target_lift - m_lifted, "lift Z");
+        m_lifted = target_lift;
+        return str;
+    }
+    return "";
+}
+
+// Phase 3 (intelligent Z motion): lift to an explicit height (adaptive Z-hop). Same bookkeeping
+// as lift(), but the target height is decided by the caller (already bounds-checked there);
+// consumes the one-time extra lift. Emits nothing when the nozzle is already at or above the
+// target - the higher established lift is kept (never less clearance than decided).
+std::string GCodeWriter::lift_to(double target_lift)
+{
+    this->m_extra_lift = 0;
+    if (std::abs(m_lifted) < target_lift - EPSILON && target_lift > 0) {
+        std::string str = this->get_travel_to_z_gcode(m_pos.z() + target_lift - m_lifted, "lift Z");
         m_lifted = target_lift;
         return str;
     }
