@@ -285,7 +285,7 @@ std::string Wipe::wipe(GCodeGenerator &gcodegen, bool toolchange)
                 center = Geometry::ArcWelder::arc_center(prev_quantized.cast<double>(), p.cast<double>(), double(radius), ccw);
                 angle = Geometry::ArcWelder::arc_angle(prev_quantized.cast<double>(), p.cast<double>(), double(radius));
                 segment_length = angle * std::abs(radius);
-                Vec2d new_p_quantized = gcodegen.writer().get_default_gcode_formatter().quantize(
+                p_quantized = gcodegen.writer().get_default_gcode_formatter().quantize(
                         Vec2d(center + Eigen::Rotation2D((ccw ? angle : -angle) * (no_lift_length / segment_length)) * (prev_quantized - center)));
                 segment_length = no_lift_length;
                 no_lift_length = EPSILON *2;
@@ -297,7 +297,7 @@ std::string Wipe::wipe(GCodeGenerator &gcodegen, bool toolchange)
                 center = Geometry::ArcWelder::arc_center(prev_quantized.cast<double>(), p.cast<double>(), double(radius), ccw);
                 angle = Geometry::ArcWelder::arc_angle(prev_quantized.cast<double>(), p.cast<double>(), double(radius));
                 segment_length = angle * std::abs(radius);
-                Vec2d new_p_quantized = gcodegen.writer().get_default_gcode_formatter().quantize(
+                p_quantized = gcodegen.writer().get_default_gcode_formatter().quantize(
                         Vec2d(center + Eigen::Rotation2D((ccw ? angle : -angle) * (wipe_length / segment_length)) * (prev_quantized - center)));
                 segment_length = wipe_length;
                 partial_segment = true;
