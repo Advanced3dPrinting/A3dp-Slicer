@@ -39,6 +39,36 @@ set(SLIC3R_SOURCES
     AABBTreeLines.hpp
     AABBMesh.hpp
     AABBMesh.cpp
+    AiDetection/AiDetectionSettings.cpp
+    AiDetection/AiDetectionSettings.hpp
+    AiDetection/BedCheck.cpp
+    AiDetection/BedCheck.hpp
+    AiDetection/BedDiff.cpp
+    AiDetection/BedDiff.hpp
+    AiDetection/CameraProbe.cpp
+    AiDetection/CameraProbe.hpp
+    AiDetection/FailMonitor.cpp
+    AiDetection/FailMonitor.hpp
+    AiDetection/GrayImage.cpp
+    AiDetection/GrayImage.hpp
+    AiDetection/ImageIo.cpp
+    AiDetection/ImageIo.hpp
+    AiDetection/MoonrakerQuery.cpp
+    AiDetection/MoonrakerQuery.hpp
+    AiDetection/OctoPrintQuery.cpp
+    AiDetection/OctoPrintQuery.hpp
+    AiDetection/PrintStartGate.cpp
+    AiDetection/PrintStartGate.hpp
+    AiDetection/Sha1.cpp
+    AiDetection/Sha1.hpp
+    AiDetection/Sha256.cpp
+    AiDetection/Sha256.hpp
+    AiDetection/VerdictMachine.cpp
+    AiDetection/VerdictMachine.hpp
+    AiDetection/YoloDetector.cpp
+    AiDetection/YoloDetector.hpp
+    AiDetection/YoloSession.cpp
+    AiDetection/YoloSession.hpp
     Algorithm/PathSorting.hpp
     Algorithm/RegionExpansion.hpp
     Algorithm/RegionExpansion.cpp
@@ -544,6 +574,19 @@ set(SLIC3R_SOURCES
 
 add_library(libslic3r STATIC ${SLIC3R_SOURCES})
 
+# PrintHostType feature detection for the AI-detection host-coverage guards (P7). htSnapmaker
+# exists only on feature/snapmaker-u1 and htBambu only on feature/bambu-network; neither branch
+# is merged into test yet. Detect the enum members from the header at configure time so the
+# CameraProbe / AiDetectionService guards compile on every branch combination (and light up
+# automatically once those branches merge).
+file(READ "${CMAKE_CURRENT_SOURCE_DIR}/PrintConfig.hpp" _a3dp_print_config_hpp)
+if("${_a3dp_print_config_hpp}" MATCHES "htSnapmaker")
+    target_compile_definitions(libslic3r PUBLIC A3DP_HAVE_HT_SNAPMAKER=1)
+endif()
+if("${_a3dp_print_config_hpp}" MATCHES "htBambu")
+    target_compile_definitions(libslic3r PUBLIC A3DP_HAVE_HT_BAMBU=1)
+endif()
+
 if (WIN32)
     target_compile_definitions(libslic3r PUBLIC NOMINMAX)
 endif()
@@ -603,6 +646,7 @@ target_include_directories(libslic3r PRIVATE ${CMAKE_CURRENT_SOURCE_DIR} PUBLIC 
 target_include_directories(libslic3r PUBLIC ${EXPAT_INCLUDE_DIRS})
 
 find_package(JPEG REQUIRED)
+find_package(ONNXRuntime REQUIRED)
 
 target_link_libraries(libslic3r
     libnest2d
@@ -626,6 +670,7 @@ target_link_libraries(libslic3r
     JPEG::JPEG
     qoi
     LibBGCode::bgcode_convert
+    onnxruntime::onnxruntime
     )
 
 if (APPLE)

@@ -2304,7 +2304,12 @@ static std::vector<std::string> s_PhysicalPrinter_opts {
     // HTTP digest authentization (RFC 2617)
     "printhost_user",
     "printhost_password",
-    "printhost_ssl_ignore_revoke"
+    "printhost_ssl_ignore_revoke",
+    // AI detection (design §2.2 A): per-printer, Device page only; never part of printer presets.
+    "ai_detection_enabled",
+    "ai_camera_snapshot_url",
+    "ai_rotate_180",
+    "ai_bed_roi"
 };
 
 const std::vector<std::string>& PhysicalPrinter::printer_options()
