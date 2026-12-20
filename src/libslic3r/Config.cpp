@@ -614,7 +614,7 @@ bool GraphData::deserialize(const std::string &str)
 
 //TODO: replace ConfigOptionDef* by ConfigOptionDef&
 ConfigSubstitution::ConfigSubstitution(const ConfigOptionDef *def, std::string old, ConfigOptionUniquePtr &&new_v)
-    : opt_def(def), old_name(def->opt_key), old_value(old), new_value(std::move(new_v)) { assert(def); }
+    : opt_def(def), old_name(def != nullptr ? def->opt_key : std::string()), old_value(old), new_value(std::move(new_v)) { assert(def); }
 
 std::optional<ConfigSubstitution> ConfigSubstitutionContext::find(const std::string &old_name) {
     for (const ConfigSubstitution & conf: m_substitutions) {
@@ -1823,7 +1823,10 @@ size_t ConfigBase::load_from_gcode_string_legacy(ConfigBase& config, const char*
             const ConfigDef* def = config.def();
             if (def == nullptr) throw e;
             const ConfigOptionDef* optdef = def->get(saved_key);
-            substitutions.emplace(optdef, std::move(saved_value), ConfigOptionUniquePtr(optdef->default_value->clone()));
+            if (optdef != nullptr)
+                substitutions.emplace(optdef, std::move(saved_value), ConfigOptionUniquePtr(optdef->default_value->clone()));
+            else
+                substitutions.add(ConfigSubstitution(saved_key, saved_value));
         }
     }
 

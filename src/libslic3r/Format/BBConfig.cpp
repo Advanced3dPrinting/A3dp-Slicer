@@ -978,8 +978,11 @@ bool read_json_file_bambu(const std_path &temp_file,
                         if (config_def == nullptr)
                             throw e;
                         const ConfigOptionDef *optdef = config_def->get(saved_key);
-                        config_substitutions.emplace(optdef, std::string(saved_value),
-                                                     ConfigOptionUniquePtr(optdef->default_value->clone()));
+                        if (optdef != nullptr)
+                            config_substitutions.emplace(optdef, std::string(saved_value),
+                                                         ConfigOptionUniquePtr(optdef->default_value->clone()));
+                        else
+                            config_substitutions.add(ConfigSubstitution(saved_key, saved_value));
                     }
                 }
             }

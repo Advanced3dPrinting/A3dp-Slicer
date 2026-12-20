@@ -10390,7 +10390,10 @@ void _deserialize_maybe_from_prusa(const std::map<t_config_option_key, std::stri
             if (def == nullptr)
                 throw e;
             const ConfigOptionDef *optdef = def->get(key);
-            config_substitutions.emplace(optdef,std::string(pair.second/*should be old value, before handle_legacy*/), ConfigOptionUniquePtr(optdef->default_value->clone()));
+            if (optdef != nullptr)
+                config_substitutions.emplace(optdef,std::string(pair.second/*should be old value, before handle_legacy*/), ConfigOptionUniquePtr(optdef->default_value->clone()));
+            else
+                config_substitutions.add(ConfigSubstitution(key, pair.second));
         }
     }
     // TODO: add composite substitutions into config_substitutions

@@ -1539,9 +1539,12 @@ void _3MF_Importer::_extract_wipe_tower_information_from_archive_legacy(::mz_zip
                             add_error("Error while reading '"+ opt_key +"': no value. If you are the one who created this project file, please open an issue and put the ERROR_FILE_TO_SEND_TO_MERILL_PLZZZZ.txt file created next to the executable for debugging.");
                             std::string old_value = "Error while reading '" + opt_key + "': no value. If you are the one who created this project file, please open an issue and put the ERROR_FILE_TO_SEND_TO_MERILL_PLZZZZ.txt file created next to the executable for debugging.";
                             const ConfigOptionDef *opt_def = config.get_option_def(opt_key);
-                            config_substitutions.emplace(opt_def,
-                                std::move(old_value),
-                                ConfigOptionUniquePtr(opt_def->default_value->clone()));
+                            if (opt_def != nullptr)
+                                config_substitutions.emplace(opt_def,
+                                    std::move(old_value),
+                                    ConfigOptionUniquePtr(opt_def->default_value->clone()));
+                            else
+                                config_substitutions.emplace(std::string(opt_key), std::move(old_value));
                         } else {
                             opt_key_to_value.emplace(opt_key, value);
                         }
@@ -2787,9 +2790,12 @@ void _3MF_Importer::_extract_wipe_tower_information_from_archive_legacy(::mz_zip
                             add_error("Error while reading '"+  metadata.key +"': no value. If you are the one who created this project file, please open an issue and put the ERROR_FILE_TO_SEND_TO_MERILL_PLZZZZ.txt file created next to the executable for debugging.");
                             std::string old_value = "Error while reading '" + metadata.key + "': no value. If you are the one who created this project file, please open an issue and put the ERROR_FILE_TO_SEND_TO_MERILL_PLZZZZ.txt file created next to the executable for debugging.";
                             const ConfigOptionDef *opt_def = global_config.get_option_def(metadata.key);
-                            config_substitutions.emplace(opt_def,
-                                std::move(old_value),
-                                ConfigOptionUniquePtr(opt_def->default_value->clone()));
+                            if (opt_def != nullptr)
+                                config_substitutions.emplace(opt_def,
+                                    std::move(old_value),
+                                    ConfigOptionUniquePtr(opt_def->default_value->clone()));
+                            else
+                                config_substitutions.emplace(std::string(metadata.key), std::move(old_value));
                     } else {
                         opt_key_to_value.emplace(metadata.key, metadata.value);
                     }
