@@ -7,6 +7,7 @@ on:
       - master_27
       - debug_win
       - rc
+      - beta
 
 jobs:
   build_dep:

@@ -6,6 +6,8 @@ on:
       - test
       - master_27
       - rc-macintel
+      - rc
+      - beta
 
 jobs:
   build_dep:
