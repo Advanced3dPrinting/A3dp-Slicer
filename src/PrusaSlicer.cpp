@@ -26,6 +26,7 @@
 #include <boost/nowide/args.hpp>
 #include <boost/nowide/cenv.hpp>
 #include <boost/nowide/iostream.hpp>
+#include <boost/nowide/fstream.hpp>
 #include <boost/nowide/integration/filesystem.hpp>
 #include <boost/dll/runtime_symbol_info.hpp>
 
@@ -68,6 +69,25 @@ static PrinterTechnology get_printer_technology(const DynamicConfig &config)
 {
     const ConfigOptionEnum<PrinterTechnology> *opt = config.option<ConfigOptionEnum<PrinterTechnology>>("printer_technology");
     return (opt == nullptr) ? ptUnknown : opt->value;
+}
+
+// Detect a plain INI file that starts a section header, e.g. a GUI preset export wrapped in
+// "[print:...]" / "[filament:...]" / "[printer:...]". boost::property_tree::read_ini nests
+// all keys under the section node, so ConfigBase::load() applies none of them.
+static bool ini_file_has_section_header(const std::string &file)
+{
+    boost::nowide::ifstream ifs(file);
+    if (! ifs.good())
+        return false;
+    std::string line;
+    while (std::getline(ifs, line)) {
+        const size_t first = line.find_first_not_of(" \t\r");
+        if (first == std::string::npos || line[first] == '#' || line[first] == ';')
+            continue;
+        if (line[first] == '[')
+            return true;
+    }
+    return false;
 }
 
 int CLI::run(int argc, char **argv)
@@ -153,13 +173,17 @@ int CLI::run(int argc, char **argv)
             return 1;
         }
         if (! config_substitutions.empty()) {
-            boost::nowide::cout << "The following configuration values were substituted when loading \" << file << \":\n";
+            boost::nowide::cout << "The following configuration values were substituted when loading \"" << file << "\":\n";
             for (const ConfigSubstitution &subst : config_substitutions)
                 if(subst.opt_def)
                     boost::nowide::cout << "\tkey = \"" << subst.opt_def->opt_key << "\"\t loaded = \"" << subst.old_value << "\tsubstituted = \"" << subst.new_value->serialize() << "\"\n";
                 else
                     boost::nowide::cout << "\tkey = \"" << subst.old_name << "\"\t can't be loaded (value = \"" << subst.old_value <<"\")\n";
         }
+        if (config.keys().empty() && ini_file_has_section_header(file))
+            boost::nowide::cerr << "Warning: config file \"" << file << "\" is a section-wrapped preset (e.g. \"[print:...]\"): "
+                << "boost::property_tree nests its keys under the section, so CLI --load applied none of them. "
+                << "CLI --load expects a flat \"key = value\" config: remove the [section] header line, or export a flat config with --save <file>." << std::endl;
         config.normalize_fdm();
         PrinterTechnology other_printer_technology = get_printer_technology(config);
         if (printer_technology == ptUnknown) {
@@ -276,7 +300,7 @@ int CLI::run(int argc, char **argv)
                     return 1;
                 }
                 if (! config_substitutions.empty()) {
-                    boost::nowide::cout << "The following configuration values were substituted when loading \" << file << \":\n";
+                    boost::nowide::cout << "The following configuration values were substituted when loading \"" << file << "\":\n";
                     for (const ConfigSubstitution& subst : config_substitutions.get())
                         if(subst.opt_def)
                             boost::nowide::cout << "\tkey = \"" << subst.opt_def->opt_key << "\"\t loaded = \"" << subst.old_value << "\tsubstituted = \"" << subst.new_value->serialize() << "\"\n";
