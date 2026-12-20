@@ -21,7 +21,7 @@ jobs:
       id: cache-action
       uses: actions/cache@v3
       with:
-        key: win_2.7
+        key: win_2.7_ort1192
         path: deps/build/destdir
     - if: steps.cache-action.outputs.cache-hit != 'true'
       name: build deps if new cache
@@ -49,7 +49,7 @@ jobs:
       id: cache-action
       uses: actions/cache@v3
       with:
-        key: win_2.7
+        key: win_2.7_ort1192
         path: deps/build/destdir
     - run: dir deps
     - run: dir deps/build

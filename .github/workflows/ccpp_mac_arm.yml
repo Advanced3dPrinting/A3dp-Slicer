@@ -45,7 +45,7 @@ jobs:
       id: cache-action
       uses: actions/cache@v3
       with:
-        key: macos_arm_2.7
+        key: macos_arm_2.7_ort1192
         path: deps/build/destdir
     - if: steps.cache-action.outputs.cache-hit != 'true'
       name: build deps if new cache
@@ -69,10 +69,29 @@ jobs:
       id: cache-action
       uses: actions/cache@v3
       with:
-        key: macos_arm_2.7
+        key: macos_arm_2.7_ort1192
         path: deps/build/destdir
     - name: build slicer
       run: ./BuildMacOS.sh -asiv
+    - name: Verify bundled ONNX Runtime dylib
+      # AI detection: the app links libonnxruntime.<ver>.dylib from
+      # deps/+ONNXRuntime. The packaged bundle must carry it in Contents/Frameworks
+      # and load it through @executable_path/../Frameworks, else dyld fails at
+      # launch on a user Mac. Fail the job loudly if the bundle is wrong.
+      run: |
+        APP=build/pack/A3dp-Slicer/A3dp-Slicer.app
+        BIN="$APP/Contents/MacOS/A3dp-Slicer"
+        ORT_LIB=$(ls "$APP/Contents/Frameworks"/libonnxruntime.[0-9]*.dylib)
+        echo "bundled: $ORT_LIB"
+        otool -D "$ORT_LIB" > ort_id.txt
+        otool -L "$BIN" > ort_load.txt
+        cat ort_id.txt ort_load.txt | grep -F onnxruntime
+        grep -F '@executable_path/../Frameworks/libonnxruntime' ort_id.txt
+        grep -F '@executable_path/../Frameworks/libonnxruntime' ort_load.txt
+        if grep -F '@rpath/libonnxruntime' ort_load.txt; then
+          echo "ERROR: $BIN still references @rpath/libonnxruntime" >&2
+          exit 1
+        fi
     - name: Upload artifact
       uses: actions/upload-artifact@v4
       with:

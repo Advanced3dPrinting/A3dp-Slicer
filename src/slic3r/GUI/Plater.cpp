@@ -102,6 +102,7 @@
 #include "GLToolbar.hpp"
 #include "GUI.hpp"
 #include "GUI_App.hpp"
+#include "AiDetectionDialog.hpp"
 #include "GUI_Factories.hpp"
 #include "GUI_Geometry.hpp"
 #include "GUI_ObjectList.hpp"
@@ -2881,6 +2882,8 @@ Plater::priv::priv(Plater *q, MainFrame *main_frame)
 
 Plater::priv::~priv()
 {
+    // P6: detach the monitor event callback before this window goes away.
+    GUI::uninstall_ai_monitor_events();
     if (config != nullptr)
         delete config;
     // Saves the database of visited (already shown) hints into hints.ini.
@@ -6476,7 +6479,9 @@ Plater::Plater(wxWindow *parent, MainFrame *main_frame)
     : wxPanel(parent, wxID_ANY, wxDefaultPosition, wxGetApp().get_min_size(parent))
     , p(new priv(this, main_frame))
 {
-    // Initialization performed in the private c-tor
+    // P6: print-fail monitor alerts arrive on the AiDetectionService worker thread; queue them
+    // onto this window (wxQueueEvent) and render the alert/pause dialogs on the UI thread.
+    GUI::install_ai_monitor_events(this);
 }
 void Plater::init_after_tabs() {
     //freq params need to have acces at initailized tabs.
@@ -9211,7 +9216,41 @@ void Plater::send_gcode()
                 return;
         }
 
+        // AI detection print-start gate (design §1.2/§2.5): ask dialog + bed-clear check for
+        // Upload-and-Print, only when the per-printer AI toggle is on and the camera probe is
+        // Ready. With the toggle off this leaves the existing send-gcode flow untouched.
+        bool        ai_gate_ran          = false;
+        bool        ai_fail_watch_armed  = false;
+        std::string ai_host_key;
+        if (upload_job.upload_data.post_action == PrintHostPostUploadAction::StartPrint) {
+            GUI::AiGateGuiResult ai_gate = GUI::run_ai_print_start_gate(this, *physical_printer_config);
+            if (ai_gate.outcome == GUI::AiGateOutcome::Abort)
+                return; // Cancel: no export, no upload job queued (same as the PrusaConnect precedent)
+            if (ai_gate.outcome == GUI::AiGateOutcome::Proceed) {
+                ai_gate_ran         = true;
+                ai_fail_watch_armed = ai_gate.gate.fail_watch_armed;
+                ai_host_key         = ai_gate.host_key;
+            }
+        }
+
         p->export_gcode(fs::path(), false, std::move(upload_job));
+
+        if (ai_gate_ran) {
+            // Carry the fail-watch checkbox choice onward for the P6 monitor loop.
+            AiDetectionService &ai_service = wxGetApp().ai_detection_service();
+            ai_service.set_pending_fail_watch(ai_fail_watch_armed, ai_host_key);
+            if (ai_fail_watch_armed) {
+                // Arm the print-fail monitor after export_gcode with StartPrint (design §2.6).
+                AiDetectionService::FailMonitorArmConfig arm;
+                arm.probe         = AiProbeRequest::from_config(*physical_printer_config);
+                arm.settings      = ai::AiDetectionSettings::load(*wxGetApp().app_config);
+                arm.rotate_180    = physical_printer_config->has("ai_rotate_180") &&
+                                    physical_printer_config->opt_bool("ai_rotate_180");
+                arm.resources_dir = resources_dir();
+                arm.data_dir      = data_dir();
+                ai_service.arm_fail_monitor(arm);
+            }
+        }
     }
 }
 

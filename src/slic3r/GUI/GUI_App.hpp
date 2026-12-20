@@ -16,6 +16,7 @@
 #include "libslic3r/Preset.hpp"
 #include "wxExtensions.hpp"
 #include "../Utils/AppUpdater.hpp"
+#include "../Utils/AiDetectionService.hpp"
 #include "Downloader.hpp"
 
 #include <wx/app.h>
@@ -174,6 +175,9 @@ private:
 
     std::unique_ptr<ImGuiWrapper> m_imgui;
     std::unique_ptr<PrintHostJobQueue> m_printhost_job_queue;
+    // AI detection backend (camera probe worker). Owned for the lifetime of the app; the Device
+    // page (WebViewPanel) registers the probe callback (design §2.1).
+    std::unique_ptr<AiDetectionService> m_ai_detection_service;
     std::unique_ptr<AppUpdater> m_app_updater;
     std::unique_ptr<Downloader> m_downloader;
     std::unique_ptr<OtherInstanceMessageHandler> m_other_instance_message_handler;
@@ -407,6 +411,13 @@ public:
     ImGuiWrapper *imgui() { return m_imgui.get(); }
 
     PrintHostJobQueue &printhost_job_queue() { return *m_printhost_job_queue.get(); }
+
+    // Created lazily on first use; destroyed with the app (joins the worker thread).
+    AiDetectionService &ai_detection_service() {
+        if (!m_ai_detection_service)
+            m_ai_detection_service = std::make_unique<AiDetectionService>();
+        return *m_ai_detection_service;
+    }
 
     void            open_web_page_localized(const std::string &http_address);
     bool            may_switch_to_SLA_preset(const wxString& caption);
