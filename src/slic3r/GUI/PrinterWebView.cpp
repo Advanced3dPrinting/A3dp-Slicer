@@ -168,6 +168,10 @@ WebViewPanel::WebViewPanel(wxWindow *parent) : wxPanel(parent, wxID_ANY)
 
     this->SetSizer(sizer);
 
+    // Theme the AI-bar row right away (the plain wx controls otherwise keep OS default colours:
+    // black-on-dark in dark mode, white-on-white in light mode over a dark Windows theme).
+    sys_color_changed();
+
     // Camera probe results come back on the AiDetectionService worker thread; marshal them to the
     // UI thread with a queued event (wxQueueEvent is thread-safe).
     std::weak_ptr<char> alive_weak = m_ai_alive;
@@ -192,6 +196,24 @@ WebViewPanel::~WebViewPanel()
     m_ai_alive.reset();
     if (wxTheApp != nullptr)
         wxGetApp().ai_detection_service().set_probe_callback(nullptr);
+}
+
+// The AI bar is built from plain wx controls (checkbox / static text / button) that no dialog
+// path ever themes, so they keep the OS default colours: black-on-dark under dark_color_mode=1
+// and white-on-white when the app is light but Windows is in its dark theme. Apply the app
+// palette the same way dialogs do (UpdateDlgDarkUI) — row background, checkbox label, status
+// text and capture button all follow dark_color_mode. No-op off Windows.
+void WebViewPanel::sys_color_changed()
+{
+    wxGetApp().UpdateDarkUI(this);
+    if (m_ai_check != nullptr)
+        wxGetApp().UpdateDarkUI(m_ai_check);
+    if (m_ai_status != nullptr)
+        wxGetApp().UpdateDarkUI(m_ai_status);
+    if (m_ai_capture_btn != nullptr)
+        wxGetApp().UpdateDarkUI(m_ai_capture_btn);
+    Layout();
+    Refresh();
 }
 
 wxWebView* WebViewPanel::CreateWebView(wxWindow* parent) {
