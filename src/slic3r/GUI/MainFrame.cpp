@@ -1574,6 +1574,9 @@ void MainFrame::on_sys_color_changed()
     wxGetApp().update_ui_colours_from_appconfig();
 #ifdef __WXMSW__
     wxGetApp().UpdateDarkUI(m_tabpanel);
+    // Device page: re-theme the native AI-bar row (checkbox, status text, capture button).
+    if (m_webViewPanel != nullptr)
+        m_webViewPanel->sys_color_changed();
 #endif
     // update common mode sizer
     if (!wxGetApp().tabs_as_menu())

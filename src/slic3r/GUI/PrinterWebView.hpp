@@ -43,6 +43,11 @@ public:
     void on_device_tab_shown();
     void on_device_tab_hidden();
 
+    // Re-applies the app's dark/light palette to the native AI-bar row (checkbox, status text,
+    // capture button, row background). Called once from the constructor and on every colour
+    // change (MainFrame::on_sys_color_changed).
+    void sys_color_changed();
+
 private:
     wxWebView *CreateWebView(wxWindow *parent);
 
