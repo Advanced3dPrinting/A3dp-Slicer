@@ -5832,6 +5832,20 @@ void PrintConfigDef::init_fff_params()
     def->mode = comAdvancedE | comPrusa;
     def->set_default_value(new ConfigOptionBool(false));
 
+    def = this->add("zmotion_enforce_machine_limits", coBool);
+    def->label = L("Enforce machine feedrate limits in generated G-code");
+    def->full_label = L("Enforce machine feedrate limits during G-code generation (experimental)");
+    def->tooltip = L("Experimental, off by default. Only takes effect when Machine limits is set to "
+                    "\"Use only as safeguards\" (Limits mode); in every other mode the feedrates written "
+                    "to the G-code are unchanged."
+                    "\nWhen enabled, the path speed of travel moves is capped so that the velocity "
+                    "component of each moving axis stays within the per-axis machine feedrate limit "
+                    "(projected on the move direction), and pure-Z moves (layer changes, Z-hops) never "
+                    "ask for more than the machine Z feedrate limit. When disabled the requested "
+                    "feedrates are emitted unchanged and the machine firmware applies the limits.");
+    def->mode = comAdvancedE | comPrusa;
+    def->set_default_value(new ConfigOptionBool(false));
+
     def = this->add("retract_length_toolchange", coFloats);
     def->label = L("Length");
     def->full_label = L("Retraction Length (Toolchange)");

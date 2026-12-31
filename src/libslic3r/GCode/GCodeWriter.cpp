@@ -97,7 +97,11 @@ void GCodeWriter::apply_print_config(const PrintConfig &print_config)
     // behavior). The vectors are [normal, silent] estimator-mode indexed; the generator has no
     // estimator mode, so use the [normal] entry (index 0), like the M201/M203 envelope emission.
     // A missing/empty vector or a zero value means "no limit" (same convention as the estimator).
-    this->m_enforce_machine_limits = (print_config.machine_limits_usage.value == MachineLimitsUsage::Limits);
+    // Since the Labs page the enforcement is additionally gated by an explicit opt-in option
+    // (zmotion_enforce_machine_limits, default off), so an existing Limits-mode profile keeps its
+    // legacy feedrates until the user turns it on.
+    this->m_enforce_machine_limits = (print_config.machine_limits_usage.value == MachineLimitsUsage::Limits)
+                                  && print_config.zmotion_enforce_machine_limits.value;
     auto feedrate_limit = [](const ConfigOptionFloats &opt) -> double {
         return (opt.empty() || opt.get_at(0) < 0.) ? 0. : opt.get_at(0);
     };

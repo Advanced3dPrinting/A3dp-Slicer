@@ -1264,6 +1264,7 @@ PRINT_CONFIG_CLASS_DEFINE(
     ((ConfigOptionFloat,               adaptive_z_hop_min))
     ((ConfigOptionFloat,               adaptive_z_hop_max))
     ((ConfigOptionBool,                motion_aware_ramping))
+    ((ConfigOptionBool,                zmotion_enforce_machine_limits))
     ((ConfigOptionBool,                use_firmware_retraction))
     ((ConfigOptionBool,                use_relative_e_distances))
     ((ConfigOptionBool,                use_volumetric_e))
