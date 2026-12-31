@@ -337,3 +337,24 @@ void s_noperi_set(string &out set_val, int idx)
 	if (idx == 0) set_int("no_perimeter_unsupported_algo",0);
 	else set_string("no_perimeter_unsupported_algo", "filled");
 }
+
+// Labs page: support-by-height master switch.
+// The config option support_material_style_switch_height is a float where 0 = feature off,
+// so the checkbox is derived from it: checked <=> switch height > 0.
+int s_labs_support_switch_height_get()
+{
+	if (get_float("support_material_style_switch_height") > 0)
+		return 1;
+	return 0;
+}
+
+void s_labs_support_switch_height_set(bool is_set)
+{
+	if (is_set) {
+		// enabling starts at 2 mm when the height is still 0; the height field can then be edited
+		if (get_float("support_material_style_switch_height") <= 0)
+			set_float("support_material_style_switch_height", 2.0);
+	} else {
+		set_float("support_material_style_switch_height", 0.0);
+	}
+}

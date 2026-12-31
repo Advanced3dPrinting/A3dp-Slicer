@@ -802,6 +802,7 @@ static std::vector<std::string> s_Preset_print_options {
         "support_material_layer_height", "support_material_interface_layer_height",
         "support_material_pattern", "support_material_with_sheath", "support_material_spacing",
         "support_material_closing_radius", "support_material_style",
+        "support_material_style_above", "support_material_style_switch_height",
         "support_material_synchronize_layers",
         "support_material_angle",
         "support_material_angle_height",

@@ -664,22 +664,6 @@ group:Travel Speed
 	line:Z
 		setting:label$_:travel_speed_z
 	end_line
-	line:Optimize Layer-Change Z
-		setting:label$_:optimize_layer_change_z
-	end_line
-	line:Motion-Aware Travel
-		setting:label$_:motion_aware_travel
-		setting:label$_:minimize_z_reversals
-	end_line
-	line:Adaptive Z-Hop
-		setting:label$_:adaptive_z_hop
-		setting:label$_:motion_aware_ramping
-	end_line
-	line:Adaptive Z-Hop Height
-		setting:label$_:adaptive_z_hop_min
-		setting:label$_:adaptive_z_hop_max
-	end_line
-
 group:First Layer Speed Modifiers
 	line:First Layer Min Speed
 		setting:label$_:first_layer_min_speed
@@ -1004,4 +988,23 @@ group:Skirt & Brim
 	setting:tags$Simple:sidetext_width$0:brim_ears
 group:Sequential printing
 	setting:tags$Simple:complete_objects
+
+page:Labs:exclamation
+group:no_title:Experimental
+	labs_note:Experimental features, off by default. Use at your own risk. Each option only changes the generated G-code while it is enabled.\nlPredictive feature temperature has its own Labs page under Printer Settings.
+group:Z motion (experimental)
+	setting:tags$Simple$Advanced$Expert:optimize_layer_change_z
+	setting:tags$Simple$Advanced$Expert:motion_aware_travel
+	setting:tags$Simple$Advanced$Expert:minimize_z_reversals
+	setting:tags$Simple$Advanced$Expert:adaptive_z_hop
+	line:Adaptive Z-Hop Height
+		setting:tags$Simple$Advanced$Expert:label$_:adaptive_z_hop_min
+		setting:tags$Simple$Advanced$Expert:label$_:adaptive_z_hop_max
+	end_line
+	setting:tags$Simple$Advanced$Expert:motion_aware_ramping
+	setting:tags$Simple$Advanced$Expert:zmotion_enforce_machine_limits
+group:Support by height (experimental)
+	setting:script:bool:tags$Simple$Advanced$Expert:depends$support_material_style_switch_height$support_material_style_above:label$Switch support type at height:label_width$0:tooltip$Turn the support style switch at a height on or off. Checking it sets the switch height below to 2 mm if it was 0, unchecking sets it back to 0, which disables the feature. The style below the height comes from Style (Support material style), the style above from Style above switch height. Only organic works above the switch height.:s_labs_support_switch_height
+	setting:tags$Simple$Advanced$Expert:label$Switch height:support_material_style_switch_height
+	setting:tags$Simple$Advanced$Expert:support_material_style_above
 

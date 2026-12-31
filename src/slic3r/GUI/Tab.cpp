@@ -2714,7 +2714,24 @@ std::vector<Slic3r::GUI::PageShp> Tab::create_pages(std::string setting_type_nam
                 }
             }
             //now find next command
-            if (boost::starts_with(full_line, "recommended_thin_wall_thickness_description")) {
+            if (boost::starts_with(full_line, "labs_note")) {
+                // Free-text note for the Labs pages: "labs_note:<text>" (write "\\:" for ':' and
+                // "\\n" for a line break). Rendered as a wrapped, full-width static text.
+                std::string note_text = full_line.substr(full_line.find(':') + 1);
+                boost::replace_all(note_text, "¤", ":");
+                boost::replace_all(note_text, "\\n", "\n");
+                current_line               = {"", ""};
+                current_line.full_width    = 1;
+                current_line.tags_override = comSimpleAE;
+                current_line.widget        = [note_text](wxWindow *parent) {
+                    auto *text = new ogStaticText(parent, from_u8(note_text));
+                    text->SetFont(wxGetApp().normal_font());
+                    auto *sizer = new wxBoxSizer(wxHORIZONTAL);
+                    sizer->Add(text, 1, wxEXPAND, 0);
+                    return sizer;
+                };
+                current_group->append_line(current_line);
+            } else if (boost::starts_with(full_line, "recommended_thin_wall_thickness_description")) {
                 TabPrint *tab = nullptr;
                 if ((tab = dynamic_cast<TabPrint *>(this)) == nullptr)
                     continue;
