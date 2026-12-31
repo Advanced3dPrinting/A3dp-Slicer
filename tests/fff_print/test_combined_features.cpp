@@ -313,3 +313,60 @@ SCENARIO("Support split combined with feature temperature control", "[Combined]"
         }
     }
 }
+
+SCENARIO("Support type by height set in the print settings (Labs toggle) splits the object", "[Combined]") {
+    GIVEN("The switch height in the print config and no per-object overrides") {
+        Print print;
+        Model model;
+        DynamicPrintConfig config = DynamicPrintConfig::full_print_config_with({
+            { "layer_height",                          0.2 },
+            { "first_layer_height",                    0.2 },
+            { "support_material",                      1 },
+            { "support_material_style",                "grid" },
+            { "support_material_style_above",          "tree" },
+            { "support_material_style_switch_height",  8.0 },
+        });
+        ModelObject *obj = model.add_object();
+        obj->name = "print_config_split_test";
+        obj->add_volume(Test::mesh(TestMesh::cube_20x20x20));
+        obj->add_instance();
+        print.apply(model, config);
+        REQUIRE_NOTHROW(print.process());
+
+        THEN("The object is split at the switch height from the effective print-object config") {
+            int split = 0, lower = 0, upper = 0;
+            for (const PrintObject *object : print.objects()) {
+                if (object->is_support_split()) {
+                    ++split;
+                    object->is_support_split_lower() ? ++lower : ++upper;
+                }
+            }
+            REQUIRE(split >= 2);
+            REQUIRE(lower >= 1);
+            REQUIRE(upper >= 1);
+        }
+    }
+    GIVEN("The switch height left at 0 (Labs toggle off)") {
+        Print print;
+        Model model;
+        DynamicPrintConfig config = DynamicPrintConfig::full_print_config_with({
+            { "layer_height",                          0.2 },
+            { "first_layer_height",                    0.2 },
+            { "support_material",                      1 },
+            { "support_material_style",                "grid" },
+            { "support_material_style_above",          "tree" },
+            { "support_material_style_switch_height",  0.0 },
+        });
+        ModelObject *obj = model.add_object();
+        obj->name = "print_config_no_split_test";
+        obj->add_volume(Test::mesh(TestMesh::cube_20x20x20));
+        obj->add_instance();
+        print.apply(model, config);
+        REQUIRE_NOTHROW(print.process());
+
+        THEN("No PrintObject is marked as a support-type split") {
+            for (const PrintObject *object : print.objects())
+                REQUIRE(! object->is_support_split());
+        }
+    }
+}

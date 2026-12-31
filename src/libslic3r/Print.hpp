@@ -418,7 +418,8 @@ public:
     // print z at slice time into two PrintObjects. This one holds either the part below the switch
     // height (m_support_split_lower) or above it. The split z is not stored in m_config (the upper
     // half's per-half config overrides would fight the PrintObject config synchronization in
-    // Print::apply); it is refreshed from the ModelObject config by update_support_split_z().
+    // Print::apply); it is refreshed from the effective PrintObject config (print-level default
+    // merged with per-object overrides) by update_support_split_z().
     bool                    is_support_split() const { return m_support_split_z > 0.; }
     bool                    is_support_split_lower() const { return m_support_split_lower; }
     double                  support_split_z() const { return m_support_split_z; }
@@ -427,7 +428,7 @@ public:
     bool                    in_support_split_range(double slice_z) const
         { return ! this->is_support_split() || (m_support_split_lower ? slice_z <= m_support_split_z + EPSILON : slice_z > m_support_split_z + EPSILON); }
     void                    set_support_split(bool lower, double z) { m_support_split_lower = lower; m_support_split_z = z; }
-    void                    update_support_split_z(const ModelObject &model_object);
+    void                    update_support_split_z();
     // For Print::apply: re-apply the upper half's per-half config overrides (support style above the
     // switch height, bottom face resting on the lower half) after the config has been synchronized
     // from the ModelObject config.

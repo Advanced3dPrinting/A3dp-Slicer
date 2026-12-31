@@ -4368,13 +4368,13 @@ void PrintObject::update_slicing_parameters()
             this->print()->config(), m_config, this->print()->default_region_config(), this->model_object()->max_z()/*bounding_box().max.z()*/, this->object_extruders());
 }
 
-void PrintObject::update_support_split_z(const ModelObject &model_object)
+void PrintObject::update_support_split_z()
 {
-    // Refresh the support-type-by-height split height from the (possibly updated) ModelObject config.
-    // The lower/upper half identity is kept; it is assigned once at PrintObject creation.
-    double z = 0.;
-    if (model_object.config.has("support_material_style_switch_height"))
-        z = model_object.config.opt_float("support_material_style_switch_height");
+    // Refresh the support-type-by-height split height from the (possibly updated) effective
+    // PrintObject config: the print-level default merged with per-object overrides (the config
+    // this PrintObject was created with in Print::apply). The lower/upper half identity is kept;
+    // it is assigned once at PrintObject creation.
+    const double z = m_config.support_material_style_switch_height.value;
     m_support_split_z = (z > 0.) ? z : 0.;
     if (m_support_split_z == 0.)
         m_support_split_lower = false;

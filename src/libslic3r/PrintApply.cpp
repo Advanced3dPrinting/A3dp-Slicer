@@ -1280,7 +1280,7 @@ Print::ApplyStatus Print::apply(const Model &model, DynamicPrintConfig new_full_
                         print_object->config_apply_only(new_config, diff, true);
                     }
                     // Refresh the support-type split state (the switch height may have changed).
-                    print_object->update_support_split_z(model_object);
+                    print_object->update_support_split_z();
                     if (split_upper)
                         print_object->apply_support_split_overrides();
                 }
@@ -1348,14 +1348,17 @@ Print::ApplyStatus Print::apply(const Model &model, DynamicPrintConfig new_full_
                     PrintObject::object_config_from_model_object(m_default_object_config, *model_object, num_extruders));
                 print_object_last = print_object;
             };
+            // Support-type-by-height reads the EFFECTIVE object config - the print-level default from
+            // the print preset merged with per-object overrides - so the switch height works both
+            // from the print settings (Labs page toggle) and from per-object settings.
+            const double support_split_z = PrintObject::object_config_from_model_object(
+                m_default_object_config, *model_object, num_extruders).support_material_style_switch_height.value;
             if (old.empty()) {
                 // Simple case, just generate new instances.
                 // Support-type-by-height (support_material_style_switch_height > 0): each (ModelObject,
                 // trafo) group is sliced as two PrintObjects - the part below the switch height and the
                 // part above it - so each half can run its own support engine. The model on the plater
                 // is not modified; the split happens in the background at every Print::apply.
-                const double support_split_z = model_object->config.has("support_material_style_switch_height") ?
-                    model_object->config.opt_float("support_material_style_switch_height") : 0.;
                 for (PrintObjectTrafoAndInstances &print_instances : model_object_status.print_instances) {
                     if (support_split_z <= 0.) {
                         PrintObject *print_object = new PrintObject(this, model_object, print_instances.trafo, std::move(print_instances.instances));
@@ -1390,8 +1393,7 @@ Print::ApplyStatus Print::apply(const Model &model, DynamicPrintConfig new_full_
             std::sort(old.begin(), old.end(), [](const PrintObjectStatus *lhs, const PrintObjectStatus *rhs){ return transform3d_lower(lhs->trafo, rhs->trafo) ||
                 (! transform3d_lower(rhs->trafo, lhs->trafo) && lhs->split_part < rhs->split_part); });
             // Merge the old / new lists.
-            const int num_split_parts = model_object->config.has("support_material_style_switch_height") &&
-                model_object->config.opt_float("support_material_style_switch_height") > 0. ? 2 : 1;
+            const int num_split_parts = support_split_z > 0. ? 2 : 1;
             auto it_old = old.begin();
             for (PrintObjectTrafoAndInstances &new_instances : model_object_status.print_instances) {
                 for (int new_part = 0; new_part < num_split_parts; ++ new_part) {
@@ -1404,7 +1406,7 @@ Print::ApplyStatus Print::apply(const Model &model, DynamicPrintConfig new_full_
                             new_split_part == -1 ? std::move(new_instances.instances) : PrintInstances(new_instances.instances));
                         print_object_apply_config(print_object);
                         if (num_split_parts == 2) {
-                            print_object->set_support_split(new_split_part == 0, model_object->config.opt_float("support_material_style_switch_height"));
+                            print_object->set_support_split(new_split_part == 0, support_split_z);
                             if (new_split_part == 1)
                                 print_object->apply_support_split_overrides();
                         }
