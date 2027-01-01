@@ -1,4 +1,5 @@
 min_slic3r_version = 2.7-alpha
+2.4.1 fix Troodon2 RRF filament pressure advance (also clear the filament_default_pa alias) so no M572 is emitted.
 2.4.0 add stock Vivedino Troodon 2.0 RRF machine profile (reprapfirmware).
 2.3.1 add A3DP IDEX kit placeholder profile (Big-Meter class).
 2.3.0 add a3dp profiles, updated profiles.
